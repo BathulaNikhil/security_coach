@@ -1,0 +1,166 @@
+{
+  "version": 2,
+  "note": "Map only when probe evidence genuinely supports the catalog entry. Prefer fewer honest mappings.",
+  "checks": {
+    "transport.https": {
+      "checklist_ids": [46, 48],
+      "wstg_ids": ["WSTG-CRYP-01", "WSTG-CRYP-03"]
+    },
+    "transport.hsts": {
+      "checklist_ids": [46],
+      "wstg_ids": ["WSTG-CONF-06", "WSTG-CRYP-01"]
+    },
+    "transport.tls_cert": {
+      "checklist_ids": [46, 48],
+      "wstg_ids": ["WSTG-CRYP-01"]
+    },
+    "headers.csp": {
+      "checklist_ids": [46],
+      "wstg_ids": ["WSTG-CONF-10"]
+    },
+    "headers.xfo": {
+      "checklist_ids": [46],
+      "wstg_ids": ["WSTG-CLNT-08", "WSTG-CONF-12"]
+    },
+    "headers.nosniff": {
+      "checklist_ids": [46],
+      "wstg_ids": ["WSTG-CONF-12"]
+    },
+    "headers.referrer_policy": {
+      "checklist_ids": [46],
+      "wstg_ids": ["WSTG-CONF-12"]
+    },
+    "headers.permissions_policy": {
+      "checklist_ids": [46],
+      "wstg_ids": ["WSTG-CONF-12"]
+    },
+    "headers.coop": {
+      "checklist_ids": [46],
+      "wstg_ids": ["WSTG-CLNT-16"]
+    },
+    "headers.corp": {
+      "checklist_ids": [46],
+      "wstg_ids": ["WSTG-CLNT-16"]
+    },
+    "headers.cors_wildcard": {
+      "checklist_ids": [27],
+      "wstg_ids": ["WSTG-CLNT-07"]
+    },
+    "headers.cache_control": {
+      "checklist_ids": [46],
+      "wstg_ids": ["WSTG-ATHN-05"]
+    },
+    "cookies.flags": {
+      "checklist_ids": [47, 68],
+      "wstg_ids": ["WSTG-SESS-02", "WSTG-CRYP-03"]
+    },
+    "exposure.env": {
+      "checklist_ids": [2],
+      "wstg_ids": ["WSTG-CONF-03", "WSTG-INFO-05"]
+    },
+    "exposure.noindex": {
+      "checklist_ids": [],
+      "wstg_ids": ["WSTG-INFO-03"]
+    },
+    "exposure.server_header": {
+      "checklist_ids": [],
+      "wstg_ids": ["WSTG-INFO-02"]
+    },
+    "recon.fingerprint": {
+      "checklist_ids": [],
+      "wstg_ids": ["WSTG-INFO-02", "WSTG-INFO-08"]
+    },
+    "recon.sensitive_paths": {
+      "checklist_ids": [2, 10, 9],
+      "wstg_ids": ["WSTG-CONF-03", "WSTG-CONF-04", "WSTG-INFO-05"]
+    },
+    "recon.metafiles": {
+      "checklist_ids": [],
+      "wstg_ids": ["WSTG-INFO-03"]
+    },
+    "recon.well_known_openid": {
+      "checklist_ids": [],
+      "wstg_ids": ["WSTG-ATHN-13"]
+    },
+    "config.http_methods": {
+      "checklist_ids": [46],
+      "wstg_ids": ["WSTG-CONF-05"]
+    },
+    "config.security_txt": {
+      "checklist_ids": [],
+      "wstg_ids": ["WSTG-INFO-02"]
+    },
+    "config.cors_preflight": {
+      "checklist_ids": [27],
+      "wstg_ids": ["WSTG-CLNT-07"]
+    },
+    "errh.stack_trace_leak": {
+      "checklist_ids": [12],
+      "wstg_ids": ["WSTG-ERRH-01"]
+    },
+    "crypt.mixed_content_hint": {
+      "checklist_ids": [48],
+      "wstg_ids": ["WSTG-CRYP-03"]
+    },
+    "auth.login_success": {
+      "checklist_ids": [4],
+      "wstg_ids": ["WSTG-ATHN-06"]
+    },
+    "sess.cookie_flags_authed": {
+      "checklist_ids": [47, 68],
+      "wstg_ids": ["WSTG-SESS-02"]
+    },
+    "sess.logout_invalidates": {
+      "checklist_ids": [4],
+      "wstg_ids": ["WSTG-SESS-06"]
+    },
+    "auth.cache_headers_authed": {
+      "checklist_ids": [],
+      "wstg_ids": ["WSTG-ATHN-05"]
+    },
+    "auth.lockout_policy_safe": {
+      "checklist_ids": [4],
+      "wstg_ids": ["WSTG-ATHN-02"]
+    },
+    "authz.horizontal_idor": {
+      "checklist_ids": [5, 6],
+      "wstg_ids": ["WSTG-ATHZ-04", "WSTG-APIT-02"]
+    },
+    "authz.vertical_admin": {
+      "checklist_ids": [9],
+      "wstg_ids": ["WSTG-ATHZ-03", "WSTG-APIT-04"]
+    },
+    "authz.unauth_protected": {
+      "checklist_ids": [5, 9],
+      "wstg_ids": ["WSTG-ATHZ-02"]
+    },
+    "api.https_only": {
+      "checklist_ids": [34, 48],
+      "wstg_ids": ["WSTG-APIT-01", "WSTG-CRYP-03"]
+    },
+    "api.cors_credentialed": {
+      "checklist_ids": [27, 34],
+      "wstg_ids": ["WSTG-CLNT-07", "WSTG-APIT-01"]
+    },
+    "api.auth_required": {
+      "checklist_ids": [34, 5],
+      "wstg_ids": ["WSTG-APIT-05"]
+    },
+    "api.rate_limit_hint": {
+      "checklist_ids": [34],
+      "wstg_ids": ["WSTG-APIT-06"]
+    },
+    "api.content_type_enforce": {
+      "checklist_ids": [34],
+      "wstg_ids": ["WSTG-APIT-01"]
+    },
+    "api.mass_assignment_safe": {
+      "checklist_ids": [34],
+      "wstg_ids": ["WSTG-APIT-07"]
+    },
+    "sess.jwt_alg_hint": {
+      "checklist_ids": [47],
+      "wstg_ids": ["WSTG-SESS-10"]
+    }
+  }
+}

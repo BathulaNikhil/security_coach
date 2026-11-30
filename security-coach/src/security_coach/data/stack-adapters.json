@@ -1,0 +1,224 @@
+{
+  "version": 1,
+  "description": "Dynamic stack adapters — markers for detect_stack; checks are defensive verify hints for checklist/WSTG coaching.",
+  "adapters": [
+    {
+      "id": "node-express",
+      "name": "Node/Express",
+      "markers": [
+        "package.json"
+      ],
+      "hints": [
+        "express"
+      ],
+      "checks": [
+        "helmet",
+        "cors",
+        "zod",
+        "parameterized"
+      ]
+    },
+    {
+      "id": "vue",
+      "name": "Vue",
+      "markers": [
+        "package.json"
+      ],
+      "hints": [
+        "vue"
+      ],
+      "checks": [
+        "csp",
+        "no-v-html",
+        "httpOnly"
+      ]
+    },
+    {
+      "id": "react",
+      "name": "React",
+      "markers": [
+        "package.json"
+      ],
+      "hints": [
+        "react"
+      ],
+      "checks": [
+        "csp",
+        "escape",
+        "httpOnly"
+      ]
+    },
+    {
+      "id": "python-fastapi",
+      "name": "FastAPI",
+      "markers": [
+        "pyproject.toml",
+        "requirements.txt"
+      ],
+      "hints": [
+        "fastapi"
+      ],
+      "checks": [
+        "pydantic",
+        "cors",
+        "https"
+      ]
+    },
+    {
+      "id": "django",
+      "name": "Django",
+      "markers": [
+        "manage.py",
+        "requirements.txt"
+      ],
+      "hints": [
+        "django"
+      ],
+      "checks": [
+        "csrf",
+        "orm",
+        "secure_cookies"
+      ]
+    },
+    {
+      "id": "flask",
+      "name": "Flask",
+      "markers": [
+        "requirements.txt",
+        "pyproject.toml"
+      ],
+      "hints": [
+        "flask"
+      ],
+      "checks": [
+        "csrf",
+        "session",
+        "talisman"
+      ]
+    },
+    {
+      "id": "rails",
+      "name": "Rails",
+      "markers": [
+        "Gemfile"
+      ],
+      "hints": [
+        "rails"
+      ],
+      "checks": [
+        "csrf",
+        "strong_params"
+      ]
+    },
+    {
+      "id": "spring",
+      "name": "Spring",
+      "markers": [
+        "pom.xml",
+        "build.gradle"
+      ],
+      "hints": [
+        "spring"
+      ],
+      "checks": [
+        "securityconfig",
+        "csrf"
+      ]
+    },
+    {
+      "id": "dotnet",
+      "name": ".NET",
+      "markers": [
+        "*.csproj",
+        "*.sln"
+      ],
+      "hints": [
+        "aspnet"
+      ],
+      "checks": [
+        "https",
+        "antiforgery",
+        "headers"
+      ]
+    },
+    {
+      "id": "go",
+      "name": "Go",
+      "markers": [
+        "go.mod"
+      ],
+      "hints": [
+        "gin",
+        "echo"
+      ],
+      "checks": [
+        "cors",
+        "secure_headers"
+      ]
+    },
+    {
+      "id": "php-laravel",
+      "name": "Laravel",
+      "markers": [
+        "composer.json"
+      ],
+      "hints": [
+        "laravel"
+      ],
+      "checks": [
+        "csrf",
+        "eloquent",
+        "headers"
+      ]
+    },
+    {
+      "id": "nginx",
+      "name": "nginx",
+      "markers": [
+        "nginx.conf",
+        "default.conf"
+      ],
+      "hints": [
+        "nginx"
+      ],
+      "checks": [
+        "headers",
+        "tls",
+        "deny_dotfiles"
+      ]
+    },
+    {
+      "id": "postgres",
+      "name": "Postgres",
+      "markers": [
+        "docker-compose.yml",
+        "*.sql"
+      ],
+      "hints": [
+        "postgres",
+        "pg"
+      ],
+      "checks": [
+        "parameterized",
+        "rls",
+        "least_privilege"
+      ]
+    },
+    {
+      "id": "docker",
+      "name": "Docker",
+      "markers": [
+        "Dockerfile",
+        "docker-compose.yml",
+        "compose.yml"
+      ],
+      "hints": [
+        "container"
+      ],
+      "checks": [
+        "nonroot",
+        "no_secrets_in_image"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,426 @@
+{
+  "version": 1,
+  "items": [
+    {
+      "id": 1,
+      "title": "Exposed DB credentials",
+      "week": 1,
+      "theme": "Exposure & secrets"
+    },
+    {
+      "id": 2,
+      "title": "Public .env files",
+      "week": 1,
+      "theme": "Exposure & secrets"
+    },
+    {
+      "id": 3,
+      "title": "Hardcoded secrets",
+      "week": 1,
+      "theme": "Exposure & secrets"
+    },
+    {
+      "id": 4,
+      "title": "Weak auth",
+      "week": 2,
+      "theme": "Auth & access control"
+    },
+    {
+      "id": 5,
+      "title": "Missing authz check",
+      "week": 2,
+      "theme": "Auth & access control"
+    },
+    {
+      "id": 6,
+      "title": "Cross user access",
+      "week": 2,
+      "theme": "Auth & access control"
+    },
+    {
+      "id": 7,
+      "title": "Open DB permissions",
+      "week": 4,
+      "theme": "API, logic, ops, AI, CI/CD"
+    },
+    {
+      "id": 8,
+      "title": "Cloud service misconfig",
+      "week": 4,
+      "theme": "API, logic, ops, AI, CI/CD"
+    },
+    {
+      "id": 9,
+      "title": "Unprotected admin route",
+      "week": 2,
+      "theme": "Auth & access control"
+    },
+    {
+      "id": 10,
+      "title": "Exposed prod debug tools",
+      "week": 4,
+      "theme": "API, logic, ops, AI, CI/CD"
+    },
+    {
+      "id": 11,
+      "title": "Logs leak secrets",
+      "week": 1,
+      "theme": "Exposure & secrets"
+    },
+    {
+      "id": 12,
+      "title": "Verbose prod errors",
+      "week": 1,
+      "theme": "Exposure & secrets"
+    },
+    {
+      "id": 13,
+      "title": "Secrets in git",
+      "week": 1,
+      "theme": "Exposure & secrets"
+    },
+    {
+      "id": 14,
+      "title": "Secrets in JS",
+      "week": 1,
+      "theme": "Exposure & secrets"
+    },
+    {
+      "id": 15,
+      "title": "Client-only security",
+      "week": 4,
+      "theme": "API, logic, ops, AI, CI/CD"
+    },
+    {
+      "id": 16,
+      "title": "Input validation",
+      "week": 3,
+      "theme": "Injection & input"
+    },
+    {
+      "id": 17,
+      "title": "SQL injection",
+      "week": 3,
+      "theme": "Injection & input"
+    },
+    {
+      "id": 18,
+      "title": "NoSQL injection",
+      "week": 3,
+      "theme": "Injection & input"
+    },
+    {
+      "id": 19,
+      "title": "XSS",
+      "week": 3,
+      "theme": "Injection & input"
+    },
+    {
+      "id": 20,
+      "title": "CSRF",
+      "week": 3,
+      "theme": "Injection & input"
+    },
+    {
+      "id": 21,
+      "title": "Insecure file uploads",
+      "week": 3,
+      "theme": "Injection & input"
+    },
+    {
+      "id": 22,
+      "title": "Path traversal",
+      "week": 3,
+      "theme": "Injection & input"
+    },
+    {
+      "id": 23,
+      "title": "SSRF",
+      "week": 3,
+      "theme": "Injection & input"
+    },
+    {
+      "id": 24,
+      "title": "Broken password reset",
+      "week": 2,
+      "theme": "Auth & access control"
+    },
+    {
+      "id": 25,
+      "title": "Weak session mgmt",
+      "week": 2,
+      "theme": "Auth & access control"
+    },
+    {
+      "id": 26,
+      "title": "JWT secrets",
+      "week": 2,
+      "theme": "Auth & access control"
+    },
+    {
+      "id": 27,
+      "title": "Permissive CORS",
+      "week": 4,
+      "theme": "API, logic, ops, AI, CI/CD"
+    },
+    {
+      "id": 28,
+      "title": "Rate limits",
+      "week": 4,
+      "theme": "API, logic, ops, AI, CI/CD"
+    },
+    {
+      "id": 29,
+      "title": "Exposed environments",
+      "week": 4,
+      "theme": "API, logic, ops, AI, CI/CD"
+    },
+    {
+      "id": 30,
+      "title": "Default credentials",
+      "week": 2,
+      "theme": "Auth & access control"
+    },
+    {
+      "id": 31,
+      "title": "Unsigned webhooks",
+      "week": 4,
+      "theme": "API, logic, ops, AI, CI/CD"
+    },
+    {
+      "id": 32,
+      "title": "FE payment checks",
+      "week": 4,
+      "theme": "API, logic, ops, AI, CI/CD"
+    },
+    {
+      "id": 33,
+      "title": "IDOR / BOLA",
+      "week": 2,
+      "theme": "Auth & access control"
+    },
+    {
+      "id": 34,
+      "title": "APIs + user input",
+      "week": 4,
+      "theme": "API, logic, ops, AI, CI/CD"
+    },
+    {
+      "id": 35,
+      "title": "Exposed logs",
+      "week": 4,
+      "theme": "API, logic, ops, AI, CI/CD"
+    },
+    {
+      "id": 36,
+      "title": "Exposed source maps",
+      "week": 1,
+      "theme": "Exposure & secrets"
+    },
+    {
+      "id": 37,
+      "title": "Vulnerable dependencies",
+      "week": 4,
+      "theme": "API, logic, ops, AI, CI/CD"
+    },
+    {
+      "id": 38,
+      "title": "Malicious packages",
+      "week": 4,
+      "theme": "API, logic, ops, AI, CI/CD"
+    },
+    {
+      "id": 39,
+      "title": "Prompt injection",
+      "week": 4,
+      "theme": "API, logic, ops, AI, CI/CD"
+    },
+    {
+      "id": 40,
+      "title": "Unpermissioned AI access",
+      "week": 4,
+      "theme": "API, logic, ops, AI, CI/CD"
+    },
+    {
+      "id": 41,
+      "title": "Excessive DB permissions",
+      "week": 4,
+      "theme": "API, logic, ops, AI, CI/CD"
+    },
+    {
+      "id": 42,
+      "title": "Missing audit logs",
+      "week": 4,
+      "theme": "API, logic, ops, AI, CI/CD"
+    },
+    {
+      "id": 43,
+      "title": "No security monitoring",
+      "week": 4,
+      "theme": "API, logic, ops, AI, CI/CD"
+    },
+    {
+      "id": 44,
+      "title": "No backups/restore",
+      "week": 4,
+      "theme": "API, logic, ops, AI, CI/CD"
+    },
+    {
+      "id": 45,
+      "title": "Exposed internal dashboards",
+      "week": 4,
+      "theme": "API, logic, ops, AI, CI/CD"
+    },
+    {
+      "id": 46,
+      "title": "Missing security headers",
+      "week": 4,
+      "theme": "API, logic, ops, AI, CI/CD"
+    },
+    {
+      "id": 47,
+      "title": "Insecure cookie settings",
+      "week": 4,
+      "theme": "API, logic, ops, AI, CI/CD"
+    },
+    {
+      "id": 48,
+      "title": "Unencrypted data",
+      "week": 4,
+      "theme": "API, logic, ops, AI, CI/CD"
+    },
+    {
+      "id": 49,
+      "title": "Poor tenant isolation",
+      "week": 4,
+      "theme": "API, logic, ops, AI, CI/CD"
+    },
+    {
+      "id": 50,
+      "title": "Unreviewed code",
+      "week": 4,
+      "theme": "API, logic, ops, AI, CI/CD"
+    },
+    {
+      "id": 51,
+      "title": "Mass assignment",
+      "week": 4,
+      "theme": "API, logic, ops, AI, CI/CD"
+    },
+    {
+      "id": 52,
+      "title": "Command injection",
+      "week": 3,
+      "theme": "Injection & input"
+    },
+    {
+      "id": 53,
+      "title": "Insecure deserialisation",
+      "week": 3,
+      "theme": "Injection & input"
+    },
+    {
+      "id": 54,
+      "title": "Misconfigured OAuth",
+      "week": 4,
+      "theme": "API, logic, ops, AI, CI/CD"
+    },
+    {
+      "id": 55,
+      "title": "No MFA",
+      "week": 2,
+      "theme": "Auth & access control"
+    },
+    {
+      "id": 56,
+      "title": "Account enumeration",
+      "week": 2,
+      "theme": "Auth & access control"
+    },
+    {
+      "id": 57,
+      "title": "Business logic abuse",
+      "week": 4,
+      "theme": "API, logic, ops, AI, CI/CD"
+    },
+    {
+      "id": 58,
+      "title": "Race conditions",
+      "week": 4,
+      "theme": "API, logic, ops, AI, CI/CD"
+    },
+    {
+      "id": 59,
+      "title": "Webhook replay",
+      "week": 4,
+      "theme": "API, logic, ops, AI, CI/CD"
+    },
+    {
+      "id": 60,
+      "title": "Insecure CI/CD",
+      "week": 4,
+      "theme": "API, logic, ops, AI, CI/CD"
+    },
+    {
+      "id": 61,
+      "title": "Untrusted build actions",
+      "week": 4,
+      "theme": "API, logic, ops, AI, CI/CD"
+    },
+    {
+      "id": 62,
+      "title": "Unpinned build dependencies",
+      "week": 4,
+      "theme": "API, logic, ops, AI, CI/CD"
+    },
+    {
+      "id": 63,
+      "title": "Checks fail open",
+      "week": 4,
+      "theme": "API, logic, ops, AI, CI/CD"
+    },
+    {
+      "id": 64,
+      "title": "Missing timeouts",
+      "week": 4,
+      "theme": "API, logic, ops, AI, CI/CD"
+    },
+    {
+      "id": 65,
+      "title": "Sensitive info leak",
+      "week": 1,
+      "theme": "Exposure & secrets"
+    },
+    {
+      "id": 66,
+      "title": "Invalid AI output",
+      "week": 4,
+      "theme": "API, logic, ops, AI, CI/CD"
+    },
+    {
+      "id": 67,
+      "title": "Excessive AI permissions",
+      "week": 4,
+      "theme": "API, logic, ops, AI, CI/CD"
+    },
+    {
+      "id": 68,
+      "title": "Sensitive browser storage",
+      "week": 4,
+      "theme": "API, logic, ops, AI, CI/CD"
+    },
+    {
+      "id": 69,
+      "title": "Open redirects",
+      "week": 4,
+      "theme": "API, logic, ops, AI, CI/CD"
+    },
+    {
+      "id": 70,
+      "title": "Unsecured endpoints",
+      "week": 4,
+      "theme": "API, logic, ops, AI, CI/CD"
+    }
+  ],
+  "description": "70-point secure checklist (week tracks)."
+}

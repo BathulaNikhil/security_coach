@@ -1,0 +1,49 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "security-coach"
+version = "0.1.0"
+description = "206-point website security assessment toolkit (70 checklist + 136 OWASP WSTG) — CLI and Cursor MCP."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.10"
+authors = [{ name = "Security Coach contributors" }]
+keywords = [
+  "security",
+  "owasp",
+  "wstg",
+  "checklist",
+  "mcp",
+  "cli",
+  "assessment",
+]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Environment :: Console",
+  "Intended Audience :: Information Technology",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Security",
+]
+dependencies = [
+  "mcp[cli]>=1.6.0,<2",
+]
+
+[project.scripts]
+security-coach = "security_coach.cli:main"
+security-coach-mcp = "security_coach.mcp.server:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["security_coach*"]
+
+[tool.setuptools.package-dir]
+"" = "src"
+
+[tool.setuptools.package-data]
+security_coach = ["data/*.json", "py.typed"]

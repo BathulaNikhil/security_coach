@@ -1,0 +1,685 @@
+{
+  "version": 1,
+  "cases": [
+    {
+      "id": "WSTG-INFO-01",
+      "name": "Search engine recon",
+      "category": "INFO"
+    },
+    {
+      "id": "WSTG-INFO-02",
+      "name": "Fingerprint web server",
+      "category": "INFO"
+    },
+    {
+      "id": "WSTG-INFO-03",
+      "name": "Metafiles leakage",
+      "category": "INFO"
+    },
+    {
+      "id": "WSTG-INFO-04",
+      "name": "Attack surface ID",
+      "category": "INFO"
+    },
+    {
+      "id": "WSTG-INFO-05",
+      "name": "Page content leakage",
+      "category": "INFO"
+    },
+    {
+      "id": "WSTG-INFO-06",
+      "name": "Entry points",
+      "category": "INFO"
+    },
+    {
+      "id": "WSTG-INFO-07",
+      "name": "Map execution paths",
+      "category": "INFO"
+    },
+    {
+      "id": "WSTG-INFO-08",
+      "name": "Fingerprint framework",
+      "category": "INFO"
+    },
+    {
+      "id": "WSTG-INFO-09",
+      "name": "Map architecture",
+      "category": "INFO"
+    },
+    {
+      "id": "WSTG-CONF-01",
+      "name": "Network infra config",
+      "category": "CONF"
+    },
+    {
+      "id": "WSTG-CONF-02",
+      "name": "App platform config",
+      "category": "CONF"
+    },
+    {
+      "id": "WSTG-CONF-03",
+      "name": "Backup/unreferenced files",
+      "category": "CONF"
+    },
+    {
+      "id": "WSTG-CONF-04",
+      "name": "Admin interfaces",
+      "category": "CONF"
+    },
+    {
+      "id": "WSTG-CONF-05",
+      "name": "HTTP methods",
+      "category": "CONF"
+    },
+    {
+      "id": "WSTG-CONF-06",
+      "name": "HSTS",
+      "category": "CONF"
+    },
+    {
+      "id": "WSTG-CONF-07",
+      "name": "File permissions",
+      "category": "CONF"
+    },
+    {
+      "id": "WSTG-CONF-08",
+      "name": "Subdomain takeover",
+      "category": "CONF"
+    },
+    {
+      "id": "WSTG-CONF-09",
+      "name": "Cloud storage",
+      "category": "CONF"
+    },
+    {
+      "id": "WSTG-CONF-10",
+      "name": "CSP",
+      "category": "CONF"
+    },
+    {
+      "id": "WSTG-CONF-11",
+      "name": "Path confusion",
+      "category": "CONF"
+    },
+    {
+      "id": "WSTG-CONF-12",
+      "name": "Browser security controls",
+      "category": "CONF"
+    },
+    {
+      "id": "WSTG-CONF-13",
+      "name": "Feature flag bypass",
+      "category": "CONF"
+    },
+    {
+      "id": "WSTG-CONF-14",
+      "name": "Web cache poisoning",
+      "category": "CONF"
+    },
+    {
+      "id": "WSTG-IDNT-01",
+      "name": "Role definitions",
+      "category": "IDNT"
+    },
+    {
+      "id": "WSTG-IDNT-02",
+      "name": "Registration",
+      "category": "IDNT"
+    },
+    {
+      "id": "WSTG-IDNT-03",
+      "name": "Account provisioning",
+      "category": "IDNT"
+    },
+    {
+      "id": "WSTG-IDNT-04",
+      "name": "Account enumeration",
+      "category": "IDNT"
+    },
+    {
+      "id": "WSTG-IDNT-05",
+      "name": "Email verification",
+      "category": "IDNT"
+    },
+    {
+      "id": "WSTG-ATHN-01",
+      "name": "Default credentials",
+      "category": "ATHN"
+    },
+    {
+      "id": "WSTG-ATHN-02",
+      "name": "Lockout mechanism",
+      "category": "ATHN"
+    },
+    {
+      "id": "WSTG-ATHN-03",
+      "name": "Bypass authentication",
+      "category": "ATHN"
+    },
+    {
+      "id": "WSTG-ATHN-04",
+      "name": "Remember password",
+      "category": "ATHN"
+    },
+    {
+      "id": "WSTG-ATHN-05",
+      "name": "Browser cache weaknesses",
+      "category": "ATHN"
+    },
+    {
+      "id": "WSTG-ATHN-06",
+      "name": "Weak auth methods",
+      "category": "ATHN"
+    },
+    {
+      "id": "WSTG-ATHN-07",
+      "name": "Security questions",
+      "category": "ATHN"
+    },
+    {
+      "id": "WSTG-ATHN-08",
+      "name": "Password reset",
+      "category": "ATHN"
+    },
+    {
+      "id": "WSTG-ATHN-09",
+      "name": "Alt channel weaker auth",
+      "category": "ATHN"
+    },
+    {
+      "id": "WSTG-ATHN-10",
+      "name": "MFA",
+      "category": "ATHN"
+    },
+    {
+      "id": "WSTG-ATHN-11",
+      "name": "SAML",
+      "category": "ATHN"
+    },
+    {
+      "id": "WSTG-ATHN-12",
+      "name": "Passkeys/WebAuthn",
+      "category": "ATHN"
+    },
+    {
+      "id": "WSTG-ATHN-13",
+      "name": "OIDC RP",
+      "category": "ATHN"
+    },
+    {
+      "id": "WSTG-ATHZ-01",
+      "name": "Path traversal",
+      "category": "ATHZ"
+    },
+    {
+      "id": "WSTG-ATHZ-02",
+      "name": "Bypass authz schema",
+      "category": "ATHZ"
+    },
+    {
+      "id": "WSTG-ATHZ-03",
+      "name": "Privilege escalation",
+      "category": "ATHZ"
+    },
+    {
+      "id": "WSTG-ATHZ-04",
+      "name": "IDOR",
+      "category": "ATHZ"
+    },
+    {
+      "id": "WSTG-ATHZ-05",
+      "name": "OAuth weaknesses",
+      "category": "ATHZ"
+    },
+    {
+      "id": "WSTG-SESS-01",
+      "name": "Session schema",
+      "category": "SESS"
+    },
+    {
+      "id": "WSTG-SESS-02",
+      "name": "Cookie attributes",
+      "category": "SESS"
+    },
+    {
+      "id": "WSTG-SESS-03",
+      "name": "Session fixation",
+      "category": "SESS"
+    },
+    {
+      "id": "WSTG-SESS-04",
+      "name": "Exposed session vars",
+      "category": "SESS"
+    },
+    {
+      "id": "WSTG-SESS-05",
+      "name": "CSRF",
+      "category": "SESS"
+    },
+    {
+      "id": "WSTG-SESS-06",
+      "name": "Logout",
+      "category": "SESS"
+    },
+    {
+      "id": "WSTG-SESS-07",
+      "name": "Session timeout",
+      "category": "SESS"
+    },
+    {
+      "id": "WSTG-SESS-08",
+      "name": "Session puzzling",
+      "category": "SESS"
+    },
+    {
+      "id": "WSTG-SESS-09",
+      "name": "Session hijacking",
+      "category": "SESS"
+    },
+    {
+      "id": "WSTG-SESS-10",
+      "name": "JWT",
+      "category": "SESS"
+    },
+    {
+      "id": "WSTG-SESS-11",
+      "name": "Concurrent sessions",
+      "category": "SESS"
+    },
+    {
+      "id": "WSTG-INJT-01",
+      "name": "Reflected XSS",
+      "category": "INJT"
+    },
+    {
+      "id": "WSTG-INJT-02",
+      "name": "Stored XSS",
+      "category": "INJT"
+    },
+    {
+      "id": "WSTG-INJT-03",
+      "name": "HPP",
+      "category": "INJT"
+    },
+    {
+      "id": "WSTG-INJT-04",
+      "name": "SQL injection",
+      "category": "INJT"
+    },
+    {
+      "id": "WSTG-INJT-05",
+      "name": "LDAP injection",
+      "category": "INJT"
+    },
+    {
+      "id": "WSTG-INJT-06",
+      "name": "XML injection",
+      "category": "INJT"
+    },
+    {
+      "id": "WSTG-INJT-07",
+      "name": "SSI injection",
+      "category": "INJT"
+    },
+    {
+      "id": "WSTG-INJT-08",
+      "name": "XPath injection",
+      "category": "INJT"
+    },
+    {
+      "id": "WSTG-INJT-09",
+      "name": "IMAP/SMTP injection",
+      "category": "INJT"
+    },
+    {
+      "id": "WSTG-INJT-10",
+      "name": "Code injection",
+      "category": "INJT"
+    },
+    {
+      "id": "WSTG-INJT-11",
+      "name": "Command injection",
+      "category": "INJT"
+    },
+    {
+      "id": "WSTG-INJT-12",
+      "name": "Format string",
+      "category": "INJT"
+    },
+    {
+      "id": "WSTG-INJT-13",
+      "name": "Incubated vulnerability",
+      "category": "INJT"
+    },
+    {
+      "id": "WSTG-INJT-14",
+      "name": "HTTP response splitting",
+      "category": "INJT"
+    },
+    {
+      "id": "WSTG-INJT-15",
+      "name": "HTTP request smuggling",
+      "category": "INJT"
+    },
+    {
+      "id": "WSTG-INJT-16",
+      "name": "Host header injection",
+      "category": "INJT"
+    },
+    {
+      "id": "WSTG-INJT-17",
+      "name": "SSTI",
+      "category": "INJT"
+    },
+    {
+      "id": "WSTG-INJT-18",
+      "name": "SSRF",
+      "category": "INJT"
+    },
+    {
+      "id": "WSTG-INJT-19",
+      "name": "Mass assignment",
+      "category": "INJT"
+    },
+    {
+      "id": "WSTG-INJT-20",
+      "name": "CSV injection",
+      "category": "INJT"
+    },
+    {
+      "id": "WSTG-INJT-21",
+      "name": "Prototype pollution",
+      "category": "INJT"
+    },
+    {
+      "id": "WSTG-INJT-22",
+      "name": "Insecure deserialization",
+      "category": "INJT"
+    },
+    {
+      "id": "WSTG-INJT-23",
+      "name": "Open redirect",
+      "category": "INJT"
+    },
+    {
+      "id": "WSTG-INJT-24",
+      "name": "Unicode normalization",
+      "category": "INJT"
+    },
+    {
+      "id": "WSTG-INJT-25",
+      "name": "JSON parser differentials",
+      "category": "INJT"
+    },
+    {
+      "id": "WSTG-INJT-26",
+      "name": "Doc rendering injection",
+      "category": "INJT"
+    },
+    {
+      "id": "WSTG-INJT-27",
+      "name": "ReDoS",
+      "category": "INJT"
+    },
+    {
+      "id": "WSTG-ERRH-01",
+      "name": "Improper error handling",
+      "category": "ERRH"
+    },
+    {
+      "id": "WSTG-CRYP-01",
+      "name": "Weak TLS",
+      "category": "CRYP"
+    },
+    {
+      "id": "WSTG-CRYP-02",
+      "name": "Padding oracle",
+      "category": "CRYP"
+    },
+    {
+      "id": "WSTG-CRYP-03",
+      "name": "Sensitive on cleartext",
+      "category": "CRYP"
+    },
+    {
+      "id": "WSTG-CRYP-04",
+      "name": "Weak crypto primitives",
+      "category": "CRYP"
+    },
+    {
+      "id": "WSTG-BUSL-01",
+      "name": "Business logic validation",
+      "category": "BUSL"
+    },
+    {
+      "id": "WSTG-BUSL-02",
+      "name": "Forge requests",
+      "category": "BUSL"
+    },
+    {
+      "id": "WSTG-BUSL-03",
+      "name": "Integrity checks",
+      "category": "BUSL"
+    },
+    {
+      "id": "WSTG-BUSL-04",
+      "name": "Process timing",
+      "category": "BUSL"
+    },
+    {
+      "id": "WSTG-BUSL-05",
+      "name": "Function use limits",
+      "category": "BUSL"
+    },
+    {
+      "id": "WSTG-BUSL-06",
+      "name": "Circumvent workflows",
+      "category": "BUSL"
+    },
+    {
+      "id": "WSTG-BUSL-07",
+      "name": "Misuse defenses",
+      "category": "BUSL"
+    },
+    {
+      "id": "WSTG-BUSL-08",
+      "name": "Unexpected file types",
+      "category": "BUSL"
+    },
+    {
+      "id": "WSTG-BUSL-09",
+      "name": "Malicious uploads",
+      "category": "BUSL"
+    },
+    {
+      "id": "WSTG-BUSL-10",
+      "name": "Payment functionality",
+      "category": "BUSL"
+    },
+    {
+      "id": "WSTG-BUSL-11",
+      "name": "Denial of inventory",
+      "category": "BUSL"
+    },
+    {
+      "id": "WSTG-CLNT-01",
+      "name": "DOM XSS",
+      "category": "CLNT"
+    },
+    {
+      "id": "WSTG-CLNT-02",
+      "name": "JavaScript execution",
+      "category": "CLNT"
+    },
+    {
+      "id": "WSTG-CLNT-03",
+      "name": "HTML injection",
+      "category": "CLNT"
+    },
+    {
+      "id": "WSTG-CLNT-04",
+      "name": "Client URL redirect",
+      "category": "CLNT"
+    },
+    {
+      "id": "WSTG-CLNT-05",
+      "name": "CSS injection",
+      "category": "CLNT"
+    },
+    {
+      "id": "WSTG-CLNT-06",
+      "name": "Client resource manip",
+      "category": "CLNT"
+    },
+    {
+      "id": "WSTG-CLNT-07",
+      "name": "CORS",
+      "category": "CLNT"
+    },
+    {
+      "id": "WSTG-CLNT-08",
+      "name": "Clickjacking",
+      "category": "CLNT"
+    },
+    {
+      "id": "WSTG-CLNT-09",
+      "name": "WebSockets",
+      "category": "CLNT"
+    },
+    {
+      "id": "WSTG-CLNT-10",
+      "name": "Web Messaging",
+      "category": "CLNT"
+    },
+    {
+      "id": "WSTG-CLNT-11",
+      "name": "Browser storage",
+      "category": "CLNT"
+    },
+    {
+      "id": "WSTG-CLNT-12",
+      "name": "XSSI",
+      "category": "CLNT"
+    },
+    {
+      "id": "WSTG-CLNT-13",
+      "name": "Reverse tabnabbing",
+      "category": "CLNT"
+    },
+    {
+      "id": "WSTG-CLNT-14",
+      "name": "Client template injection",
+      "category": "CLNT"
+    },
+    {
+      "id": "WSTG-CLNT-15",
+      "name": "DOM clobbering",
+      "category": "CLNT"
+    },
+    {
+      "id": "WSTG-CLNT-16",
+      "name": "Cross-site leaks",
+      "category": "CLNT"
+    },
+    {
+      "id": "WSTG-CLNT-17",
+      "name": "Client path traversal",
+      "category": "CLNT"
+    },
+    {
+      "id": "WSTG-CLNT-18",
+      "name": "Service workers",
+      "category": "CLNT"
+    },
+    {
+      "id": "WSTG-CLNT-19",
+      "name": "DNS rebinding",
+      "category": "CLNT"
+    },
+    {
+      "id": "WSTG-CLNT-20",
+      "name": "SSE",
+      "category": "CLNT"
+    },
+    {
+      "id": "WSTG-APIT-01",
+      "name": "API recon",
+      "category": "APIT"
+    },
+    {
+      "id": "WSTG-APIT-02",
+      "name": "BOLA",
+      "category": "APIT"
+    },
+    {
+      "id": "WSTG-APIT-03",
+      "name": "Excessive data exposure",
+      "category": "APIT"
+    },
+    {
+      "id": "WSTG-APIT-04",
+      "name": "BFLA",
+      "category": "APIT"
+    },
+    {
+      "id": "WSTG-APIT-05",
+      "name": "API authentication",
+      "category": "APIT"
+    },
+    {
+      "id": "WSTG-APIT-06",
+      "name": "Rate limiting",
+      "category": "APIT"
+    },
+    {
+      "id": "WSTG-APIT-07",
+      "name": "API mass assignment",
+      "category": "APIT"
+    },
+    {
+      "id": "WSTG-APIT-09",
+      "name": "Inbound webhooks",
+      "category": "APIT"
+    },
+    {
+      "id": "WSTG-APIT-10",
+      "name": "gRPC",
+      "category": "APIT"
+    },
+    {
+      "id": "WSTG-APIT-99",
+      "name": "GraphQL",
+      "category": "APIT"
+    },
+    {
+      "id": "WSTG-WASM-01",
+      "name": "WebAssembly 1",
+      "category": "WASM"
+    },
+    {
+      "id": "WSTG-WASM-02",
+      "name": "WebAssembly 2",
+      "category": "WASM"
+    },
+    {
+      "id": "WSTG-WASM-03",
+      "name": "WebAssembly 3",
+      "category": "WASM"
+    },
+    {
+      "id": "WSTG-WASM-04",
+      "name": "WebAssembly 4",
+      "category": "WASM"
+    },
+    {
+      "id": "WSTG-WASM-05",
+      "name": "WebAssembly 5",
+      "category": "WASM"
+    },
+    {
+      "id": "WSTG-WASM-06",
+      "name": "WebAssembly 6",
+      "category": "WASM"
+    }
+  ]
+}

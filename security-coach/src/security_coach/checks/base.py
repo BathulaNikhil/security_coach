@@ -1,0 +1,117 @@
+"""Plugin check registry — automated and manual-capable checks."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from typing import Any, Protocol
+
+from ..models import ExecutionMode, Finding, Severity, Status
+
+
+@dataclass
+class CheckSpec:
+    check_id: str
+    title: str
+    execution_mode: ExecutionMode = ExecutionMode.AUTOMATED
+    checklist_ids: list[int] = field(default_factory=list)
+    wstg_ids: list[str] = field(default_factory=list)
+    prerequisites: list[str] = field(default_factory=list)
+    permissions: list[str] = field(default_factory=list)
+    safe_policy: str = "GET/HEAD evidence only; no exploit payloads"
+    expected_evidence: list[str] = field(default_factory=list)
+    default_severity: Severity = Severity.MEDIUM
+    remediation: str = ""
+    verification: str = ""
+    category: str = ""
+
+
+class Check(Protocol):
+    spec: CheckSpec
+
+    def run(self, ctx: "CheckContext") -> Finding: ...
+
+
+class CheckContext:
+    def __init__(
+        self,
+        target_url: str,
+        probes: dict[str, Any] | None = None,
+        *,
+        allow_authenticated: bool = False,
+        credentials: dict[str, Any] | None = None,
+        auth_config: dict[str, Any] | None = None,
+        roles: dict[str, Any] | None = None,
+        api_base: str | None = None,
+        allow_lockout_probe: bool = False,
+    ) -> None:
+        self.target_url = target_url.rstrip("/")
+        self.probes = probes or {}
+        self.allow_authenticated = allow_authenticated
+        self.credentials = credentials or {}
+        self.auth_config = auth_config or {}
+        self.roles = roles or {}
+        self.api_base = (api_base or "").rstrip("/") or None
+        self.allow_lockout_probe = allow_lockout_probe
+        # In-memory session only — never persist secrets to SQLite evidence.
+        self.session: dict[str, Any] = {}
+
+    def auth_gate_blocked(self, check_id: str, title: str) -> Finding | None:
+        if self.allow_authenticated and (
+            self.credentials.get("username") or self.credentials.get("token") or self.roles
+        ):
+            return None
+        return Finding(
+            check_id=check_id,
+            title=title,
+            status=Status.BLOCKED,
+            severity=Severity.INFO,
+            detail="Requires --allow-authenticated and test credentials/roles",
+            evidence={"gate": "allow_authenticated"},
+            execution_mode=ExecutionMode.AUTOMATED.value,
+            affected=self.target_url,
+        )
+
+
+_REGISTRY: list[Any] = []
+_LOADED = False
+
+
+def register(check: Any) -> Any:
+    instance = check() if isinstance(check, type) else check
+    _REGISTRY.append(instance)
+    return check
+
+
+def all_checks() -> list[Any]:
+    global _LOADED
+    if not _LOADED:
+        # Side-effect imports register probe plugins once.
+        from . import (  # noqa: F401
+            api,
+            auth_session,
+            authz,
+            cookies,
+            exposure,
+            extra_unauth,
+            headers,
+            methods,
+            recon,
+            tls_cert,
+            transport,
+        )
+
+        _LOADED = True
+    return list(_REGISTRY)
+
+
+def get_checks(ids: list[str] | None = None) -> list[Any]:
+    checks = all_checks()
+    if not ids:
+        return checks
+    wanted = set(ids)
+    return [
+        c
+        for c in checks
+        if getattr(getattr(c, "spec", None), "check_id", None) in wanted
+        or getattr(c, "check_id", None) in wanted
+    ]
