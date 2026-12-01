@@ -1,0 +1,2 @@
+# Vercel (repo-root import). Package lives under security-coach/.
+./security-coach

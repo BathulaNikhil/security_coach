@@ -71,6 +71,9 @@ security_coach = [
 testpaths = ["tests"]
 pythonpath = ["src"]
 
+[tool.vercel]
+entrypoint = "app:app"
+
 [tool.ruff]
 line-length = 100
 target-version = "py310"

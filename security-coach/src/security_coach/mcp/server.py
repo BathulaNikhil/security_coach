@@ -7,6 +7,7 @@ Logs must not go to stdout (stdio transport).
 from __future__ import annotations
 
 import json
+import os
 from typing import Any
 
 from mcp.server.fastmcp import FastMCP
@@ -42,9 +43,19 @@ from security_coach.promptlib import (
 _cfg = load_config()
 _log = configure_logging(_cfg.log_level, name="security_coach.mcp")
 
+# Vercel / remote HTTP: SECURITY_COACH_MCP_HTTP=1 enables stateless JSON transport.
+_http_mode = os.getenv("SECURITY_COACH_MCP_HTTP", "").strip().lower() in {
+    "1",
+    "true",
+    "yes",
+    "on",
+}
+
 mcp = FastMCP(
     "security-coach",
     instructions=server_instructions(),
+    stateless_http=_http_mode,
+    json_response=_http_mode,
 )
 
 VERSION = "0.8.0"
