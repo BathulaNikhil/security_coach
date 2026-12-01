@@ -11,6 +11,7 @@ import os
 from typing import Any
 
 from mcp.server.fastmcp import FastMCP
+from mcp.server.transport_security import TransportSecuritySettings
 
 from ..catalog import checklist_items, load_adapters, load_checklist, load_wstg, wstg_cases
 from ..catalog_matrix import build_implementation_matrix
@@ -51,11 +52,34 @@ _http_mode = os.getenv("SECURITY_COACH_MCP_HTTP", "").strip().lower() in {
     "on",
 }
 
+
+def _http_transport_security() -> TransportSecuritySettings | None:
+    """Host allowlist for remote MCP. Empty allowlist + protection=on rejects all Hosts (421)."""
+    if not _http_mode:
+        return None
+    raw = os.getenv("SECURITY_COACH_MCP_ALLOWED_HOSTS", "").strip()
+    if raw:
+        hosts = [h.strip() for h in raw.split(",") if h.strip()]
+        origins = [
+            o.strip()
+            for o in os.getenv("SECURITY_COACH_MCP_ALLOWED_ORIGINS", "").split(",")
+            if o.strip()
+        ]
+        return TransportSecuritySettings(
+            enable_dns_rebinding_protection=True,
+            allowed_hosts=hosts,
+            allowed_origins=origins,
+        )
+    # Serverless (Vercel): deployment host varies; disable rebinding checks.
+    return TransportSecuritySettings(enable_dns_rebinding_protection=False)
+
+
 mcp = FastMCP(
     "security-coach",
     instructions=server_instructions(),
     stateless_http=_http_mode,
     json_response=_http_mode,
+    transport_security=_http_transport_security(),
 )
 
 VERSION = "0.8.0"
