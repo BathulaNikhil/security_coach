@@ -24,9 +24,10 @@ htmlcov/
 .tox/
 .nox/
 
-# Local helpers / scratch
+# Local helpers / scratch (do not ignore package __init__.py)
 _*.sh
 _*.py
+!**/__init__.py
 
 # Virtualenvs
 .venv/
