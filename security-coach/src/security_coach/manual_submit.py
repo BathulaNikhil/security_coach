@@ -2,26 +2,16 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
 from typing import Any
 
-from .catalog_matrix import build_assessment_coverage
-from .coverage import build_catalog_coverage
-from .models import Assessment, Status
-from .store import get_assessment, save_assessment
-
-_ALLOWED = {
-    "pass": Status.PASS,
-    "fail": Status.FAIL,
-    "na": Status.NA,
-    "n/a": Status.NA,
-    "blocked": Status.BLOCKED,
-    "manual": Status.MANUAL,
-}
+from .models import Assessment
+from .store import get_assessment
 
 
 def list_pending_manual(assessment_id: str) -> dict[str, Any]:
     """Manual findings still awaiting tester Pass/Fail submission."""
+    from .models import Status
+
     a = get_assessment(assessment_id)
     if not a:
         raise KeyError(f"assessment not found: {assessment_id}")
@@ -34,6 +24,7 @@ def list_pending_manual(assessment_id: str) -> dict[str, Any]:
             "wstg_ids": f.wstg_ids,
             "detail": f.detail[:240],
             "execution_mode": f.execution_mode,
+            "workflow_state": (f.evidence or {}).get("workflow_state") or "PENDING",
         }
         for f in a.findings
         if str(f.check_id).startswith("manual.") and f.status == Status.MANUAL
@@ -55,44 +46,17 @@ def submit_manual_result(
     notes: str = "",
     submitted_by: str = "cli",
 ) -> Assessment:
-    a = get_assessment(assessment_id)
-    if not a:
-        raise KeyError(f"assessment not found: {assessment_id}")
-    key = status.strip().lower()
-    if key not in _ALLOWED:
-        raise ValueError(f"status must be one of {sorted(_ALLOWED)}")
-    new_status = _ALLOWED[key]
-    found = False
-    for f in a.findings:
-        if f.check_id == check_id:
-            f.status = new_status
-            f.evidence = {
-                **(f.evidence or {}),
-                "manual_submission": {
-                    "by": submitted_by,
-                    "at": datetime.now(timezone.utc).isoformat(),
-                    "evidence": evidence,
-                    "notes": notes,
-                },
-            }
-            if notes:
-                f.detail = notes
-            found = True
-            break
-    if not found:
-        raise KeyError(f"finding not found: {check_id}")
-    a.compute_risk()
-    a.meta["catalog_coverage"] = build_catalog_coverage(a.findings)
-    a.meta["coverage_matrix"] = build_assessment_coverage(a.findings)
-    cm = a.meta["coverage_matrix"]
-    a.meta["layers"] = {
-        "mvp_probes": sum(1 for f in a.findings if not str(f.check_id).startswith("manual.")),
-        "manual_guides": sum(1 for f in a.findings if str(f.check_id).startswith("manual.")),
-        "checklist_70": cm["checklist_70"]["summary"]["total"],
-        "wstg_136": cm["wstg_136"]["summary"]["total"],
-    }
-    save_assessment(a)
-    return a
+    """CLI-compatible entry — delegates to Phase 5 workflow (history preserved)."""
+    from .manual_workflow import submit_manual_workflow
+
+    return submit_manual_workflow(
+        assessment_id,
+        check_id,
+        status,
+        evidence=evidence,
+        notes=notes,
+        submitted_by=submitted_by,
+    )
 
 
 def compare_assessments(id_a: str, id_b: str) -> dict[str, Any]:
@@ -113,10 +77,12 @@ def compare_assessments(id_a: str, id_b: str) -> dict[str, Any]:
         sa, sb = map_a.get(k), map_b.get(k)
         if sa != sb:
             changed.append({"check_id": k, "from": sa, "to": sb})
+    risk_delta = int(b.risk_score or 0) - int(a.risk_score or 0)
     return {
         "ok": True,
-        "a": {"id": a.id, "risk": a.risk_score, "target": a.target_url},
-        "b": {"id": b.id, "risk": b.risk_score, "target": b.target_url},
+        "assessment_a": id_a,
+        "assessment_b": id_b,
+        "risk_delta": risk_delta,
+        "changed_count": len(changed),
         "changed": changed,
-        "risk_delta": b.risk_score - a.risk_score,
     }

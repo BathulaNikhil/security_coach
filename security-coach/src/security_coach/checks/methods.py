@@ -1,14 +1,11 @@
-"""HTTP methods discovery — OPTIONS/TRACE safety checks."""
+"""HTTP methods discovery — OPTIONS/TRACE via shared scoped_request only."""
 
 from __future__ import annotations
 
 from typing import Any
-from urllib.error import HTTPError, URLError
-from urllib.request import Request
 
 from ..models import ExecutionMode, Finding, Severity, Status
-from ..probes.http import _open_pinned, _pick_pinned_ip
-from ..scope import assert_in_scope
+from ..probes.http import scoped_request
 from ._meta import map_for
 from .base import CheckContext, CheckSpec, register
 
@@ -40,31 +37,30 @@ class HttpMethodsCheck:
 
     def run(self, ctx: CheckContext) -> Finding:
         base = ctx.target_url.rstrip("/") + "/"
-        decision = assert_in_scope(base)
-        pinned = _pick_pinned_ip(decision.allowed_ips)
         results: dict[str, Any] = {}
 
         for method in ("OPTIONS", "TRACE"):
-            req = Request(
+            resp = scoped_request(
                 base,
                 method=method,
-                headers={"User-Agent": "security-coach/0.1 (authorized-assessment)"},
+                max_body_bytes=256,
+                allow_methods=("OPTIONS", "TRACE", "GET", "HEAD"),
             )
-            try:
-                with _open_pinned(req, pinned, 10) as resp:
-                    results[method] = {
-                        "status": int(getattr(resp, "status", None) or resp.getcode()),
-                        "allow": resp.headers.get("Allow"),
-                    }
-            except HTTPError as exc:
+            if resp.get("ok"):
                 results[method] = {
-                    "status": int(exc.code),
-                    "allow": (exc.headers or {}).get("Allow"),
+                    "status": resp.get("status"),
+                    "allow": (resp.get("security_headers") or {}).get("allow")
+                    or resp.get("allow"),
+                    "pinned_ip": resp.get("pinned_ip"),
                 }
-            except URLError as exc:
-                results[method] = {"error": str(exc.reason)}
-            except Exception as exc:  # noqa: BLE001
-                results[method] = {"error": str(exc)}
+            else:
+                # HTTPError-style denial often surfaces as ok=False with status
+                results[method] = {
+                    "status": resp.get("status"),
+                    "error": resp.get("error"),
+                    "detail": resp.get("detail"),
+                    "pinned_ip": resp.get("pinned_ip"),
+                }
 
         trace = results.get("TRACE") or {}
         trace_status = trace.get("status")
@@ -81,7 +77,7 @@ class HttpMethodsCheck:
                 status=status,
                 severity=sev,
                 detail=detail,
-                evidence={**results, "pinned_ip": pinned},
+                evidence={**results, "transport": "scoped_request"},
                 checklist_ids=[46],
                 wstg_ids=["WSTG-CONF-05"],
                 execution_mode=ExecutionMode.AUTOMATED.value,

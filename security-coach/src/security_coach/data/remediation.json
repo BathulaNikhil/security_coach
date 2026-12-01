@@ -1,173 +1,943 @@
 {
-  "version": 1,
+  "version": 2,
   "items": {
     "transport.https": {
       "id": "transport.https",
       "title": "Serve over HTTPS",
       "why": "Cleartext HTTP exposes cookies and credentials to network attackers.",
-      "secure_pattern": "Terminate TLS at the edge (CDN/load balancer/nginx) and redirect HTTP→HTTPS. Prefer TLS 1.2+.",
-      "verify": "Open the site with https:// and confirm no mixed-content warnings; HSTS should follow."
+      "secure_pattern": "Terminate TLS at the edge (CDN/load balancer/nginx) and redirect HTTP\u2192HTTPS. Prefer TLS 1.2+.",
+      "verify": "Open the site with https:// and confirm no mixed-content warnings; HSTS should follow.",
+      "probe_ids": [
+        "transport.https"
+      ],
+      "checklist_ids": [
+        46,
+        48
+      ],
+      "wstg_ids": [
+        "WSTG-CRYP-01",
+        "WSTG-CRYP-03"
+      ],
+      "impact": "Cleartext HTTP exposes cookies and credentials to network attackers.",
+      "frameworks": {},
+      "references": [],
+      "description": "Serve over HTTPS",
+      "remediation_guidance": "Terminate TLS at the edge (CDN/load balancer/nginx) and redirect HTTP\u2192HTTPS. Prefer TLS 1.2+."
     },
     "transport.hsts": {
       "id": "transport.hsts",
       "title": "Enable HSTS",
       "why": "Without HSTS, browsers may be tricked onto HTTP after first visit.",
       "secure_pattern": "Add Strict-Transport-Security: max-age=31536000; includeSubDomains (preload only when all hosts are HTTPS).",
-      "verify": "curl -sI https://your-host | grep -i strict-transport-security"
+      "verify": "curl -sI https://your-host | grep -i strict-transport-security",
+      "probe_ids": [
+        "transport.hsts"
+      ],
+      "checklist_ids": [
+        46
+      ],
+      "wstg_ids": [
+        "WSTG-CONF-06",
+        "WSTG-CRYP-01"
+      ],
+      "impact": "Without HSTS, browsers may be tricked onto HTTP after first visit.",
+      "frameworks": {},
+      "references": [],
+      "description": "Enable HSTS",
+      "remediation_guidance": "Add Strict-Transport-Security: max-age=31536000; includeSubDomains (preload only when all hosts are HTTPS)."
     },
     "headers.csp": {
       "id": "headers.csp",
       "title": "Content-Security-Policy",
       "why": "CSP reduces XSS impact by limiting script/style sources.",
       "secure_pattern": "default-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; avoid unsafe-inline for scripts when possible.",
-      "verify": "Response includes Content-Security-Policy; browser console shows no unexpected CSP blocks for legitimate assets."
+      "verify": "Response includes Content-Security-Policy; browser console shows no unexpected CSP blocks for legitimate assets.",
+      "probe_ids": [
+        "headers.csp"
+      ],
+      "checklist_ids": [
+        46
+      ],
+      "wstg_ids": [
+        "WSTG-CONF-10"
+      ],
+      "impact": "CSP reduces XSS impact by limiting script/style sources.",
+      "frameworks": {},
+      "references": [],
+      "description": "Content-Security-Policy",
+      "remediation_guidance": "default-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; avoid unsafe-inline for scripts when possible."
     },
     "headers.xfo": {
       "id": "headers.xfo",
       "title": "Clickjacking defenses",
       "why": "Framing enables UI redress attacks.",
       "secure_pattern": "X-Frame-Options: DENY (or SAMEORIGIN) and/or CSP frame-ancestors 'none'.",
-      "verify": "Response has X-Frame-Options or CSP frame-ancestors."
+      "verify": "Response has X-Frame-Options or CSP frame-ancestors.",
+      "probe_ids": [
+        "headers.xfo"
+      ],
+      "checklist_ids": [
+        46
+      ],
+      "wstg_ids": [
+        "WSTG-CLNT-08",
+        "WSTG-CONF-12"
+      ],
+      "impact": "Framing enables UI redress attacks.",
+      "frameworks": {},
+      "references": [],
+      "description": "Clickjacking defenses",
+      "remediation_guidance": "X-Frame-Options: DENY (or SAMEORIGIN) and/or CSP frame-ancestors 'none'."
     },
     "headers.nosniff": {
       "id": "headers.nosniff",
       "title": "X-Content-Type-Options",
       "why": "Prevents MIME sniffing that can turn a download into executable content.",
       "secure_pattern": "X-Content-Type-Options: nosniff on all responses.",
-      "verify": "Header equals nosniff."
+      "verify": "Header equals nosniff.",
+      "probe_ids": [
+        "headers.nosniff"
+      ],
+      "checklist_ids": [
+        46
+      ],
+      "wstg_ids": [
+        "WSTG-CONF-12"
+      ],
+      "impact": "Prevents MIME sniffing that can turn a download into executable content.",
+      "frameworks": {},
+      "references": [],
+      "description": "X-Content-Type-Options",
+      "remediation_guidance": "X-Content-Type-Options: nosniff on all responses."
     },
     "headers.referrer_policy": {
       "id": "headers.referrer_policy",
       "title": "Referrer-Policy",
       "why": "Stops leaking path/query tokens to third parties via Referer.",
       "secure_pattern": "Referrer-Policy: no-referrer or strict-origin-when-cross-origin.",
-      "verify": "Header present on HTML/API responses."
+      "verify": "Header present on HTML/API responses.",
+      "probe_ids": [
+        "headers.referrer_policy"
+      ],
+      "checklist_ids": [
+        46
+      ],
+      "wstg_ids": [
+        "WSTG-CONF-12"
+      ],
+      "impact": "Stops leaking path/query tokens to third parties via Referer.",
+      "frameworks": {},
+      "references": [],
+      "description": "Referrer-Policy",
+      "remediation_guidance": "Referrer-Policy: no-referrer or strict-origin-when-cross-origin."
     },
     "headers.permissions_policy": {
       "id": "headers.permissions_policy",
       "title": "Permissions-Policy",
       "why": "Limits powerful browser features (camera, mic, geolocation).",
       "secure_pattern": "Permissions-Policy: geolocation=(), microphone=(), camera=()",
-      "verify": "Header present with denied features."
+      "verify": "Header present with denied features.",
+      "probe_ids": [
+        "headers.permissions_policy"
+      ],
+      "checklist_ids": [
+        46
+      ],
+      "wstg_ids": [
+        "WSTG-CONF-12"
+      ],
+      "impact": "Limits powerful browser features (camera, mic, geolocation).",
+      "frameworks": {},
+      "references": [],
+      "description": "Permissions-Policy",
+      "remediation_guidance": "Permissions-Policy: geolocation=(), microphone=(), camera=()"
     },
     "headers.coop": {
       "id": "headers.coop",
       "title": "Cross-Origin-Opener-Policy",
       "why": "Isolates browsing context from cross-origin popups (Spectre-class attacks).",
       "secure_pattern": "Cross-Origin-Opener-Policy: same-origin",
-      "verify": "Header present on document responses."
+      "verify": "Header present on document responses.",
+      "probe_ids": [
+        "headers.coop"
+      ],
+      "checklist_ids": [
+        46
+      ],
+      "wstg_ids": [
+        "WSTG-CLNT-16"
+      ],
+      "impact": "Isolates browsing context from cross-origin popups (Spectre-class attacks).",
+      "frameworks": {},
+      "references": [],
+      "description": "Cross-Origin-Opener-Policy",
+      "remediation_guidance": "Cross-Origin-Opener-Policy: same-origin"
     },
     "headers.corp": {
       "id": "headers.corp",
       "title": "Cross-Origin-Resource-Policy",
       "why": "Controls which origins can load your resources.",
       "secure_pattern": "Cross-Origin-Resource-Policy: same-origin (or same-site as needed).",
-      "verify": "Header present on sensitive responses."
+      "verify": "Header present on sensitive responses.",
+      "probe_ids": [
+        "headers.corp"
+      ],
+      "checklist_ids": [
+        46
+      ],
+      "wstg_ids": [
+        "WSTG-CLNT-16"
+      ],
+      "impact": "Controls which origins can load your resources.",
+      "frameworks": {},
+      "references": [],
+      "description": "Cross-Origin-Resource-Policy",
+      "remediation_guidance": "Cross-Origin-Resource-Policy: same-origin (or same-site as needed)."
     },
     "headers.cors_wildcard": {
       "id": "headers.cors_wildcard",
       "title": "CORS allow-list",
       "why": "ACAO * with credentials (or broad APIs) enables cross-site data reads.",
       "secure_pattern": "Reflect only allow-listed origins; never * for credentialed APIs.",
-      "verify": "API CORS responses list explicit origins, not *."
+      "verify": "API CORS responses list explicit origins, not *.",
+      "probe_ids": [
+        "headers.cors_wildcard"
+      ],
+      "checklist_ids": [
+        27
+      ],
+      "wstg_ids": [
+        "WSTG-CLNT-07"
+      ],
+      "impact": "ACAO * with credentials (or broad APIs) enables cross-site data reads.",
+      "frameworks": {},
+      "references": [],
+      "description": "CORS allow-list",
+      "remediation_guidance": "Reflect only allow-listed origins; never * for credentialed APIs."
     },
     "exposure.env": {
       "id": "exposure.env",
       "title": "Block /.env",
       "why": "Public env files leak secrets and DB URLs.",
       "secure_pattern": "Deny dotfiles at the edge; keep secrets in a secret manager; never deploy .env into web roots.",
-      "verify": "GET /.env returns 404/403 — never 200."
+      "verify": "GET /.env returns 404/403 \u2014 never 200.",
+      "probe_ids": [
+        "exposure.env"
+      ],
+      "checklist_ids": [
+        2
+      ],
+      "wstg_ids": [
+        "WSTG-CONF-03",
+        "WSTG-INFO-05"
+      ],
+      "impact": "Public env files leak secrets and DB URLs.",
+      "frameworks": {},
+      "references": [],
+      "description": "Block /.env",
+      "remediation_guidance": "Deny dotfiles at the edge; keep secrets in a secret manager; never deploy .env into web roots."
     },
     "exposure.noindex": {
       "id": "exposure.noindex",
       "title": "Indexing controls",
       "why": "Staging/admin surfaces should not be indexed.",
       "secure_pattern": "X-Robots-Tag: noindex, nofollow and/or robots.txt Disallow for non-public hosts.",
-      "verify": "Headers or robots.txt show crawl restrictions."
+      "verify": "Headers or robots.txt show crawl restrictions.",
+      "probe_ids": [
+        "exposure.noindex"
+      ],
+      "checklist_ids": [],
+      "wstg_ids": [
+        "WSTG-INFO-03"
+      ],
+      "impact": "Staging/admin surfaces should not be indexed.",
+      "frameworks": {},
+      "references": [],
+      "description": "Indexing controls",
+      "remediation_guidance": "X-Robots-Tag: noindex, nofollow and/or robots.txt Disallow for non-public hosts."
     },
     "exposure.server_header": {
       "id": "exposure.server_header",
       "title": "Reduce Server fingerprint",
       "why": "Version banners help attackers pick exploits.",
       "secure_pattern": "Omit or genericize Server / X-Powered-By at the reverse proxy.",
-      "verify": "Server header absent or non-versioned."
+      "verify": "Server header absent or non-versioned.",
+      "probe_ids": [
+        "exposure.server_header"
+      ],
+      "checklist_ids": [],
+      "wstg_ids": [
+        "WSTG-INFO-02"
+      ],
+      "impact": "Version banners help attackers pick exploits.",
+      "frameworks": {},
+      "references": [],
+      "description": "Reduce Server fingerprint",
+      "remediation_guidance": "Omit or genericize Server / X-Powered-By at the reverse proxy."
     },
     "cookies.flags": {
       "id": "cookies.flags",
       "title": "Secure cookie flags",
       "why": "Missing HttpOnly/Secure enables XSS theft or cleartext cookie sniffing.",
       "secure_pattern": "Session cookies: HttpOnly; Secure; SameSite=Lax or Strict.",
-      "verify": "Set-Cookie includes HttpOnly and Secure on HTTPS."
+      "verify": "Set-Cookie includes HttpOnly and Secure on HTTPS.",
+      "probe_ids": [
+        "cookies.flags"
+      ],
+      "checklist_ids": [
+        47,
+        68
+      ],
+      "wstg_ids": [
+        "WSTG-SESS-02",
+        "WSTG-CRYP-03"
+      ],
+      "impact": "Missing HttpOnly/Secure enables XSS theft or cleartext cookie sniffing.",
+      "frameworks": {},
+      "references": [],
+      "description": "Secure cookie flags",
+      "remediation_guidance": "Session cookies: HttpOnly; Secure; SameSite=Lax or Strict."
     },
     "recon.fingerprint": {
       "id": "recon.fingerprint",
       "title": "Reduce technology fingerprint",
       "why": "Versioned Server/X-Powered-By and framework fingerprints help attackers prioritize exploits.",
       "secure_pattern": "Strip or genericize Server and X-Powered-By; avoid exposing framework versions in HTML comments.",
-      "verify": "Response headers omit versioned banners; public HTML lacks framework version comments."
+      "verify": "Response headers omit versioned banners; public HTML lacks framework version comments.",
+      "probe_ids": [
+        "recon.fingerprint"
+      ],
+      "checklist_ids": [],
+      "wstg_ids": [
+        "WSTG-INFO-02",
+        "WSTG-INFO-08"
+      ],
+      "impact": "Versioned Server/X-Powered-By and framework fingerprints help attackers prioritize exploits.",
+      "frameworks": {},
+      "references": [],
+      "description": "Reduce technology fingerprint",
+      "remediation_guidance": "Strip or genericize Server and X-Powered-By; avoid exposing framework versions in HTML comments."
     },
     "recon.sensitive_paths": {
       "id": "recon.sensitive_paths",
       "title": "Block sensitive path exposure",
       "why": "Public backups, VCS metadata, and admin panels expand attack surface.",
       "secure_pattern": "Deny .git, backups, dumps, and default admin paths at the edge; keep staging off the public internet.",
-      "verify": "Sensitive paths return 404/403; never 200 with content."
+      "verify": "Sensitive paths return 404/403; never 200 with content.",
+      "probe_ids": [
+        "recon.sensitive_paths"
+      ],
+      "checklist_ids": [
+        2,
+        10,
+        9
+      ],
+      "wstg_ids": [
+        "WSTG-CONF-03",
+        "WSTG-CONF-04",
+        "WSTG-INFO-05"
+      ],
+      "impact": "Public backups, VCS metadata, and admin panels expand attack surface.",
+      "frameworks": {},
+      "references": [],
+      "description": "Block sensitive path exposure",
+      "remediation_guidance": "Deny .git, backups, dumps, and default admin paths at the edge; keep staging off the public internet."
     },
     "recon.metafiles": {
       "id": "recon.metafiles",
       "title": "Review robots/sitemap disclosure",
       "why": "robots.txt and sitemaps can map private areas.",
       "secure_pattern": "Do not list private/admin paths in robots or sitemaps; protect those routes with auth.",
-      "verify": "Public robots/sitemap contain only intentional public URLs."
+      "verify": "Public robots/sitemap contain only intentional public URLs.",
+      "probe_ids": [
+        "recon.metafiles"
+      ],
+      "checklist_ids": [],
+      "wstg_ids": [
+        "WSTG-INFO-03"
+      ],
+      "impact": "robots.txt and sitemaps can map private areas.",
+      "frameworks": {},
+      "references": [],
+      "description": "Review robots/sitemap disclosure",
+      "remediation_guidance": "Do not list private/admin paths in robots or sitemaps; protect those routes with auth."
     },
     "config.http_methods": {
       "id": "config.http_methods",
       "title": "Restrict HTTP methods",
       "why": "TRACE and unused methods increase attack surface (XST, verb confusion).",
       "secure_pattern": "Disable TRACE; allow only required methods at the reverse proxy/app.",
-      "verify": "TRACE returns 405/501; Allow lists only needed verbs."
+      "verify": "TRACE returns 405/501; Allow lists only needed verbs.",
+      "probe_ids": [
+        "config.http_methods"
+      ],
+      "checklist_ids": [
+        46
+      ],
+      "wstg_ids": [
+        "WSTG-CONF-05"
+      ],
+      "impact": "TRACE and unused methods increase attack surface (XST, verb confusion).",
+      "frameworks": {},
+      "references": [],
+      "description": "Restrict HTTP methods",
+      "remediation_guidance": "Disable TRACE; allow only required methods at the reverse proxy/app."
     },
     "transport.tls_cert": {
       "id": "transport.tls_cert",
       "title": "Valid TLS certificate",
       "why": "Expired or untrusted certificates break confidentiality and invite bypasses.",
       "secure_pattern": "Use CA-issued certs with automated renewal; monitor expiry (>14 days).",
-      "verify": "Certificate notAfter is healthy; browsers show a trusted chain."
+      "verify": "Certificate notAfter is healthy; browsers show a trusted chain.",
+      "probe_ids": [
+        "transport.tls_cert"
+      ],
+      "checklist_ids": [
+        46,
+        48
+      ],
+      "wstg_ids": [
+        "WSTG-CRYP-01"
+      ],
+      "impact": "Expired or untrusted certificates break confidentiality and invite bypasses.",
+      "frameworks": {},
+      "references": [],
+      "description": "Valid TLS certificate",
+      "remediation_guidance": "Use CA-issued certs with automated renewal; monitor expiry (>14 days)."
     },
     "errh.stack_trace_leak": {
       "id": "errh.stack_trace_leak",
       "title": "Sanitize error responses",
       "why": "Stack traces and SQL errors help attackers map internals.",
       "secure_pattern": "Generic client errors; detailed diagnostics only in server logs.",
-      "verify": "404/5xx bodies lack traceback markers."
+      "verify": "404/5xx bodies lack traceback markers.",
+      "probe_ids": [
+        "errh.stack_trace_leak"
+      ],
+      "checklist_ids": [
+        12
+      ],
+      "wstg_ids": [
+        "WSTG-ERRH-01"
+      ],
+      "impact": "Stack traces and SQL errors help attackers map internals.",
+      "frameworks": {},
+      "references": [],
+      "description": "Sanitize error responses",
+      "remediation_guidance": "Generic client errors; detailed diagnostics only in server logs."
     },
     "auth.login_success": {
       "id": "auth.login_success",
       "title": "Test-account login path",
       "why": "Auth/session checks need a working authorized login.",
       "secure_pattern": "Isolate test accounts; never reuse production user passwords in tools.",
-      "verify": "Authorized test login returns a session without exposing secrets in reports."
+      "verify": "Authorized test login returns a session without exposing secrets in reports.",
+      "probe_ids": [
+        "auth.login_success"
+      ],
+      "checklist_ids": [
+        4
+      ],
+      "wstg_ids": [
+        "WSTG-ATHN-06"
+      ],
+      "impact": "Auth/session checks need a working authorized login.",
+      "frameworks": {},
+      "references": [],
+      "description": "Test-account login path",
+      "remediation_guidance": "Isolate test accounts; never reuse production user passwords in tools."
     },
     "authz.horizontal_idor": {
       "id": "authz.horizontal_idor",
       "title": "Object-level authorization",
       "why": "Missing object checks enable cross-user data access.",
       "secure_pattern": "Authorize every object ID against the caller on the server.",
-      "verify": "Role A cannot read Role B object IDs."
+      "verify": "Role A cannot read Role B object IDs.",
+      "probe_ids": [
+        "authz.horizontal_idor"
+      ],
+      "checklist_ids": [
+        5,
+        6
+      ],
+      "wstg_ids": [
+        "WSTG-ATHZ-04",
+        "WSTG-APIT-02"
+      ],
+      "impact": "Missing object checks enable cross-user data access.",
+      "frameworks": {},
+      "references": [],
+      "description": "Object-level authorization",
+      "remediation_guidance": "Authorize every object ID against the caller on the server."
     },
     "api.auth_required": {
       "id": "api.auth_required",
       "title": "API authentication required",
       "why": "Unauthenticated API access leaks or mutates data.",
       "secure_pattern": "Deny by default; require authn on protected routes.",
-      "verify": "Unauth GET to protected API path returns 401/403."
+      "verify": "Unauth GET to protected API path returns 401/403.",
+      "probe_ids": [
+        "api.auth_required"
+      ],
+      "checklist_ids": [
+        34,
+        5
+      ],
+      "wstg_ids": [
+        "WSTG-APIT-05"
+      ],
+      "impact": "Unauthenticated API access leaks or mutates data.",
+      "frameworks": {},
+      "references": [],
+      "description": "API authentication required",
+      "remediation_guidance": "Deny by default; require authn on protected routes."
     },
     "api.rate_limit_hint": {
       "id": "api.rate_limit_hint",
       "title": "API rate limiting",
       "why": "Unbounded request rates enable abuse.",
       "secure_pattern": "Rate limit auth and sensitive endpoints; return 429 with Retry-After.",
-      "verify": "Burst traffic eventually yields 429 (lab)."
+      "verify": "Burst traffic eventually yields 429 (lab).",
+      "probe_ids": [
+        "api.rate_limit_hint"
+      ],
+      "checklist_ids": [
+        34
+      ],
+      "wstg_ids": [
+        "WSTG-APIT-06"
+      ],
+      "impact": "Unbounded request rates enable abuse.",
+      "frameworks": {},
+      "references": [],
+      "description": "API rate limiting",
+      "remediation_guidance": "Rate limit auth and sensitive endpoints; return 429 with Retry-After."
+    },
+    "api.content_type_enforce": {
+      "id": "api.content_type_enforce",
+      "title": "Enforce JSON Content-Type on API writes",
+      "probe_ids": [
+        "api.content_type_enforce"
+      ],
+      "checklist_ids": [
+        34
+      ],
+      "wstg_ids": [
+        "WSTG-APIT-01"
+      ],
+      "why": "Accepting ambiguous content types invites parser confusion and unexpected body handling.",
+      "impact": "Attackers may smuggle fields or trigger alternate parsers that bypass validation.",
+      "secure_pattern": "Require Content-Type: application/json (or allow-listed types) on POST/PUT/PATCH; reject others with 415.",
+      "frameworks": {
+        "express": "Use express.json() only for JSON routes; reject unknown types with type-is.",
+        "fastapi": "Declare Pydantic body models so FastAPI enforces JSON decoding.",
+        "django": "Use DRF parsers = [JSONParser] on sensitive viewsets."
+      },
+      "verify": "POST without application/json returns 415/400; valid JSON still works.",
+      "references": [
+        "OWASP API Security Top 10",
+        "WSTG-APIT-01"
+      ],
+      "description": "Enforce JSON Content-Type on API writes",
+      "remediation_guidance": "Require Content-Type: application/json (or allow-listed types) on POST/PUT/PATCH; reject others with 415."
+    },
+    "api.cors_credentialed": {
+      "id": "api.cors_credentialed",
+      "title": "Credentialed CORS allow-list",
+      "probe_ids": [
+        "api.cors_credentialed"
+      ],
+      "checklist_ids": [
+        27,
+        34
+      ],
+      "wstg_ids": [
+        "WSTG-CLNT-07",
+        "WSTG-APIT-01"
+      ],
+      "why": "Wildcard or reflected Origins with credentials let hostile sites read authenticated API responses.",
+      "impact": "Cross-origin data theft from logged-in users.",
+      "secure_pattern": "Reflect only explicit allow-listed Origins; never ACAO * with Access-Control-Allow-Credentials: true.",
+      "frameworks": {
+        "express": "cors({ origin: allowlist, credentials: true })",
+        "nginx": "map $http_origin to an allow-list before adding CORS headers."
+      },
+      "verify": "OPTIONS/GET from an unlisted Origin does not receive ACAO for that Origin with credentials.",
+      "references": [
+        "MDN CORS",
+        "WSTG-CLNT-07"
+      ],
+      "description": "Credentialed CORS allow-list",
+      "remediation_guidance": "Reflect only explicit allow-listed Origins; never ACAO * with Access-Control-Allow-Credentials: true."
+    },
+    "api.https_only": {
+      "id": "api.https_only",
+      "title": "API base over HTTPS",
+      "probe_ids": [
+        "api.https_only"
+      ],
+      "checklist_ids": [
+        34,
+        48
+      ],
+      "wstg_ids": [
+        "WSTG-APIT-01",
+        "WSTG-CRYP-03"
+      ],
+      "why": "Cleartext API traffic exposes tokens and PII on the network path.",
+      "impact": "Session theft, credential interception, MITM mutation of requests.",
+      "secure_pattern": "Serve APIs only on HTTPS; redirect or refuse HTTP at the edge.",
+      "frameworks": {
+        "nginx": "listen 443 ssl; return 301 https://$host$request_uri for :80",
+        "cloud": "Terminate TLS at load balancer; disable HTTP listeners for API."
+      },
+      "verify": "API base URL scheme is https; HTTP listeners refuse or redirect.",
+      "references": [
+        "WSTG-CRYP-03",
+        "OWASP Transport Layer Protection"
+      ],
+      "description": "API base over HTTPS",
+      "remediation_guidance": "Serve APIs only on HTTPS; redirect or refuse HTTP at the edge."
+    },
+    "api.mass_assignment_safe": {
+      "id": "api.mass_assignment_safe",
+      "title": "Prevent mass assignment",
+      "probe_ids": [
+        "api.mass_assignment_safe"
+      ],
+      "checklist_ids": [
+        34
+      ],
+      "wstg_ids": [
+        "WSTG-APIT-07"
+      ],
+      "why": "Binding request JSON wholesale onto models lets clients set privileged fields (role, isAdmin).",
+      "impact": "Privilege escalation or integrity bypass via unexpected properties.",
+      "secure_pattern": "Use allow-listed DTOs/schemas; ignore unknown fields; never map role/admin flags from client input.",
+      "frameworks": {
+        "fastapi": "Pydantic models with explicit fields; model_config extra='forbid'.",
+        "django": "Serializer Meta.fields allow-list; never fields = '__all__' for writes.",
+        "express": "Validate with zod/joi pick() before assign."
+      },
+      "verify": "POST with privileged extra fields does not change authorization attributes.",
+      "references": [
+        "OWASP Mass Assignment",
+        "WSTG-APIT-07"
+      ],
+      "description": "Prevent mass assignment",
+      "remediation_guidance": "Use allow-listed DTOs/schemas; ignore unknown fields; never map role/admin flags from client input."
+    },
+    "auth.cache_headers_authed": {
+      "id": "auth.cache_headers_authed",
+      "title": "Cache-Control on authenticated responses",
+      "probe_ids": [
+        "auth.cache_headers_authed"
+      ],
+      "checklist_ids": [],
+      "wstg_ids": [
+        "WSTG-ATHN-05"
+      ],
+      "why": "Cached authenticated pages/API bodies can leak via shared browsers or proxies.",
+      "impact": "Subsequent users on a shared device may see prior session content.",
+      "secure_pattern": "Cache-Control: no-store (or private, no-cache) on authenticated HTML/API responses.",
+      "frameworks": {
+        "express": "res.set('Cache-Control', 'no-store') after auth middleware.",
+        "nginx": "add_header Cache-Control 'no-store' for location blocks serving private content."
+      },
+      "verify": "Authenticated response includes Cache-Control no-store (or equivalent).",
+      "references": [
+        "WSTG-ATHN-05"
+      ],
+      "description": "Cache-Control on authenticated responses",
+      "remediation_guidance": "Cache-Control: no-store (or private, no-cache) on authenticated HTML/API responses."
+    },
+    "auth.lockout_policy_safe": {
+      "id": "auth.lockout_policy_safe",
+      "title": "Safe account lockout / backoff",
+      "probe_ids": [
+        "auth.lockout_policy_safe"
+      ],
+      "checklist_ids": [
+        4
+      ],
+      "wstg_ids": [
+        "WSTG-ATHN-02"
+      ],
+      "why": "Unlimited password guessing enables credential stuffing; naive lockout enables DoS against users.",
+      "impact": "Account takeover or denial of legitimate logins.",
+      "secure_pattern": "Progressive backoff, CAPTCHA/MFA challenges, and capped lockouts with admin unlock; never spray production passwords.",
+      "frameworks": {
+        "general": "Rate-limit /login by IP+account; alert on bursts; prefer MFA over long lockouts alone."
+      },
+      "verify": "After few failed attempts (lab test account only), responses show delay/429/lock \u2014 without locking out unrelated users broadly.",
+      "references": [
+        "WSTG-ATHN-02",
+        "OWASP Authentication Cheat Sheet"
+      ],
+      "description": "Safe account lockout / backoff",
+      "remediation_guidance": "Progressive backoff, CAPTCHA/MFA challenges, and capped lockouts with admin unlock; never spray production passwords."
+    },
+    "authz.unauth_protected": {
+      "id": "authz.unauth_protected",
+      "title": "Protect routes from anonymous access",
+      "probe_ids": [
+        "authz.unauth_protected"
+      ],
+      "checklist_ids": [
+        5,
+        9
+      ],
+      "wstg_ids": [
+        "WSTG-ATHZ-02"
+      ],
+      "why": "Missing authn on 'protected' URLs exposes private data or admin functions.",
+      "impact": "Unauthenticated data disclosure or state change.",
+      "secure_pattern": "Default-deny; require authentication middleware on every protected route; test 401/403 without cookies.",
+      "frameworks": {
+        "express": "Apply auth middleware before routers; avoid mounting private routers publicly.",
+        "fastapi": "Depends(get_current_user) on protected endpoints."
+      },
+      "verify": "Unauthenticated request to protected URL returns 401/403, not 200 with private content.",
+      "references": [
+        "WSTG-ATHZ-02"
+      ],
+      "description": "Protect routes from anonymous access",
+      "remediation_guidance": "Default-deny; require authentication middleware on every protected route; test 401/403 without cookies."
+    },
+    "authz.vertical_admin": {
+      "id": "authz.vertical_admin",
+      "title": "Enforce vertical authorization",
+      "probe_ids": [
+        "authz.vertical_admin"
+      ],
+      "checklist_ids": [
+        9
+      ],
+      "wstg_ids": [
+        "WSTG-ATHZ-03",
+        "WSTG-APIT-04"
+      ],
+      "why": "Role checks missing on admin routes allow standard users to reach privileged functions.",
+      "impact": "Privilege escalation to admin capabilities.",
+      "secure_pattern": "Server-side role/permission checks on every admin/action; never rely on UI hiding alone.",
+      "frameworks": {
+        "express": "requireRole('admin') after authentication.",
+        "django": "user_passes_test / permission_required on admin views."
+      },
+      "verify": "Non-admin authenticated session receives 403 on admin URL.",
+      "references": [
+        "WSTG-ATHZ-03",
+        "WSTG-APIT-04"
+      ],
+      "description": "Enforce vertical authorization",
+      "remediation_guidance": "Server-side role/permission checks on every admin/action; never rely on UI hiding alone."
+    },
+    "config.cors_preflight": {
+      "id": "config.cors_preflight",
+      "title": "CORS preflight allow-list",
+      "probe_ids": [
+        "config.cors_preflight"
+      ],
+      "checklist_ids": [
+        27
+      ],
+      "wstg_ids": [
+        "WSTG-CLNT-07"
+      ],
+      "why": "Reflecting arbitrary Origin on OPTIONS enables credentialed cross-site API use.",
+      "impact": "Browser-based cross-origin abuse of user sessions.",
+      "secure_pattern": "Validate Origin against an allow-list before echoing ACAO on preflight and actual responses.",
+      "frameworks": {
+        "express": "cors({ origin: function(origin, cb){...} })"
+      },
+      "verify": "OPTIONS with hostile Origin does not receive matching ACAO.",
+      "references": [
+        "WSTG-CLNT-07"
+      ],
+      "description": "CORS preflight allow-list",
+      "remediation_guidance": "Validate Origin against an allow-list before echoing ACAO on preflight and actual responses."
+    },
+    "config.security_txt": {
+      "id": "config.security_txt",
+      "title": "Publish security.txt",
+      "probe_ids": [
+        "config.security_txt"
+      ],
+      "checklist_ids": [],
+      "wstg_ids": [
+        "WSTG-INFO-02"
+      ],
+      "why": "Researchers need a clear, trusted contact path for vulnerability reports.",
+      "impact": "Missed disclosures or public 0-day pressure when no channel exists.",
+      "secure_pattern": "Serve RFC 9116 security.txt at /.well-known/security.txt with Contact and Expires.",
+      "frameworks": {
+        "nginx": "alias a static security.txt under /.well-known/",
+        "static": "Commit public/.well-known/security.txt in the web root."
+      },
+      "verify": "GET /.well-known/security.txt returns 200 with Contact:.",
+      "references": [
+        "RFC 9116",
+        "WSTG-INFO-02"
+      ],
+      "description": "Publish security.txt",
+      "remediation_guidance": "Serve RFC 9116 security.txt at /.well-known/security.txt with Contact and Expires."
+    },
+    "crypt.mixed_content_hint": {
+      "id": "crypt.mixed_content_hint",
+      "title": "Eliminate mixed content",
+      "probe_ids": [
+        "crypt.mixed_content_hint"
+      ],
+      "checklist_ids": [
+        48
+      ],
+      "wstg_ids": [
+        "WSTG-CRYP-03"
+      ],
+      "why": "HTTPS pages loading HTTP scripts/assets undermine TLS.",
+      "impact": "Script injection / integrity loss via active network attackers.",
+      "secure_pattern": "Use https:// or protocol-relative URLs for all assets; enable CSP upgrade-insecure-requests where safe.",
+      "frameworks": {
+        "html": "Audit <script src>, <img>, <link> for http://",
+        "webpack": "Ensure publicPath is https in production builds."
+      },
+      "verify": "Browser console shows no mixed-content warnings on primary pages.",
+      "references": [
+        "WSTG-CRYP-03",
+        "MDN Mixed Content"
+      ],
+      "description": "Eliminate mixed content",
+      "remediation_guidance": "Use https:// or protocol-relative URLs for all assets; enable CSP upgrade-insecure-requests where safe."
+    },
+    "headers.cache_control": {
+      "id": "headers.cache_control",
+      "title": "Cache-Control for sensitive responses",
+      "probe_ids": [
+        "headers.cache_control"
+      ],
+      "checklist_ids": [
+        46
+      ],
+      "wstg_ids": [
+        "WSTG-ATHN-05"
+      ],
+      "why": "Sensitive documents without no-store may persist in shared caches.",
+      "impact": "Data remnant exposure on shared clients/proxies (partial signal vs full browser-cache testing).",
+      "secure_pattern": "Send Cache-Control: no-store for authenticated or sensitive responses.",
+      "frameworks": {
+        "nginx": "add_header Cache-Control 'no-store' for private locations;"
+      },
+      "verify": "Sensitive response includes Cache-Control no-store (or documented equivalent).",
+      "references": [
+        "WSTG-ATHN-05"
+      ],
+      "description": "Cache-Control for sensitive responses",
+      "remediation_guidance": "Send Cache-Control: no-store for authenticated or sensitive responses."
+    },
+    "recon.well_known_openid": {
+      "id": "recon.well_known_openid",
+      "title": "OIDC discovery exposure review",
+      "probe_ids": [
+        "recon.well_known_openid"
+      ],
+      "checklist_ids": [],
+      "wstg_ids": [
+        "WSTG-ATHN-13"
+      ],
+      "why": "OpenID discovery documents advertise endpoints and capabilities; exposure is often intentional but must be intentional.",
+      "impact": "Aids recon; misconfigured discovery can leak internal issuer URLs (probe is discovery presence only \u2014 not a full OIDC RP test).",
+      "secure_pattern": "Publish discovery only for public IdPs; keep internal issuers off the internet; validate redirect_uri strictly in the RP.",
+      "frameworks": {
+        "general": "Review /.well-known/openid-configuration; ensure no internal hostnames in production discovery."
+      },
+      "verify": "If discovery is public, contents match intended IdP; otherwise path returns 404.",
+      "references": [
+        "OpenID Connect Discovery",
+        "WSTG-ATHN-13"
+      ],
+      "description": "OIDC discovery exposure review",
+      "remediation_guidance": "Publish discovery only for public IdPs; keep internal issuers off the internet; validate redirect_uri strictly in the RP."
+    },
+    "sess.cookie_flags_authed": {
+      "id": "sess.cookie_flags_authed",
+      "title": "Authenticated session cookie flags",
+      "probe_ids": [
+        "sess.cookie_flags_authed"
+      ],
+      "checklist_ids": [
+        47,
+        68
+      ],
+      "wstg_ids": [
+        "WSTG-SESS-02"
+      ],
+      "why": "Post-login Set-Cookie without HttpOnly/Secure/SameSite weakens session defenses.",
+      "impact": "XSS cookie theft or cleartext session sniffing.",
+      "secure_pattern": "Session cookies: HttpOnly; Secure on HTTPS; SameSite=Lax or Strict.",
+      "frameworks": {
+        "express": "cookie: { httpOnly: true, secure: true, sameSite: 'lax' }",
+        "django": "SESSION_COOKIE_HTTPONLY/SECURE/SAMESITE settings."
+      },
+      "verify": "After authorized login, Set-Cookie includes HttpOnly and Secure.",
+      "references": [
+        "WSTG-SESS-02"
+      ],
+      "description": "Authenticated session cookie flags",
+      "remediation_guidance": "Session cookies: HttpOnly; Secure on HTTPS; SameSite=Lax or Strict."
+    },
+    "sess.jwt_alg_hint": {
+      "id": "sess.jwt_alg_hint",
+      "title": "Reject weak JWT algorithms",
+      "probe_ids": [
+        "sess.jwt_alg_hint"
+      ],
+      "checklist_ids": [
+        47
+      ],
+      "wstg_ids": [
+        "WSTG-SESS-10"
+      ],
+      "why": "alg=none or unexpected algorithms defeat JWT integrity checks.",
+      "impact": "Forged tokens / authentication bypass (probe is a header/alg hint \u2014 full JWT suite remains Manual).",
+      "secure_pattern": "Allow-list algorithms (e.g. RS256/ES256); reject none; pin expected kid/issuer/audience.",
+      "frameworks": {
+        "node": "jsonwebtoken verify with algorithms: ['RS256']",
+        "python": "PyJWT decode with algorithms=[...] explicit list."
+      },
+      "verify": "Tokens with alg=none are rejected; library configured with explicit algorithms.",
+      "references": [
+        "WSTG-SESS-10",
+        "RFC 8725"
+      ],
+      "description": "Reject weak JWT algorithms",
+      "remediation_guidance": "Allow-list algorithms (e.g. RS256/ES256); reject none; pin expected kid/issuer/audience."
+    },
+    "sess.logout_invalidates": {
+      "id": "sess.logout_invalidates",
+      "title": "Invalidate session on logout",
+      "probe_ids": [
+        "sess.logout_invalidates"
+      ],
+      "checklist_ids": [
+        4
+      ],
+      "wstg_ids": [
+        "WSTG-SESS-06"
+      ],
+      "why": "Logout that only clears a client cookie leaves server sessions reusable.",
+      "impact": "Stolen session tokens remain valid after user thinks they logged out.",
+      "secure_pattern": "Destroy server-side session / denylist JWT jti; clear cookies with matching flags.",
+      "frameworks": {
+        "express": "req.session.destroy(); clearCookie with same flags.",
+        "django": "logout(request) + rotate CSRF."
+      },
+      "verify": "After logout, prior session cookie/token cannot access a protected resource.",
+      "references": [
+        "WSTG-SESS-06"
+      ],
+      "description": "Invalidate session on logout",
+      "remediation_guidance": "Destroy server-side session / denylist JWT jti; clear cookies with matching flags."
     }
-  }
+  },
+  "note": "Remediation catalog: every probe should have an entry. Pass requires evidence."
 }

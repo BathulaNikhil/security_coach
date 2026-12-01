@@ -1,0 +1,29 @@
+{
+  "generated_at": "2026-12-01",
+  "source": "security-coach-offline-pack",
+  "note": "Demo offline advisories for deterministic tests — not a complete CVE database.",
+  "advisories": [
+    {
+      "id": "SC-ADV-DEMO-001",
+      "package": "lodash",
+      "ecosystem": "npm",
+      "affected": "<=4.17.20",
+      "fixed": "4.17.21",
+      "severity": "high",
+      "summary": "Prototype pollution in lodash (demo advisory for tests).",
+      "source": "offline-pack",
+      "published": "2021-02-15"
+    },
+    {
+      "id": "SC-ADV-DEMO-002",
+      "package": "requests",
+      "ecosystem": "pypi",
+      "affected": "<=2.19.1",
+      "fixed": "2.20.0",
+      "severity": "medium",
+      "summary": "Demo vulnerable requests pin for offline SCA tests.",
+      "source": "offline-pack",
+      "published": "2018-10-01"
+    }
+  ]
+}

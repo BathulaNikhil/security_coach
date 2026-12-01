@@ -259,14 +259,25 @@ class StackTraceLeakCheck:
                     verification="404/5xx bodies must not include stack frames or SQL errors.",
                 )
             )
+        # PASS means no markers on this probe path — not proof that all error surfaces are clean.
+        root = _root(ctx)
+        root_body = (root.get("body_snip") or "") if root.get("ok") else ""
+        spa_like = bool(root_body) and body and root_body[:200] == (probe.get("body_snip") or "")[:200]
         return _enrich(
             Finding(
                 check_id=self.check_id,
                 title=self.title,
                 status=Status.PASS,
                 severity=Severity.INFO,
-                detail="No stack-trace markers on benign 404 probe",
-                evidence={"status": probe.get("status")},
+                detail=(
+                    "No stack-trace markers on benign 404 probe"
+                    + (" (response resembles site shell / SPA soft-404)" if spa_like else "")
+                ),
+                evidence={
+                    "status": probe.get("status"),
+                    "spa_like_shell": spa_like,
+                    "limitation": "Single-path sample; API/5xx surfaces not probed",
+                },
                 affected=ctx.target_url + path,
             )
         )

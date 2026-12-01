@@ -108,14 +108,21 @@ class EnvLeakCheck:
                     affected=ctx.target_url.rstrip("/") + "/.env",
                 )
             )
+        # Ambiguous statuses (redirects/5xx/etc.) are not proof of non-exposure.
+        detail = f"/.env returned inconclusive status {status}"
         return _enrich(
             Finding(
                 check_id=self.check_id,
                 title=self.title,
-                status=Status.PASS,
+                status=Status.NA,
                 severity=Severity.INFO,
-                detail=f"/.env returned {status}",
-                evidence={"status": status},
+                detail=detail,
+                evidence={
+                    "status": status,
+                    "na_justification": detail,
+                    "reviewer": "security-coach-exposure",
+                    "automated_applicability": True,
+                },
                 affected=ctx.target_url.rstrip("/") + "/.env",
             )
         )

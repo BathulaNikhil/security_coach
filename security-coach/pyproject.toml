@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "security-coach"
-version = "0.1.0"
+version = "0.8.0"
 description = "206-point website security assessment toolkit (70 checklist + 136 OWASP WSTG) — CLI and Cursor MCP."
 readme = "README.md"
 license = "MIT"
@@ -34,6 +34,19 @@ dependencies = [
   "mcp[cli]>=1.6.0,<2",
 ]
 
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.0",
+  "ruff>=0.6",
+  "build>=1.2",
+]
+
+# Populate Homepage / Repository / Issues with the public forge URL before PyPI publish.
+# No remote is configured in this workspace; do not invent URLs.
+[project.urls]
+Documentation = "docs/README.md"
+Changelog = "CHANGELOG.md"
+
 [project.scripts]
 security-coach = "security_coach.cli:main"
 security-coach-mcp = "security_coach.mcp.server:main"
@@ -41,9 +54,27 @@ security-coach-mcp = "security_coach.mcp.server:main"
 [tool.setuptools.packages.find]
 where = ["src"]
 include = ["security_coach*"]
+exclude = ["security_coach.tests*", "tests*"]
 
 [tool.setuptools.package-dir]
 "" = "src"
 
+# Production wheel: runtime package + catalogs/advisories only.
+# Tests, docs, examples, and var/ are repository/sdist concerns — not wheel contents.
 [tool.setuptools.package-data]
-security_coach = ["data/*.json", "py.typed"]
+security_coach = [
+  "data/*.json",
+  "py.typed",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+# Phase 8 CI: syntax/undefined-name gates only (full style cleanup is follow-on)
+select = ["E9", "F63", "F7", "F82"]

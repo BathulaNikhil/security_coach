@@ -1,0 +1,6 @@
+"""Bounds for verification jobs (Phase 7)."""
+
+MAX_FINDINGS_PER_VERIFY = 100
+MAX_HISTORY_ROWS = 200
+MAX_REGRESSIONS = 100
+MAX_PLAN_STEPS = 40

@@ -1,9 +1,12 @@
-"""Authorized-scope guard — allowlist + blocked IPs + validated address pinning."""
+"""Target safety guard — http(s) + SSRF/metadata blocks + DNS/IP pinning.
+
+No host allowlist / authorize ceremony. Operator runs the 206 checklist on
+targets they maintain; cloud metadata and credential-in-URL remain blocked.
+"""
 
 from __future__ import annotations
 
 import ipaddress
-import json
 import os
 import socket
 from contextlib import contextmanager
@@ -12,19 +15,15 @@ from dataclasses import dataclass, field
 from typing import Iterator
 from urllib.parse import urlparse
 
-from .catalog import resolve_data_dir
-
-# Per-call override so CLI/MCP need no SECURITY_COACH_ALLOW_PRIVATE env var.
+# Per-call override for private/loopback (default: allowed for OSS/local labs).
 _allow_private_override: ContextVar[bool | None] = ContextVar(
     "security_coach_allow_private", default=None
 )
 
-# Always-blocked cloud metadata / link-local service addresses (IPv4 + IPv6).
 _ALWAYS_BLOCKED_IPS = frozenset(
     {
         "169.254.169.254",
         "fd00:ec2::254",
-        "metadata.google.internal",  # hostname marker handled separately
     }
 )
 _ALWAYS_BLOCKED_HOSTS = frozenset(
@@ -37,7 +36,7 @@ _ALWAYS_BLOCKED_HOSTS = frozenset(
 
 
 class ScopeError(ValueError):
-    """Target URL is outside authorized assessment scope."""
+    """Target URL fails safety checks (scheme / metadata / credentials-in-URL)."""
 
 
 @dataclass
@@ -50,44 +49,29 @@ class ScopeDecision:
     allowed_ips: tuple[str, ...] = field(default_factory=tuple)
 
 
-def _load_allowlist_hosts() -> set[str]:
-    hosts: set[str] = set()
-    env = os.environ.get("SECURITY_COACH_ALLOWLIST", "").strip()
-    if env:
-        for part in env.split(","):
-            h = part.strip().lower().rstrip(".")
-            if h:
-                hosts.add(_canonicalize_host_token(h))
-    path = resolve_data_dir() / "allowlist.json"
-    if path.is_file():
-        raw = json.loads(path.read_text(encoding="utf-8"))
-        for item in raw.get("hosts") or []:
-            h = str(item).strip().lower().rstrip(".")
-            if h:
-                hosts.add(_canonicalize_host_token(h))
-    # Owner-authorized dynamic hosts (dashboard/API) — no process restart required.
-    from .allowlist_runtime import load_runtime_hosts
-
-    hosts |= load_runtime_hosts()
-    return hosts
-
-
 def list_effective_allowlist() -> list[str]:
-    return sorted(_load_allowlist_hosts())
+    """Deprecated — allowlist removed. Kept for API compatibility."""
+    return []
 
 
 def _allow_private() -> bool:
+    """Private/loopback allowed unless explicitly denied via env or override."""
     override = _allow_private_override.get()
     if override is not None:
         return override
-    return os.environ.get("SECURITY_COACH_ALLOW_PRIVATE", "").strip() in ("1", "true", "yes")
+    # Default ON for open-source / local hardening. Set SECURITY_COACH_DENY_PRIVATE=1 to tighten.
+    if os.environ.get("SECURITY_COACH_DENY_PRIVATE", "").strip() in ("1", "true", "yes"):
+        return False
+    if os.environ.get("SECURITY_COACH_ALLOW_PRIVATE", "").strip() in ("0", "false", "no"):
+        return False
+    return True
 
 
 @contextmanager
 def private_targets_allowed(enabled: bool = False) -> Iterator[None]:
     """
-    When enabled=True, force-allow loopback/private for this call.
-    When enabled=False, leave existing env/default policy unchanged (do not force-deny).
+    When enabled=True, force-allow private/loopback for this call.
+    When enabled=False, leave default policy (private allowed unless DENY_PRIVATE).
     """
     if not enabled:
         yield
@@ -100,7 +84,6 @@ def private_targets_allowed(enabled: bool = False) -> Iterator[None]:
 
 
 def _canonicalize_host_token(host: str) -> str:
-    """Normalize IP literals (incl. IPv4-mapped IPv6) to canonical text form."""
     host = host.strip().lower().rstrip(".")
     if host.startswith("[") and host.endswith("]"):
         host = host[1:-1]
@@ -113,42 +96,35 @@ def _canonicalize_host_token(host: str) -> str:
         return host
 
 
-def _host_matches(host: str, allow: set[str]) -> bool:
-    host = _canonicalize_host_token(host)
-    if host in allow:
+def _is_metadata_ip(ip: ipaddress._BaseAddress) -> bool:  # type: ignore[name-defined]
+    if str(ip) in _ALWAYS_BLOCKED_IPS:
         return True
-    for a in allow:
-        if host.endswith("." + a):
+    if isinstance(ip, ipaddress.IPv6Address) and ip.ipv4_mapped:
+        if str(ip.ipv4_mapped) in _ALWAYS_BLOCKED_IPS:
             return True
     return False
 
 
 def _is_blocked_ip(ip: ipaddress._BaseAddress) -> bool:  # type: ignore[name-defined]
-    if str(ip) in _ALWAYS_BLOCKED_IPS:
+    if _is_metadata_ip(ip):
         return True
-    # IPv4-mapped form of metadata
+    check = ip
     if isinstance(ip, ipaddress.IPv6Address) and ip.ipv4_mapped:
-        if str(ip.ipv4_mapped) in _ALWAYS_BLOCKED_IPS:
-            return True
-        ip = ip.ipv4_mapped
-    if ip.is_loopback or ip.is_link_local or ip.is_multicast or ip.is_unspecified:
+        check = ip.ipv4_mapped
+    if check.is_loopback or check.is_link_local or check.is_multicast or check.is_unspecified:
         return not _allow_private()
-    if ip.is_private:
+    if check.is_private:
         return not _allow_private()
     return False
 
 
 def resolve_validated_ips(host: str, port: int) -> tuple[str, ...]:
-    """
-    Resolve host and return only validated destination IPs.
-    Raises ScopeError if DNS fails or any address is blocked (dual-homed SSRF).
-    """
+    """Resolve host; block metadata (and private if DENY_PRIVATE)."""
     host = _canonicalize_host_token(host)
-    # Literal IP — no DNS, still validate.
     try:
         lit = ipaddress.ip_address(host)
         if _is_blocked_ip(lit):
-            raise ScopeError(f"IP {lit} is blocked by scope policy")
+            raise ScopeError(f"IP {lit} is blocked by safety policy")
         return (str(lit),)
     except ValueError:
         pass
@@ -168,9 +144,8 @@ def resolve_validated_ips(host: str, port: int) -> tuple[str, ...]:
             continue
         if _is_blocked_ip(ip):
             raise ScopeError(
-                f"Resolved IP {ip} is private/loopback/link-local/metadata; "
-                "set SECURITY_COACH_ALLOW_PRIVATE=1 for local lab targets "
-                "(cloud metadata remains blocked)"
+                f"Resolved IP {ip} is blocked (cloud metadata always blocked; "
+                "private/loopback blocked when SECURITY_COACH_DENY_PRIVATE=1)"
             )
         canon = str(ip)
         if canon not in seen:
@@ -183,8 +158,8 @@ def resolve_validated_ips(host: str, port: int) -> tuple[str, ...]:
 
 def assert_in_scope(target_url: str) -> ScopeDecision:
     """
-    Validate target_url is http(s), allowlisted, and not a blocked private/metadata target.
-    Returns validated destination IPs for connection pinning (DNS TOCTOU mitigation).
+    Validate target_url is http(s), no userinfo, not cloud-metadata.
+    No host allowlist — 206 checklist assessment is the product gate.
     """
     raw = (target_url or "").strip()
     if not raw:
@@ -199,15 +174,7 @@ def assert_in_scope(target_url: str) -> ScopeDecision:
     if not host:
         raise ScopeError("target_url missing host")
     if host in _ALWAYS_BLOCKED_HOSTS:
-        raise ScopeError(f"Host '{host}' is blocked by scope policy")
-
-    allow = _load_allowlist_hosts()
-    if not allow:
-        raise ScopeError(
-            "No allowlist configured. Set SECURITY_COACH_ALLOWLIST or data/allowlist.json"
-        )
-    if not _host_matches(host, allow):
-        raise ScopeError(f"Host '{host}' is not on the assessment allowlist")
+        raise ScopeError(f"Host '{host}' is blocked by safety policy")
 
     port = parsed.port or (443 if parsed.scheme == "https" else 80)
     allowed_ips = resolve_validated_ips(host, port)
@@ -215,7 +182,7 @@ def assert_in_scope(target_url: str) -> ScopeDecision:
     return ScopeDecision(
         ok=True,
         host=host,
-        reason="allowlisted",
+        reason="safety_checks_ok",
         port=port,
         scheme=parsed.scheme,
         allowed_ips=allowed_ips,

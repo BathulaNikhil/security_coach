@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import os
 import threading
+from dataclasses import dataclass
 
 
 def _int_env(name: str, default: int) -> int:
@@ -14,6 +15,27 @@ def _int_env(name: str, default: int) -> int:
         return max(1, int(raw))
     except ValueError:
         return default
+
+
+@dataclass
+class AssessmentBudget:
+    """Per-assessment request budget — prevents runaway probe fan-out."""
+
+    max_requests: int = 100
+    used: int = 0
+
+    def allow(self) -> bool:
+        return self.used < self.max_requests
+
+    def consume(self, n: int = 1) -> bool:
+        if self.used + n > self.max_requests:
+            return False
+        self.used += n
+        return True
+
+    @property
+    def remaining(self) -> int:
+        return max(0, self.max_requests - self.used)
 
 
 class ConcurrencyGate:

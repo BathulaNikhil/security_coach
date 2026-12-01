@@ -1,0 +1,99 @@
+name: ci
+
+# Runs when this workflow file lives at a repo root that IS security-coach.
+# Monorepo root uses ../.github/workflows/security-coach-ci.yml instead.
+# Does NOT publish packages or create release tags.
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install
+        run: |
+          python -m pip install -U pip
+          pip install -e ".[dev]"
+      - name: Ruff check
+        run: ruff check src tests
+      - name: Catalog validate
+        run: security-coach catalog validate
+      - name: Prompt registry validate
+        run: |
+          python -c "from security_coach.promptlib.registry import registry_manifest; m=registry_manifest(); assert m['count']>=10; print(m)"
+      - name: Pytest
+        run: pytest -q
+      - name: Doctor + config smoke
+        run: |
+          security-coach doctor
+          security-coach config --json
+      - name: Package build + wheel + sdist smoke
+        run: |
+          pip install build
+          python -m build
+          python - <<'PY'
+          from pathlib import Path
+          import zipfile, tarfile, tempfile, subprocess, sys, os, shutil
+          dist = Path("dist")
+          wheels = list(dist.glob("*.whl"))
+          sdists = list(dist.glob("*.tar.gz"))
+          assert wheels, "wheel missing"
+          assert sdists, "sdist missing"
+          with zipfile.ZipFile(wheels[0]) as zf:
+              names = [n.replace("\\", "/") for n in zf.namelist()]
+          assert any("data/checklist-70.json" in n for n in names)
+          bad = [n for n in names if "/tests/" in n or n.startswith("tests/") or "/fixtures/" in n]
+          assert not bad, f"tests leaked into wheel: {bad[:10]}"
+          print("wheel_ok", wheels[0].name, "files", len(names))
+          with tarfile.open(sdists[0], "r:gz") as tf:
+              snames = [m.name.replace("\\", "/") for m in tf.getmembers() if m.isfile()]
+          assert any("/tests/" in n for n in snames), "sdist missing tests"
+          assert any(n.endswith("CHANGELOG.md") or n.endswith("/CHANGELOG.md") for n in snames)
+          print("sdist_ok", sdists[0].name, "files", len(snames))
+
+          # Sdist → wheel → install (fresh venv)
+          work = Path(tempfile.mkdtemp(prefix="sc-sdist-"))
+          try:
+              with tarfile.open(sdists[0], "r:gz") as tf:
+                  tf.extractall(work)
+              roots = [p for p in work.iterdir() if p.is_dir()]
+              assert roots, "sdist extract empty"
+              src_root = roots[0]
+              out = work / "built"
+              out.mkdir()
+              subprocess.run([sys.executable, "-m", "build", "--wheel", "--outdir", str(out)], cwd=src_root, check=True)
+              rebuilt = list(out.glob("*.whl"))
+              assert rebuilt, "wheel from sdist missing"
+              venv = work / "venv"
+              subprocess.run([sys.executable, "-m", "venv", str(venv)], check=True)
+              pip = venv / "bin" / "pip"
+              py = venv / "bin" / "python"
+              sc = venv / "bin" / "security-coach"
+              subprocess.run([str(pip), "install", str(rebuilt[0])], check=True)
+              subprocess.run([str(sc), "--help"], check=True)
+              subprocess.run([str(py), "-c", "from importlib.metadata import version; import security_coach; assert version('security-coach')==security_coach.__version__=='0.8.0'"], check=True)
+              subprocess.run([str(sc), "catalog", "validate"], check=True)
+              print("sdist_to_wheel_ok", rebuilt[0].name)
+          finally:
+              shutil.rmtree(work, ignore_errors=True)
+          PY
+          python -m venv /tmp/sc-smoke
+          /tmp/sc-smoke/bin/pip install dist/*.whl
+          /tmp/sc-smoke/bin/security-coach --help
+          /tmp/sc-smoke/bin/security-coach-mcp --help
+          /tmp/sc-smoke/bin/python -c "from importlib.metadata import version; from importlib.resources import files; assert version('security-coach')=='0.8.0'; assert (files('security_coach')/'data'/'checklist-70.json').is_file(); assert (files('security_coach')/'data'/'advisories-offline.json').is_file(); import security_coach; print(security_coach.__version__)"
+          /tmp/sc-smoke/bin/security-coach catalog validate
+      - name: CLI smoke
+        run: |
+          security-coach coverage --json
+          security-coach assess-repo tests/fixtures/static_safe --mode auto --profile quick --by ci

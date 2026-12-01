@@ -273,35 +273,88 @@ def build_assessment_coverage(findings: list[Finding]) -> dict[str, Any]:
             wid = f.check_id[len("manual.wstg.") :]
             status_by_check[f"wstg:{wid.upper()}"] = f.status
 
+    def _mapping_confidence(auto_ids: list[str]) -> str:
+        """Best (strongest) confidence among mapped probes."""
+        raw = load_check_map()
+        checks = raw.get("checks") if isinstance(raw, dict) else {}
+        if not isinstance(checks, dict):
+            return "PARTIAL"
+        rank = {"DIRECT": 0, "PARTIAL": 1, "INDIRECT": 2, "UNSUPPORTED": 3}
+        best = "PARTIAL"
+        best_r = 99
+        for cid in auto_ids:
+            meta = checks.get(cid) or {}
+            conf = str(meta.get("confidence") or "PARTIAL").upper()
+            r = rank.get(conf, 9)
+            if r < best_r:
+                best_r = r
+                best = conf
+        return best
+
     def _rollup(auto_ids: list[str], manual_key: str) -> dict[str, Any]:
         autos = [status_by_check[i] for i in auto_ids if i in status_by_check]
+        conf = _mapping_confidence(auto_ids) if auto_ids else "UNSUPPORTED"
         if manual_key in status_by_check:
             return {
                 "status": status_by_check[manual_key].value,
                 "source": "manual_result",
                 "automated_checks": auto_ids,
+                "mapping_confidence": conf,
             }
         if any(s == Status.FAIL for s in autos):
-            return {"status": Status.FAIL.value, "source": "automated", "automated_checks": auto_ids}
+            return {
+                "status": Status.FAIL.value,
+                "source": "automated",
+                "automated_checks": auto_ids,
+                "mapping_confidence": conf,
+            }
         if any(s == Status.ERROR for s in autos):
-            return {"status": Status.ERROR.value, "source": "automated", "automated_checks": auto_ids}
+            return {
+                "status": Status.ERROR.value,
+                "source": "automated",
+                "automated_checks": auto_ids,
+                "mapping_confidence": conf,
+            }
         if autos and all(s in (Status.PASS, Status.NA) for s in autos) and any(
             s == Status.PASS for s in autos
         ):
-            return {"status": Status.PASS.value, "source": "automated", "automated_checks": auto_ids}
+            # Only DIRECT mappings may close a catalog row as Pass without Manual confirmation.
+            if conf == "DIRECT":
+                return {
+                    "status": Status.PASS.value,
+                    "source": "automated",
+                    "automated_checks": auto_ids,
+                    "mapping_confidence": conf,
+                }
+            return {
+                "status": Status.MANUAL.value,
+                "source": "partial_automation_needs_confirmation",
+                "automated_checks": auto_ids,
+                "mapping_confidence": conf,
+                "note": (
+                    f"Probe signal is {conf}; confirm with Manual evidence before Pass "
+                    "(does not alone prove the full catalog control)."
+                ),
+            }
         if autos and all(s == Status.NA for s in autos):
-            return {"status": Status.NA.value, "source": "automated", "automated_checks": auto_ids}
+            return {
+                "status": Status.NA.value,
+                "source": "automated",
+                "automated_checks": auto_ids,
+                "mapping_confidence": conf,
+            }
         if auto_ids:
-            # Automation exists but not executed / inconclusive → still need manual
             return {
                 "status": Status.MANUAL.value,
                 "source": "awaiting_manual",
                 "automated_checks": auto_ids,
+                "mapping_confidence": conf,
             }
         return {
             "status": Status.MANUAL.value,
             "source": "manual_procedure",
             "automated_checks": [],
+            "mapping_confidence": "UNSUPPORTED",
         }
 
     c_rows = []

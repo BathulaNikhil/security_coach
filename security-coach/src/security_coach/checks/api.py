@@ -6,11 +6,12 @@ import json
 from urllib.parse import urljoin, urlparse
 
 from ..models import ExecutionMode, Finding, Severity, Status
+from ..probes.http import probe_url as _probe_url
 from ..probes.http import scoped_request
 from ..scope import ScopeError, assert_in_scope
 from ._meta import map_for
 from .base import CheckContext, CheckSpec, register
-from .eval_policy import evaluate_cors
+from .eval_policy import _body_fp, classify_access_response, evaluate_cors, redact_body_markers
 
 
 def _enrich(finding: Finding) -> Finding:
@@ -48,6 +49,11 @@ def _ensure_api_scope(url: str) -> Finding | None:
     return None
 
 
+def _gated(ctx: CheckContext, check_id: str, title: str) -> Finding | None:
+    blocked = ctx.api_gate_blocked(check_id, title)
+    return _enrich(blocked) if blocked else None
+
+
 @register
 class ApiHttpsOnlyCheck:
     check_id = "api.https_only"
@@ -55,6 +61,9 @@ class ApiHttpsOnlyCheck:
     spec = CheckSpec(check_id="api.https_only", title="API HTTPS", category="APIT")
 
     def run(self, ctx: CheckContext) -> Finding:
+        gated = _gated(ctx, self.check_id, self.title)
+        if gated:
+            return gated
         base = _api_root(ctx)
         scheme = urlparse(base if "://" in base else f"https://{base}").scheme
         if scheme == "https":
@@ -83,6 +92,9 @@ class ApiCorsCredentialedCheck:
     spec = CheckSpec(check_id="api.cors_credentialed", title="API CORS", category="APIT")
 
     def run(self, ctx: CheckContext) -> Finding:
+        gated = _gated(ctx, self.check_id, self.title)
+        if gated:
+            return gated
         base = _api_root(ctx)
         path = ctx.auth_config.get("api_cors_path") or "/"
         url = _join(base, str(path))
@@ -146,6 +158,9 @@ class ApiAuthRequiredCheck:
     spec = CheckSpec(check_id="api.auth_required", title="API auth required", category="APIT")
 
     def run(self, ctx: CheckContext) -> Finding:
+        gated = _gated(ctx, self.check_id, self.title)
+        if gated:
+            return gated
         base = _api_root(ctx)
         path = ctx.auth_config.get("api_protected_path") or ctx.auth_config.get("protected_url") or "/api/me"
         url = _join(base, str(path))
@@ -154,7 +169,7 @@ class ApiAuthRequiredCheck:
             blocked.check_id = self.check_id
             blocked.title = self.title
             return _enrich(blocked)
-        resp = scoped_request(url, method="GET", max_body_bytes=256, allow_methods=("GET",))
+        resp = scoped_request(url, method="GET", max_body_bytes=512, allow_methods=("GET",))
         if not resp.get("ok"):
             return _enrich(
                 Finding(
@@ -167,12 +182,31 @@ class ApiAuthRequiredCheck:
                 )
             )
         code = int(resp.get("status") or 0)
-        if code in (401, 403):
+        baseline: set[str] = set()
+        for base_path in ("/", "/__security_coach_spa_canary__"):
+            base = _probe_url(ctx.target_url, base_path, max_body_bytes=512)
+            markers = redact_body_markers(base.get("body_snip") or "")
+            fp = _body_fp(base.get("body_snip"))
+            if base.get("ok") and base.get("status") == 200 and markers.get("looks_html") and fp:
+                baseline.add(fp)
+        classified = classify_access_response(
+            code,
+            body_snip=resp.get("body_snip"),
+            content_type=resp.get("content_type"),
+            baseline_fps=baseline,
+        )
+        cls = classified["class"]
+        if cls == "denied":
             st, detail = Status.PASS, f"Unauth API call denied ({code})"
-        elif code == 200:
-            st, detail = Status.FAIL, "Protected API path returned 200 without credentials"
+        elif cls == "granted":
+            st, detail = Status.FAIL, "Protected API path returned accessible 200 without credentials"
         elif code == 404:
             st, detail = Status.NA, "Protected API path not found (configure api_protected_path)"
+        elif cls in ("spa_soft_404", "html_unconfirmed"):
+            st, detail = (
+                Status.MANUAL,
+                f"HTML 200 classified as {cls} — not treated as API auth success/failure",
+            )
         else:
             st, detail = Status.NA, f"Status {code}"
         return _enrich(
@@ -182,7 +216,13 @@ class ApiAuthRequiredCheck:
                 status=st,
                 severity=Severity.HIGH if st == Status.FAIL else Severity.INFO,
                 detail=detail,
-                evidence={"status": code},
+                evidence={
+                    "status": code,
+                    "access_class": cls,
+                    "fp": classified.get("fp"),
+                    "na_justification": detail if st == Status.NA else None,
+                    "reviewer": "security-coach-api" if st == Status.NA else None,
+                },
                 affected=url,
             )
         )
@@ -200,6 +240,9 @@ class ApiRateLimitHintCheck:
     )
 
     def run(self, ctx: CheckContext) -> Finding:
+        gated = _gated(ctx, self.check_id, self.title)
+        if gated:
+            return gated
         base = _api_root(ctx)
         path = ctx.auth_config.get("api_rate_path") or ctx.auth_config.get("api_protected_path") or "/api/me"
         url = _join(base, str(path))
@@ -242,6 +285,9 @@ class ApiContentTypeEnforceCheck:
     spec = CheckSpec(check_id="api.content_type_enforce", title="Content-Type enforce", category="APIT")
 
     def run(self, ctx: CheckContext) -> Finding:
+        gated = _gated(ctx, self.check_id, self.title)
+        if gated:
+            return gated
         base = _api_root(ctx)
         path = ctx.auth_config.get("api_post_path") or "/api/echo"
         url = _join(base, str(path))
@@ -303,6 +349,9 @@ class ApiMassAssignmentSafeCheck:
     )
 
     def run(self, ctx: CheckContext) -> Finding:
+        gated = _gated(ctx, self.check_id, self.title)
+        if gated:
+            return gated
         base = _api_root(ctx)
         path = ctx.auth_config.get("api_post_path") or "/api/echo"
         url = _join(base, str(path))

@@ -1,0 +1,827 @@
+{
+  "version": 1,
+  "note": "Phase 5 mapping audit: conservative pass/fail eligibility per probe. Mappings retained from check-map v3; no probe keys removed.",
+  "audits": {
+    "transport.https": {
+      "confidence": "DIRECT",
+      "prior_confidence": "DIRECT",
+      "confidence_changed": false,
+      "tests_entire_control": false,
+      "can_establish_pass": true,
+      "can_establish_fail": true,
+      "requires_manual_confirmation": false,
+      "relationship": "direct",
+      "rationale": "The probe observes scheme and HTTPS redirects on the assessed origin, which directly exercises transport encryption expectations in WSTG-CRYP-01/03 and checklist TLS items.",
+      "limitations": [
+        "Does not validate cipher suites or full TLS configuration depth."
+      ],
+      "checklist_ids": [
+        46,
+        48
+      ],
+      "wstg_ids": [
+        "WSTG-CRYP-01",
+        "WSTG-CRYP-03"
+      ]
+    },
+    "transport.hsts": {
+      "confidence": "PARTIAL",
+      "prior_confidence": "PARTIAL",
+      "confidence_changed": false,
+      "tests_entire_control": false,
+      "can_establish_pass": false,
+      "can_establish_fail": true,
+      "requires_manual_confirmation": true,
+      "relationship": "partial",
+      "rationale": "HSTS header observation strongly supports WSTG-CONF-06 but only partially covers WSTG-CRYP-01 weak-crypto transport hardening.",
+      "limitations": [
+        "CRYP-01 breadth exceeds HSTS presence.",
+        "Subdomain/preload policies need manual review."
+      ],
+      "checklist_ids": [
+        46
+      ],
+      "wstg_ids": [
+        "WSTG-CONF-06",
+        "WSTG-CRYP-01"
+      ]
+    },
+    "transport.tls_cert": {
+      "confidence": "DIRECT",
+      "prior_confidence": "DIRECT",
+      "confidence_changed": false,
+      "tests_entire_control": false,
+      "can_establish_pass": true,
+      "can_establish_fail": true,
+      "requires_manual_confirmation": false,
+      "relationship": "direct",
+      "rationale": "Certificate trust and expiry checks are direct evidence for origin TLS hygiene mapped to CRYP-01 and checklist transport items.",
+      "limitations": [
+        "Chain validation depth depends on client trust store; no full cipher audit."
+      ],
+      "checklist_ids": [
+        46,
+        48
+      ],
+      "wstg_ids": [
+        "WSTG-CRYP-01"
+      ]
+    },
+    "headers.csp": {
+      "confidence": "DIRECT",
+      "prior_confidence": "DIRECT",
+      "confidence_changed": false,
+      "tests_entire_control": true,
+      "can_establish_pass": true,
+      "can_establish_fail": true,
+      "requires_manual_confirmation": false,
+      "relationship": "direct",
+      "rationale": "Evaluating CSP directive purpose on responses directly addresses WSTG-CONF-10 content security policy configuration.",
+      "limitations": [
+        "Does not prove absence of bypasses or nonce rollout quality in all contexts."
+      ],
+      "checklist_ids": [
+        46
+      ],
+      "wstg_ids": [
+        "WSTG-CONF-10"
+      ]
+    },
+    "headers.xfo": {
+      "confidence": "DIRECT",
+      "prior_confidence": "DIRECT",
+      "confidence_changed": false,
+      "tests_entire_control": false,
+      "can_establish_pass": true,
+      "can_establish_fail": true,
+      "requires_manual_confirmation": false,
+      "relationship": "direct",
+      "rationale": "X-Frame-Options and frame-ancestors are the primary automated signals for clickjacking controls in CLNT-08 and CONF-12.",
+      "limitations": [
+        "Framing policy on every sensitive route is not exhaustively sampled."
+      ],
+      "checklist_ids": [
+        46
+      ],
+      "wstg_ids": [
+        "WSTG-CLNT-08",
+        "WSTG-CONF-12"
+      ]
+    },
+    "headers.nosniff": {
+      "confidence": "DIRECT",
+      "prior_confidence": "DIRECT",
+      "confidence_changed": false,
+      "tests_entire_control": true,
+      "can_establish_pass": true,
+      "can_establish_fail": true,
+      "requires_manual_confirmation": false,
+      "relationship": "direct",
+      "rationale": "X-Content-Type-Options: nosniff is a specific CONF-12 MIME-sniffing mitigation the probe can observe directly.",
+      "limitations": [
+        "Applies to sampled responses only."
+      ],
+      "checklist_ids": [
+        46
+      ],
+      "wstg_ids": [
+        "WSTG-CONF-12"
+      ]
+    },
+    "headers.referrer_policy": {
+      "confidence": "DIRECT",
+      "prior_confidence": "DIRECT",
+      "confidence_changed": false,
+      "tests_entire_control": true,
+      "can_establish_pass": true,
+      "can_establish_fail": true,
+      "requires_manual_confirmation": false,
+      "relationship": "direct",
+      "rationale": "Referrer-Policy header presence and value are direct CONF-12 leakage controls observable on HTTP responses.",
+      "limitations": [
+        "Meta referrer tags and per-route variance need manual spot checks."
+      ],
+      "checklist_ids": [
+        46
+      ],
+      "wstg_ids": [
+        "WSTG-CONF-12"
+      ]
+    },
+    "headers.permissions_policy": {
+      "confidence": "DIRECT",
+      "prior_confidence": "DIRECT",
+      "confidence_changed": false,
+      "tests_entire_control": true,
+      "can_establish_pass": true,
+      "can_establish_fail": true,
+      "requires_manual_confirmation": false,
+      "relationship": "direct",
+      "rationale": "Permissions-Policy observation maps directly to CONF-12 feature exposure restrictions on responses.",
+      "limitations": [
+        "Feature allowlists across all embed contexts are not fully exercised."
+      ],
+      "checklist_ids": [
+        46
+      ],
+      "wstg_ids": [
+        "WSTG-CONF-12"
+      ]
+    },
+    "headers.coop": {
+      "confidence": "INDIRECT",
+      "prior_confidence": "INDIRECT",
+      "confidence_changed": false,
+      "tests_entire_control": false,
+      "can_establish_pass": false,
+      "can_establish_fail": true,
+      "requires_manual_confirmation": true,
+      "relationship": "indirect",
+      "rationale": "COOP header presence is a related hardening signal for CLNT-16 but does not execute XS-Leak or cross-window test cases.",
+      "limitations": [
+        "No XS-Leaks suite.",
+        "Presence alone does not prove isolation effectiveness."
+      ],
+      "checklist_ids": [
+        46
+      ],
+      "wstg_ids": [
+        "WSTG-CLNT-16"
+      ]
+    },
+    "headers.corp": {
+      "confidence": "INDIRECT",
+      "prior_confidence": "INDIRECT",
+      "confidence_changed": false,
+      "tests_entire_control": false,
+      "can_establish_pass": false,
+      "can_establish_fail": true,
+      "requires_manual_confirmation": true,
+      "relationship": "indirect",
+      "rationale": "CORP header presence correlates with cross-origin read protections for CLNT-16 but is not a substitute for full client-side leak testing.",
+      "limitations": [
+        "No XS-Leaks suite.",
+        "Does not validate CORP enforcement on all resource types."
+      ],
+      "checklist_ids": [
+        46
+      ],
+      "wstg_ids": [
+        "WSTG-CLNT-16"
+      ]
+    },
+    "headers.cors_wildcard": {
+      "confidence": "DIRECT",
+      "prior_confidence": "DIRECT",
+      "confidence_changed": false,
+      "tests_entire_control": false,
+      "can_establish_pass": true,
+      "can_establish_fail": true,
+      "requires_manual_confirmation": false,
+      "relationship": "direct",
+      "rationale": "ACAO/ACAC observation on CORS responses directly tests unsafe wildcard and credential pairing called out in WSTG-CLNT-07.",
+      "limitations": [
+        "Not every API route or custom header preflight is enumerated."
+      ],
+      "checklist_ids": [
+        27
+      ],
+      "wstg_ids": [
+        "WSTG-CLNT-07"
+      ]
+    },
+    "headers.cache_control": {
+      "confidence": "INDIRECT",
+      "prior_confidence": "INDIRECT",
+      "confidence_changed": false,
+      "tests_entire_control": false,
+      "can_establish_pass": false,
+      "can_establish_fail": true,
+      "requires_manual_confirmation": true,
+      "relationship": "indirect",
+      "rationale": "Cache-Control on a public sample is a weak proxy for WSTG-ATHN-05 browser-cache requirements for sensitive data.",
+      "limitations": [
+        "ATHN-05 needs authenticated/back-button scenarios.",
+        "Public page cache headers \u2260 session data cache policy."
+      ],
+      "checklist_ids": [
+        46
+      ],
+      "wstg_ids": [
+        "WSTG-ATHN-05"
+      ]
+    },
+    "cookies.flags": {
+      "confidence": "DIRECT",
+      "prior_confidence": "DIRECT",
+      "confidence_changed": false,
+      "tests_entire_control": false,
+      "can_establish_pass": true,
+      "can_establish_fail": true,
+      "requires_manual_confirmation": false,
+      "relationship": "direct",
+      "rationale": "Set-Cookie flag analysis (Secure, HttpOnly, SameSite) directly supports WSTG-SESS-02 and transport cookie exposure in CRYP-03.",
+      "limitations": [
+        "Only cookies observed during probe traffic.",
+        "Cookie scope/path not fully audited."
+      ],
+      "checklist_ids": [
+        47,
+        68
+      ],
+      "wstg_ids": [
+        "WSTG-SESS-02",
+        "WSTG-CRYP-03"
+      ]
+    },
+    "exposure.env": {
+      "confidence": "DIRECT",
+      "prior_confidence": "DIRECT",
+      "confidence_changed": false,
+      "tests_entire_control": false,
+      "can_establish_pass": true,
+      "can_establish_fail": true,
+      "requires_manual_confirmation": false,
+      "relationship": "direct",
+      "rationale": "Probing /.env for disclosure markers without storing secrets directly addresses CONF-03/INFO-05 sensitive file exposure.",
+      "limitations": [
+        "Single path pattern; other env file locations are manual."
+      ],
+      "checklist_ids": [
+        2
+      ],
+      "wstg_ids": [
+        "WSTG-CONF-03",
+        "WSTG-INFO-05"
+      ]
+    },
+    "exposure.noindex": {
+      "confidence": "PARTIAL",
+      "prior_confidence": "PARTIAL",
+      "confidence_changed": false,
+      "tests_entire_control": false,
+      "can_establish_pass": false,
+      "can_establish_fail": true,
+      "requires_manual_confirmation": true,
+      "relationship": "partial",
+      "rationale": "X-Robots-Tag and robots indexing signals partially cover WSTG-INFO-03 search-engine exposure but not full cartography.",
+      "limitations": [
+        "INFO-03 includes broader enumeration and metafile review."
+      ],
+      "checklist_ids": [],
+      "wstg_ids": [
+        "WSTG-INFO-03"
+      ]
+    },
+    "exposure.server_header": {
+      "confidence": "DIRECT",
+      "prior_confidence": "DIRECT",
+      "confidence_changed": false,
+      "tests_entire_control": false,
+      "can_establish_pass": true,
+      "can_establish_fail": true,
+      "requires_manual_confirmation": false,
+      "relationship": "direct",
+      "rationale": "Server and X-Powered-By fingerprint headers are direct INFO-02 application fingerprint evidence.",
+      "limitations": [
+        "Does not cover HTML/JS framework enumeration depth of full INFO-02."
+      ],
+      "checklist_ids": [],
+      "wstg_ids": [
+        "WSTG-INFO-02"
+      ]
+    },
+    "recon.fingerprint": {
+      "confidence": "PARTIAL",
+      "prior_confidence": "PARTIAL",
+      "confidence_changed": false,
+      "tests_entire_control": false,
+      "can_establish_pass": false,
+      "can_establish_fail": true,
+      "requires_manual_confirmation": true,
+      "relationship": "partial",
+      "rationale": "Header and HTML fingerprint heuristics give partial INFO-02/INFO-08 signal but not complete technology enumeration.",
+      "limitations": [
+        "INFO-08 tech stack mapping exceeds passive fingerprint hints."
+      ],
+      "checklist_ids": [],
+      "wstg_ids": [
+        "WSTG-INFO-02",
+        "WSTG-INFO-08"
+      ]
+    },
+    "recon.sensitive_paths": {
+      "confidence": "DIRECT",
+      "prior_confidence": "DIRECT",
+      "confidence_changed": false,
+      "tests_entire_control": false,
+      "can_establish_pass": true,
+      "can_establish_fail": true,
+      "requires_manual_confirmation": false,
+      "relationship": "direct",
+      "rationale": "Status codes against a fixed sensitive-path catalog directly support CONF-03/CONF-04/INFO-05 exposure checks.",
+      "limitations": [
+        "Catalog is finite; novel paths and auth-gated leaks need manual testing."
+      ],
+      "checklist_ids": [
+        2,
+        10,
+        9
+      ],
+      "wstg_ids": [
+        "WSTG-CONF-03",
+        "WSTG-CONF-04",
+        "WSTG-INFO-05"
+      ]
+    },
+    "recon.metafiles": {
+      "confidence": "PARTIAL",
+      "prior_confidence": "PARTIAL",
+      "confidence_changed": false,
+      "tests_entire_control": false,
+      "can_establish_pass": false,
+      "can_establish_fail": true,
+      "requires_manual_confirmation": true,
+      "relationship": "partial",
+      "rationale": "robots.txt and sitemap review partially supports INFO-03 metafile discovery but not full site structure mapping.",
+      "limitations": [
+        "Does not crawl all metafiles or hidden entry points."
+      ],
+      "checklist_ids": [],
+      "wstg_ids": [
+        "WSTG-INFO-03"
+      ]
+    },
+    "recon.well_known_openid": {
+      "confidence": "UNSUPPORTED",
+      "prior_confidence": "UNSUPPORTED",
+      "confidence_changed": false,
+      "tests_entire_control": false,
+      "can_establish_pass": false,
+      "can_establish_fail": false,
+      "requires_manual_confirmation": true,
+      "relationship": "unsupported",
+      "rationale": "OIDC discovery document fetch confirms configuration surface only; it cannot establish WSTG-ATHN-13 relying-party test outcomes.",
+      "limitations": [
+        "No RP redirect, nonce, or token validation testing."
+      ],
+      "checklist_ids": [],
+      "wstg_ids": [
+        "WSTG-ATHN-13"
+      ]
+    },
+    "config.http_methods": {
+      "confidence": "DIRECT",
+      "prior_confidence": "DIRECT",
+      "confidence_changed": false,
+      "tests_entire_control": true,
+      "can_establish_pass": true,
+      "can_establish_fail": true,
+      "requires_manual_confirmation": false,
+      "relationship": "direct",
+      "rationale": "OPTIONS/TRACE behavior and Allow semantics directly map to WSTG-CONF-05 HTTP method configuration review.",
+      "limitations": [
+        "Dangerous methods on all virtual hosts may not be sampled."
+      ],
+      "checklist_ids": [
+        46
+      ],
+      "wstg_ids": [
+        "WSTG-CONF-05"
+      ]
+    },
+    "config.security_txt": {
+      "confidence": "UNSUPPORTED",
+      "prior_confidence": "UNSUPPORTED",
+      "confidence_changed": false,
+      "tests_entire_control": false,
+      "can_establish_pass": false,
+      "can_establish_fail": false,
+      "requires_manual_confirmation": true,
+      "relationship": "unsupported",
+      "rationale": "security.txt presence is coaching context for security contact discovery and does not satisfy INFO-02 fingerprinting scope.",
+      "limitations": [
+        "File presence \u2260 version/stack disclosure assessment."
+      ],
+      "checklist_ids": [],
+      "wstg_ids": [
+        "WSTG-INFO-02"
+      ]
+    },
+    "config.cors_preflight": {
+      "confidence": "DIRECT",
+      "prior_confidence": "DIRECT",
+      "confidence_changed": false,
+      "tests_entire_control": false,
+      "can_establish_pass": true,
+      "can_establish_fail": true,
+      "requires_manual_confirmation": false,
+      "relationship": "direct",
+      "rationale": "OPTIONS preflight with probe Origin tests ACAO reflection behavior central to WSTG-CLNT-07 CORS misconfiguration.",
+      "limitations": [
+        "Single Origin probe; credentialed edge cases need paired probes."
+      ],
+      "checklist_ids": [
+        27
+      ],
+      "wstg_ids": [
+        "WSTG-CLNT-07"
+      ]
+    },
+    "errh.stack_trace_leak": {
+      "confidence": "DIRECT",
+      "prior_confidence": "DIRECT",
+      "confidence_changed": false,
+      "tests_entire_control": false,
+      "can_establish_pass": true,
+      "can_establish_fail": true,
+      "requires_manual_confirmation": false,
+      "relationship": "direct",
+      "rationale": "Scanning error bodies for traceback markers directly targets WSTG-ERRH-01 verbose error handling.",
+      "limitations": [
+        "Trigger set for errors is bounded; not all fault paths exercised."
+      ],
+      "checklist_ids": [
+        12
+      ],
+      "wstg_ids": [
+        "WSTG-ERRH-01"
+      ]
+    },
+    "crypt.mixed_content_hint": {
+      "confidence": "PARTIAL",
+      "prior_confidence": "PARTIAL",
+      "confidence_changed": false,
+      "tests_entire_control": false,
+      "can_establish_pass": false,
+      "can_establish_fail": true,
+      "requires_manual_confirmation": true,
+      "relationship": "partial",
+      "rationale": "HTML hints for http:// assets on HTTPS pages give partial CRYP-03 mixed-content signal without a browser mixed-content engine.",
+      "limitations": [
+        "Passive HTML scan misses runtime-active mixed content."
+      ],
+      "checklist_ids": [
+        48
+      ],
+      "wstg_ids": [
+        "WSTG-CRYP-03"
+      ]
+    },
+    "auth.login_success": {
+      "confidence": "UNSUPPORTED",
+      "prior_confidence": "UNSUPPORTED",
+      "confidence_changed": false,
+      "tests_entire_control": false,
+      "can_establish_pass": false,
+      "can_establish_fail": false,
+      "requires_manual_confirmation": true,
+      "relationship": "unsupported",
+      "rationale": "Successful test login gates other modules but does not assess WSTG-ATHN-06 browser authentication strength or MFA.",
+      "limitations": [
+        "Helper probe only; not an authentication test chapter."
+      ],
+      "checklist_ids": [
+        4
+      ],
+      "wstg_ids": [
+        "WSTG-ATHN-06"
+      ]
+    },
+    "sess.cookie_flags_authed": {
+      "confidence": "DIRECT",
+      "prior_confidence": "DIRECT",
+      "confidence_changed": false,
+      "tests_entire_control": true,
+      "can_establish_pass": true,
+      "can_establish_fail": true,
+      "requires_manual_confirmation": false,
+      "relationship": "direct",
+      "rationale": "Session Set-Cookie flags after authenticated login directly evidence WSTG-SESS-02 cookie attribute requirements.",
+      "limitations": [
+        "Post-login cookie set only; rotation and fixation are manual."
+      ],
+      "checklist_ids": [
+        47,
+        68
+      ],
+      "wstg_ids": [
+        "WSTG-SESS-02"
+      ]
+    },
+    "sess.logout_invalidates": {
+      "confidence": "DIRECT",
+      "prior_confidence": "DIRECT",
+      "confidence_changed": false,
+      "tests_entire_control": false,
+      "can_establish_pass": true,
+      "can_establish_fail": true,
+      "requires_manual_confirmation": false,
+      "relationship": "direct",
+      "rationale": "Rejecting protected resources after logout with the prior session token directly tests WSTG-SESS-06 session invalidation.",
+      "limitations": [
+        "Single protected URL configured for the probe."
+      ],
+      "checklist_ids": [
+        4
+      ],
+      "wstg_ids": [
+        "WSTG-SESS-06"
+      ]
+    },
+    "auth.cache_headers_authed": {
+      "confidence": "PARTIAL",
+      "prior_confidence": "PARTIAL",
+      "confidence_changed": false,
+      "tests_entire_control": false,
+      "can_establish_pass": false,
+      "can_establish_fail": true,
+      "requires_manual_confirmation": true,
+      "relationship": "partial",
+      "rationale": "Cache-Control on authenticated responses partially informs ATHN-05 but browser back/forward cache behavior is not automated.",
+      "limitations": [
+        "No browser cache interaction tests."
+      ],
+      "checklist_ids": [],
+      "wstg_ids": [
+        "WSTG-ATHN-05"
+      ]
+    },
+    "auth.lockout_policy_safe": {
+      "confidence": "INDIRECT",
+      "prior_confidence": "INDIRECT",
+      "confidence_changed": false,
+      "tests_entire_control": false,
+      "can_establish_pass": false,
+      "can_establish_fail": true,
+      "requires_manual_confirmation": true,
+      "relationship": "indirect",
+      "rationale": "A bounded failed-login attempt on a test account hints at lockout presence but cannot prove WSTG-ATHN-02 policy completeness.",
+      "limitations": [
+        "Rate limits vs account lockout indistinguishable without policy docs."
+      ],
+      "checklist_ids": [
+        4
+      ],
+      "wstg_ids": [
+        "WSTG-ATHN-02"
+      ]
+    },
+    "authz.horizontal_idor": {
+      "confidence": "DIRECT",
+      "prior_confidence": "DIRECT",
+      "confidence_changed": false,
+      "tests_entire_control": false,
+      "can_establish_pass": true,
+      "can_establish_fail": true,
+      "requires_manual_confirmation": false,
+      "relationship": "direct",
+      "rationale": "Cross-role object access with supplied personas directly tests horizontal privilege issues in ATHZ-04 and API object access in APIT-02.",
+      "limitations": [
+        "Depends on configured object IDs and roles."
+      ],
+      "checklist_ids": [
+        5,
+        6
+      ],
+      "wstg_ids": [
+        "WSTG-ATHZ-04",
+        "WSTG-APIT-02"
+      ]
+    },
+    "authz.vertical_admin": {
+      "confidence": "DIRECT",
+      "prior_confidence": "DIRECT",
+      "confidence_changed": false,
+      "tests_entire_control": false,
+      "can_establish_pass": true,
+      "can_establish_fail": true,
+      "requires_manual_confirmation": false,
+      "relationship": "direct",
+      "rationale": "Non-admin versus admin URL outcomes directly evidence vertical escalation checks in ATHZ-03 and APIT-04.",
+      "limitations": [
+        "URL list is configuration-bound, not exhaustive."
+      ],
+      "checklist_ids": [
+        9
+      ],
+      "wstg_ids": [
+        "WSTG-ATHZ-03",
+        "WSTG-APIT-04"
+      ]
+    },
+    "authz.unauth_protected": {
+      "confidence": "DIRECT",
+      "prior_confidence": "DIRECT",
+      "confidence_changed": false,
+      "tests_entire_control": false,
+      "can_establish_pass": true,
+      "can_establish_fail": true,
+      "requires_manual_confirmation": false,
+      "relationship": "direct",
+      "rationale": "Unauthenticated access to a configured protected URL directly supports WSTG-ATHZ-02 inadequate authorization defaults.",
+      "limitations": [
+        "One or few URLs; not full route matrix."
+      ],
+      "checklist_ids": [
+        5,
+        9
+      ],
+      "wstg_ids": [
+        "WSTG-ATHZ-02"
+      ]
+    },
+    "api.https_only": {
+      "confidence": "INDIRECT",
+      "prior_confidence": "INDIRECT",
+      "confidence_changed": false,
+      "tests_entire_control": false,
+      "can_establish_pass": false,
+      "can_establish_fail": true,
+      "requires_manual_confirmation": true,
+      "relationship": "indirect",
+      "rationale": "API base scheme check is transport-related signal only and does not close full WSTG-APIT-01 API configuration review.",
+      "limitations": [
+        "APIT-01 includes versioning, methods, and documentation beyond HTTPS."
+      ],
+      "checklist_ids": [
+        34,
+        48
+      ],
+      "wstg_ids": [
+        "WSTG-APIT-01",
+        "WSTG-CRYP-03"
+      ]
+    },
+    "api.cors_credentialed": {
+      "confidence": "DIRECT",
+      "prior_confidence": "DIRECT",
+      "confidence_changed": false,
+      "tests_entire_control": false,
+      "can_establish_pass": true,
+      "can_establish_fail": true,
+      "requires_manual_confirmation": false,
+      "relationship": "direct",
+      "rationale": "CORS headers on API OPTIONS/GET with credentials directly test credentialed CORS misconfiguration in CLNT-07 and API exposure in APIT-01.",
+      "limitations": [
+        "Sample paths only."
+      ],
+      "checklist_ids": [
+        27,
+        34
+      ],
+      "wstg_ids": [
+        "WSTG-CLNT-07",
+        "WSTG-APIT-01"
+      ]
+    },
+    "api.auth_required": {
+      "confidence": "DIRECT",
+      "prior_confidence": "DIRECT",
+      "confidence_changed": false,
+      "tests_entire_control": false,
+      "can_establish_pass": true,
+      "can_establish_fail": true,
+      "requires_manual_confirmation": false,
+      "relationship": "direct",
+      "rationale": "Unauthenticated HTTP status on a protected API path directly maps to WSTG-APIT-05 authentication on API endpoints.",
+      "limitations": [
+        "Single configured path; other endpoints may differ."
+      ],
+      "checklist_ids": [
+        34,
+        5
+      ],
+      "wstg_ids": [
+        "WSTG-APIT-05"
+      ]
+    },
+    "api.rate_limit_hint": {
+      "confidence": "PARTIAL",
+      "prior_confidence": "PARTIAL",
+      "confidence_changed": false,
+      "tests_entire_control": false,
+      "can_establish_pass": false,
+      "can_establish_fail": true,
+      "requires_manual_confirmation": true,
+      "relationship": "partial",
+      "rationale": "A short burst of GETs watching for 429 is a partial APIT-06 rate-limit hint, not proof of sustained throttling policy.",
+      "limitations": [
+        "Low volume; no auth-bruteforce or write-method limits."
+      ],
+      "checklist_ids": [
+        34
+      ],
+      "wstg_ids": [
+        "WSTG-APIT-06"
+      ]
+    },
+    "api.content_type_enforce": {
+      "confidence": "INDIRECT",
+      "prior_confidence": "INDIRECT",
+      "confidence_changed": false,
+      "tests_entire_control": false,
+      "can_establish_pass": false,
+      "can_establish_fail": true,
+      "requires_manual_confirmation": true,
+      "relationship": "indirect",
+      "rationale": "Sample POST Content-Type enforcement is tangential to full APIT-01 API surface and contract review.",
+      "limitations": [
+        "One path/method; not schema or versioning coverage."
+      ],
+      "checklist_ids": [
+        34
+      ],
+      "wstg_ids": [
+        "WSTG-APIT-01"
+      ]
+    },
+    "api.mass_assignment_safe": {
+      "confidence": "PARTIAL",
+      "prior_confidence": "PARTIAL",
+      "confidence_changed": false,
+      "tests_entire_control": false,
+      "can_establish_pass": false,
+      "can_establish_fail": true,
+      "requires_manual_confirmation": true,
+      "relationship": "partial",
+      "rationale": "Privileged field echo or ignore behavior hints at mass-assignment risk but WSTG-APIT-07 needs broader parameter tampering.",
+      "limitations": [
+        "Limited field set; no deep object graph attacks."
+      ],
+      "checklist_ids": [
+        34
+      ],
+      "wstg_ids": [
+        "WSTG-APIT-07"
+      ]
+    },
+    "sess.jwt_alg_hint": {
+      "confidence": "PARTIAL",
+      "prior_confidence": "PARTIAL",
+      "confidence_changed": false,
+      "tests_entire_control": false,
+      "can_establish_pass": false,
+      "can_establish_fail": true,
+      "requires_manual_confirmation": true,
+      "relationship": "partial",
+      "rationale": "JWT algorithm observation supports part of SESS-10 but not algorithm confusion or full token attack suite.",
+      "limitations": [
+        "No signature stripping or key confusion tests."
+      ],
+      "checklist_ids": [
+        47
+      ],
+      "wstg_ids": [
+        "WSTG-SESS-10"
+      ]
+    }
+  },
+  "summary": {
+    "DIRECT": 22,
+    "PARTIAL": 9,
+    "INDIRECT": 6,
+    "UNSUPPORTED": 3,
+    "confidence_corrections": 0
+  }
+}

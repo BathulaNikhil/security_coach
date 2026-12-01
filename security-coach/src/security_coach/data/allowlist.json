@@ -1,7 +1,0 @@
-{
-  "hosts": [
-    "127.0.0.1",
-    "localhost"
-  ],
-  "note": "Add ONLY hosts you are authorized to assess. Loopback/private needs SECURITY_COACH_ALLOW_PRIVATE=1. Prefer SECURITY_COACH_ALLOWLIST env in production."
-}

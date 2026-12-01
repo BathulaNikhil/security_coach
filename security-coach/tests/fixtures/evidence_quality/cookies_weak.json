@@ -1,0 +1,4 @@
+{
+  "note": "Synthetic Set-Cookie without Secure/HttpOnly/SameSite",
+  "set_cookie": "sessionid=abc123; Path=/"
+}

@@ -1,0 +1,1782 @@
+{
+  "generated_at": "2026-12-01T06:07:55Z",
+  "root": "D:\\cybersecurity_practice\\security-coach",
+  "excludes": [
+    ".git",
+    ".pytest_cache",
+    ".ruff_cache",
+    ".venv",
+    "__pycache__",
+    "build",
+    "dist",
+    ".egg-info",
+    "var/*.db"
+  ],
+  "file_count": 252,
+  "files": [
+    {
+      "path": ".github/workflows/ci.yml",
+      "size_bytes": 1612,
+      "mtime_iso": "2026-12-01T05:44:13Z",
+      "category": "ci",
+      "is_promptlib_new": false
+    },
+    {
+      "path": ".gitignore",
+      "size_bytes": 552,
+      "mtime_iso": "2026-12-01T05:58:50Z",
+      "category": "config",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "CHANGELOG.md",
+      "size_bytes": 5848,
+      "mtime_iso": "2026-12-01T05:59:17Z",
+      "category": "docs",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "CODE_OF_CONDUCT.md",
+      "size_bytes": 2486,
+      "mtime_iso": "2026-12-01T05:33:33Z",
+      "category": "docs",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "CONTRIBUTING.md",
+      "size_bytes": 1115,
+      "mtime_iso": "2026-12-01T05:35:43Z",
+      "category": "docs",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "COVERAGE.md",
+      "size_bytes": 14424,
+      "mtime_iso": "2026-11-30T12:10:38Z",
+      "category": "docs",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "LICENSE",
+      "size_bytes": 1084,
+      "mtime_iso": "2026-11-30T10:45:14Z",
+      "category": "docs",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "LIMITATIONS.md",
+      "size_bytes": 2555,
+      "mtime_iso": "2026-12-01T05:35:45Z",
+      "category": "docs",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "README.md",
+      "size_bytes": 7247,
+      "mtime_iso": "2026-12-01T05:58:52Z",
+      "category": "docs",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "SECURITY.md",
+      "size_bytes": 1650,
+      "mtime_iso": "2026-12-01T05:35:44Z",
+      "category": "docs",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "docs/README.md",
+      "size_bytes": 640,
+      "mtime_iso": "2026-12-01T05:58:44Z",
+      "category": "docs",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "docs/architecture/combined-assessment.md",
+      "size_bytes": 2143,
+      "mtime_iso": "2026-12-01T05:11:15Z",
+      "category": "docs",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "docs/architecture/control-intelligence.md",
+      "size_bytes": 2813,
+      "mtime_iso": "2026-12-01T05:12:28Z",
+      "category": "docs",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "docs/architecture/coverage-matrix.md",
+      "size_bytes": 3111,
+      "mtime_iso": "2026-12-01T05:12:58Z",
+      "category": "docs",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "docs/architecture/coverage-reporting.md",
+      "size_bytes": 2207,
+      "mtime_iso": "2026-12-01T05:11:07Z",
+      "category": "docs",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "docs/architecture/current-state.md",
+      "size_bytes": 707,
+      "mtime_iso": "2026-12-01T05:59:11Z",
+      "category": "docs",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "docs/architecture/dynamic-engine.md",
+      "size_bytes": 1606,
+      "mtime_iso": "2026-12-01T04:31:46Z",
+      "category": "docs",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "docs/architecture/final-architecture.md",
+      "size_bytes": 3038,
+      "mtime_iso": "2026-12-01T04:28:07Z",
+      "category": "docs",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "docs/architecture/implementation-plan.md",
+      "size_bytes": 310,
+      "mtime_iso": "2026-12-01T05:59:32Z",
+      "category": "docs",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "docs/architecture/mcp-server.md",
+      "size_bytes": 1231,
+      "mtime_iso": "2026-12-01T05:01:43Z",
+      "category": "docs",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "docs/architecture/phase1-contracts.md",
+      "size_bytes": 2891,
+      "mtime_iso": "2026-12-01T04:25:35Z",
+      "category": "docs",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "docs/architecture/risk-intelligence.md",
+      "size_bytes": 5349,
+      "mtime_iso": "2026-12-01T05:21:36Z",
+      "category": "docs",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "docs/architecture/static-engine.md",
+      "size_bytes": 3143,
+      "mtime_iso": "2026-12-01T04:58:19Z",
+      "category": "docs",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "docs/architecture/technical-decisions.md",
+      "size_bytes": 1753,
+      "mtime_iso": "2026-12-01T04:16:07Z",
+      "category": "docs",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "docs/architecture/verification.md",
+      "size_bytes": 1429,
+      "mtime_iso": "2026-12-01T05:28:38Z",
+      "category": "docs",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "docs/archive/README.md",
+      "size_bytes": 435,
+      "mtime_iso": "2026-12-01T05:58:53Z",
+      "category": "docs",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "docs/archive/architecture/current-state.md",
+      "size_bytes": 1319,
+      "mtime_iso": "2026-12-01T05:59:14Z",
+      "category": "docs",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "docs/archive/architecture/implementation-plan.md",
+      "size_bytes": 1665,
+      "mtime_iso": "2026-12-01T04:16:11Z",
+      "category": "docs",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "docs/archive/phase8/IMPLEMENTATION_REPORT.md",
+      "size_bytes": 4769,
+      "mtime_iso": "2026-12-01T05:46:44Z",
+      "category": "docs",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "docs/archive/phase8/IMPLEMENTATION_STATUS.md",
+      "size_bytes": 1296,
+      "mtime_iso": "2026-12-01T05:59:01Z",
+      "category": "docs",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "docs/examples/workflows.md",
+      "size_bytes": 4490,
+      "mtime_iso": "2026-12-01T05:35:21Z",
+      "category": "docs",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "docs/mcp/client-config.md",
+      "size_bytes": 999,
+      "mtime_iso": "2026-12-01T05:01:46Z",
+      "category": "docs",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "docs/mcp/prompt-reference.md",
+      "size_bytes": 5235,
+      "mtime_iso": "2026-12-01T05:51:56Z",
+      "category": "docs",
+      "is_promptlib_new": true
+    },
+    {
+      "path": "docs/mcp/safety.md",
+      "size_bytes": 559,
+      "mtime_iso": "2026-12-01T05:01:47Z",
+      "category": "docs",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "docs/mcp/tool-reference.md",
+      "size_bytes": 3944,
+      "mtime_iso": "2026-12-01T05:28:45Z",
+      "category": "docs",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "docs/operations/backup-restore.md",
+      "size_bytes": 3543,
+      "mtime_iso": "2026-12-01T05:35:15Z",
+      "category": "docs",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "docs/prompts/PROMPT_INVENTORY.md",
+      "size_bytes": 4544,
+      "mtime_iso": "2026-12-01T05:59:00Z",
+      "category": "docs",
+      "is_promptlib_new": true
+    },
+    {
+      "path": "docs/prompts/PROMPT_LIBRARY.md",
+      "size_bytes": 9563,
+      "mtime_iso": "2026-12-01T05:59:01Z",
+      "category": "docs",
+      "is_promptlib_new": true
+    },
+    {
+      "path": "docs/release/RELEASE_CHECKLIST.md",
+      "size_bytes": 2584,
+      "mtime_iso": "2026-12-01T05:44:13Z",
+      "category": "docs",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "docs/release/VERSIONING.md",
+      "size_bytes": 1893,
+      "mtime_iso": "2026-12-01T05:35:42Z",
+      "category": "docs",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "docs/repository/CLEANUP_AUDIT.md",
+      "size_bytes": 4245,
+      "mtime_iso": "2026-12-01T06:02:42Z",
+      "category": "docs",
+      "is_promptlib_new": true
+    },
+    {
+      "path": "docs/repository/FINAL_CLEANUP_AUDIT.md",
+      "size_bytes": 5320,
+      "mtime_iso": "2026-12-01T06:07:54Z",
+      "category": "docs",
+      "is_promptlib_new": true
+    },
+    {
+      "path": "docs/repository/SECURITY_COACH_COMPLETE_FILE_INVENTORY.md",
+      "size_bytes": 22440,
+      "mtime_iso": "2026-12-01T06:07:54Z",
+      "category": "docs",
+      "is_promptlib_new": true
+    },
+    {
+      "path": "docs/repository/SECURITY_COACH_FOLDER_TREE.txt",
+      "size_bytes": 11435,
+      "mtime_iso": "2026-12-01T06:07:54Z",
+      "category": "docs",
+      "is_promptlib_new": true
+    },
+    {
+      "path": "docs/repository/generate_complete_tree.py",
+      "size_bytes": 4069,
+      "mtime_iso": "2026-12-01T05:58:50Z",
+      "category": "docs",
+      "is_promptlib_new": true
+    },
+    {
+      "path": "docs/repository/generate_file_inventory.py",
+      "size_bytes": 7736,
+      "mtime_iso": "2026-12-01T05:59:00Z",
+      "category": "docs",
+      "is_promptlib_new": true
+    },
+    {
+      "path": "docs/repository/security_coach_file_inventory.json",
+      "size_bytes": 12777,
+      "mtime_iso": "2026-12-01T06:07:54Z",
+      "category": "docs",
+      "is_promptlib_new": true
+    },
+    {
+      "path": "docs/security/attack-path-analysis.md",
+      "size_bytes": 2194,
+      "mtime_iso": "2026-12-01T05:21:43Z",
+      "category": "docs",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "docs/security/catalog-integrity.md",
+      "size_bytes": 1320,
+      "mtime_iso": "2026-12-01T04:22:40Z",
+      "category": "docs",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "docs/security/dependency-analysis.md",
+      "size_bytes": 1670,
+      "mtime_iso": "2026-12-01T04:58:53Z",
+      "category": "docs",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "docs/security/dependency-audit-phase8.md",
+      "size_bytes": 1493,
+      "mtime_iso": "2026-12-01T05:44:07Z",
+      "category": "docs",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "docs/security/duplicate-detection.md",
+      "size_bytes": 2092,
+      "mtime_iso": "2026-12-01T05:21:43Z",
+      "category": "docs",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "docs/security/dynamic-safety.md",
+      "size_bytes": 1365,
+      "mtime_iso": "2026-12-01T04:31:50Z",
+      "category": "docs",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "docs/security/evidence-policy.md",
+      "size_bytes": 2620,
+      "mtime_iso": "2026-12-01T05:11:19Z",
+      "category": "docs",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "docs/security/false-positive-policy.md",
+      "size_bytes": 1873,
+      "mtime_iso": "2026-12-01T04:59:06Z",
+      "category": "docs",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "docs/security/finding-confidence.md",
+      "size_bytes": 2801,
+      "mtime_iso": "2026-12-01T05:21:44Z",
+      "category": "docs",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "docs/security/finding-correlation.md",
+      "size_bytes": 2729,
+      "mtime_iso": "2026-12-01T05:21:43Z",
+      "category": "docs",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "docs/security/manual-assessment.md",
+      "size_bytes": 2333,
+      "mtime_iso": "2026-12-01T05:11:05Z",
+      "category": "docs",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "docs/security/mapping-audit.md",
+      "size_bytes": 2072,
+      "mtime_iso": "2026-12-01T04:23:22Z",
+      "category": "docs",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "docs/security/probe-reference.md",
+      "size_bytes": 1163,
+      "mtime_iso": "2026-12-01T04:31:52Z",
+      "category": "docs",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "docs/security/remediation-priority.md",
+      "size_bytes": 1860,
+      "mtime_iso": "2026-12-01T05:21:42Z",
+      "category": "docs",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "docs/security/risk-scoring.md",
+      "size_bytes": 1843,
+      "mtime_iso": "2026-12-01T05:21:39Z",
+      "category": "docs",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "docs/security/rule-reference.md",
+      "size_bytes": 3600,
+      "mtime_iso": "2026-12-01T04:58:48Z",
+      "category": "docs",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "docs/security/secret-handling.md",
+      "size_bytes": 1616,
+      "mtime_iso": "2026-12-01T04:58:59Z",
+      "category": "docs",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "docs/security/security-audit-phase8.md",
+      "size_bytes": 3834,
+      "mtime_iso": "2026-12-01T05:41:05Z",
+      "category": "docs",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "docs/security/static-analysis.md",
+      "size_bytes": 2307,
+      "mtime_iso": "2026-12-01T04:58:23Z",
+      "category": "docs",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "examples/config.example.env",
+      "size_bytes": 980,
+      "mtime_iso": "2026-12-01T05:38:06Z",
+      "category": "config",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "examples/config.example.json",
+      "size_bytes": 165,
+      "mtime_iso": "2026-12-01T05:38:05Z",
+      "category": "config",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "examples/mcp-client.example.json",
+      "size_bytes": 252,
+      "mtime_iso": "2026-12-01T05:33:40Z",
+      "category": "config",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "pyproject.toml",
+      "size_bytes": 1541,
+      "mtime_iso": "2026-12-01T05:33:53Z",
+      "category": "config",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "src/security_coach/__init__.py",
+      "size_bytes": 106,
+      "mtime_iso": "2026-12-01T05:37:55Z",
+      "category": "source",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "src/security_coach/attack_paths.py",
+      "size_bytes": 8013,
+      "mtime_iso": "2026-12-01T04:18:17Z",
+      "category": "source",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "src/security_coach/auth_config.py",
+      "size_bytes": 2835,
+      "mtime_iso": "2026-11-30T12:08:01Z",
+      "category": "source",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "src/security_coach/backup.py",
+      "size_bytes": 4021,
+      "mtime_iso": "2026-12-01T05:37:14Z",
+      "category": "source",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "src/security_coach/catalog.py",
+      "size_bytes": 3395,
+      "mtime_iso": "2026-11-30T10:46:37Z",
+      "category": "source",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "src/security_coach/catalog_matrix.py",
+      "size_bytes": 20109,
+      "mtime_iso": "2026-12-01T04:22:11Z",
+      "category": "source",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "src/security_coach/catalog_validate.py",
+      "size_bytes": 5442,
+      "mtime_iso": "2026-12-01T04:22:01Z",
+      "category": "source",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "src/security_coach/checks/__init__.py",
+      "size_bytes": 133,
+      "mtime_iso": "2026-11-30T09:24:49Z",
+      "category": "source",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "src/security_coach/checks/_meta.py",
+      "size_bytes": 606,
+      "mtime_iso": "2026-11-30T09:24:52Z",
+      "category": "source",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "src/security_coach/checks/api.py",
+      "size_bytes": 14196,
+      "mtime_iso": "2026-12-01T04:19:15Z",
+      "category": "source",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "src/security_coach/checks/auth_session.py",
+      "size_bytes": 18480,
+      "mtime_iso": "2026-11-30T12:08:49Z",
+      "category": "source",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "src/security_coach/checks/authz.py",
+      "size_bytes": 9871,
+      "mtime_iso": "2026-11-30T12:08:50Z",
+      "category": "source",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "src/security_coach/checks/base.py",
+      "size_bytes": 4204,
+      "mtime_iso": "2026-12-01T04:19:06Z",
+      "category": "source",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "src/security_coach/checks/cookies.py",
+      "size_bytes": 3047,
+      "mtime_iso": "2026-11-30T11:54:18Z",
+      "category": "source",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "src/security_coach/checks/eval_policy.py",
+      "size_bytes": 7099,
+      "mtime_iso": "2026-11-30T11:53:26Z",
+      "category": "source",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "src/security_coach/checks/exposure.py",
+      "size_bytes": 9790,
+      "mtime_iso": "2026-11-30T11:54:42Z",
+      "category": "source",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "src/security_coach/checks/extra_unauth.py",
+      "size_bytes": 14638,
+      "mtime_iso": "2026-11-30T12:05:17Z",
+      "category": "source",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "src/security_coach/checks/headers.py",
+      "size_bytes": 10680,
+      "mtime_iso": "2026-11-30T11:54:09Z",
+      "category": "source",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "src/security_coach/checks/methods.py",
+      "size_bytes": 3327,
+      "mtime_iso": "2026-12-01T04:31:09Z",
+      "category": "source",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "src/security_coach/checks/recon.py",
+      "size_bytes": 10856,
+      "mtime_iso": "2026-11-30T11:55:11Z",
+      "category": "source",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "src/security_coach/checks/tls_cert.py",
+      "size_bytes": 4765,
+      "mtime_iso": "2026-11-30T11:03:17Z",
+      "category": "source",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "src/security_coach/checks/transport.py",
+      "size_bytes": 6261,
+      "mtime_iso": "2026-11-30T11:55:02Z",
+      "category": "source",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "src/security_coach/cli.py",
+      "size_bytes": 48683,
+      "mtime_iso": "2026-12-01T05:40:27Z",
+      "category": "source",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "src/security_coach/config.py",
+      "size_bytes": 6612,
+      "mtime_iso": "2026-12-01T05:44:09Z",
+      "category": "source",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "src/security_coach/core/__init__.py",
+      "size_bytes": 1028,
+      "mtime_iso": "2026-12-01T04:27:17Z",
+      "category": "source",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "src/security_coach/core/applicability.py",
+      "size_bytes": 7421,
+      "mtime_iso": "2026-12-01T05:08:43Z",
+      "category": "source",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "src/security_coach/core/comparison.py",
+      "size_bytes": 8072,
+      "mtime_iso": "2026-12-01T04:58:08Z",
+      "category": "source",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "src/security_coach/core/control_evaluator.py",
+      "size_bytes": 10725,
+      "mtime_iso": "2026-12-01T05:08:19Z",
+      "category": "source",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "src/security_coach/core/control_intelligence.py",
+      "size_bytes": 14340,
+      "mtime_iso": "2026-12-01T05:11:59Z",
+      "category": "source",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "src/security_coach/core/engine.py",
+      "size_bytes": 6185,
+      "mtime_iso": "2026-12-01T04:27:14Z",
+      "category": "source",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "src/security_coach/core/evaluation.py",
+      "size_bytes": 12976,
+      "mtime_iso": "2026-12-01T04:25:28Z",
+      "category": "source",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "src/security_coach/core/evidence.py",
+      "size_bytes": 5982,
+      "mtime_iso": "2026-12-01T04:27:00Z",
+      "category": "source",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "src/security_coach/core/findings.py",
+      "size_bytes": 5369,
+      "mtime_iso": "2026-12-01T04:26:25Z",
+      "category": "source",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "src/security_coach/core/lifecycle.py",
+      "size_bytes": 4875,
+      "mtime_iso": "2026-12-01T04:24:38Z",
+      "category": "source",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "src/security_coach/coverage.py",
+      "size_bytes": 7425,
+      "mtime_iso": "2026-11-30T11:05:58Z",
+      "category": "source",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "src/security_coach/data/advisories-offline.json",
+      "size_bytes": 834,
+      "mtime_iso": "2026-12-01T04:56:51Z",
+      "category": "data",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "src/security_coach/data/check-map.json",
+      "size_bytes": 14876,
+      "mtime_iso": "2026-12-01T04:23:20Z",
+      "category": "data",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "src/security_coach/data/checklist-70.json",
+      "size_bytes": 8723,
+      "mtime_iso": "2026-11-30T09:11:59Z",
+      "category": "data",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "src/security_coach/data/control-intelligence.json",
+      "size_bytes": 446864,
+      "mtime_iso": "2026-12-01T05:12:03Z",
+      "category": "data",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "src/security_coach/data/mapping-audit.json",
+      "size_bytes": 27915,
+      "mtime_iso": "2026-12-01T05:08:26Z",
+      "category": "data",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "src/security_coach/data/remediation.json",
+      "size_bytes": 38246,
+      "mtime_iso": "2026-12-01T04:21:49Z",
+      "category": "data",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "src/security_coach/data/stack-adapters.json",
+      "size_bytes": 3667,
+      "mtime_iso": "2026-11-30T09:11:59Z",
+      "category": "data",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "src/security_coach/data/wstg-136.json",
+      "size_bytes": 13525,
+      "mtime_iso": "2026-11-30T09:07:16Z",
+      "category": "data",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "src/security_coach/dynamic/__init__.py",
+      "size_bytes": 435,
+      "mtime_iso": "2026-12-01T04:30:36Z",
+      "category": "source",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "src/security_coach/dynamic/pipeline.py",
+      "size_bytes": 9514,
+      "mtime_iso": "2026-12-01T04:32:01Z",
+      "category": "source",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "src/security_coach/dynamic/profiles.py",
+      "size_bytes": 2486,
+      "mtime_iso": "2026-12-01T04:30:52Z",
+      "category": "source",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "src/security_coach/dynamic/registry.py",
+      "size_bytes": 8724,
+      "mtime_iso": "2026-12-01T04:31:41Z",
+      "category": "source",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "src/security_coach/limits.py",
+      "size_bytes": 2297,
+      "mtime_iso": "2026-12-01T04:31:06Z",
+      "category": "source",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "src/security_coach/logging_setup.py",
+      "size_bytes": 1162,
+      "mtime_iso": "2026-12-01T05:33:19Z",
+      "category": "source",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "src/security_coach/manual_submit.py",
+      "size_bytes": 2581,
+      "mtime_iso": "2026-12-01T05:19:30Z",
+      "category": "source",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "src/security_coach/manual_workflow.py",
+      "size_bytes": 11010,
+      "mtime_iso": "2026-12-01T05:08:56Z",
+      "category": "source",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "src/security_coach/mcp/__init__.py",
+      "size_bytes": 34,
+      "mtime_iso": "2026-11-30T09:28:12Z",
+      "category": "source",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "src/security_coach/mcp/contracts.py",
+      "size_bytes": 199,
+      "mtime_iso": "2026-12-01T05:00:48Z",
+      "category": "source",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "src/security_coach/mcp/server.py",
+      "size_bytes": 32388,
+      "mtime_iso": "2026-12-01T05:50:38Z",
+      "category": "source",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "src/security_coach/models.py",
+      "size_bytes": 3101,
+      "mtime_iso": "2026-11-30T11:01:29Z",
+      "category": "source",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "src/security_coach/probes/__init__.py",
+      "size_bytes": 93,
+      "mtime_iso": "2026-11-30T09:24:28Z",
+      "category": "source",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "src/security_coach/probes/http.py",
+      "size_bytes": 23823,
+      "mtime_iso": "2026-12-01T04:19:24Z",
+      "category": "source",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "src/security_coach/promptlib/README.md",
+      "size_bytes": 803,
+      "mtime_iso": "2026-12-01T05:50:28Z",
+      "category": "docs",
+      "is_promptlib_new": true
+    },
+    {
+      "path": "src/security_coach/promptlib/__init__.py",
+      "size_bytes": 1816,
+      "mtime_iso": "2026-12-01T05:50:26Z",
+      "category": "source",
+      "is_promptlib_new": true
+    },
+    {
+      "path": "src/security_coach/promptlib/assessment_coach.py",
+      "size_bytes": 3037,
+      "mtime_iso": "2026-12-01T05:50:02Z",
+      "category": "source",
+      "is_promptlib_new": true
+    },
+    {
+      "path": "src/security_coach/promptlib/base.py",
+      "size_bytes": 1961,
+      "mtime_iso": "2026-12-01T05:49:42Z",
+      "category": "source",
+      "is_promptlib_new": true
+    },
+    {
+      "path": "src/security_coach/promptlib/cli_coach.py",
+      "size_bytes": 1194,
+      "mtime_iso": "2026-12-01T05:50:17Z",
+      "category": "source",
+      "is_promptlib_new": true
+    },
+    {
+      "path": "src/security_coach/promptlib/cli_commands.py",
+      "size_bytes": 1448,
+      "mtime_iso": "2026-12-01T05:49:39Z",
+      "category": "source",
+      "is_promptlib_new": true
+    },
+    {
+      "path": "src/security_coach/promptlib/contracts.py",
+      "size_bytes": 1713,
+      "mtime_iso": "2026-12-01T05:49:45Z",
+      "category": "source",
+      "is_promptlib_new": true
+    },
+    {
+      "path": "src/security_coach/promptlib/coverage_coach.py",
+      "size_bytes": 1353,
+      "mtime_iso": "2026-12-01T05:50:08Z",
+      "category": "source",
+      "is_promptlib_new": true
+    },
+    {
+      "path": "src/security_coach/promptlib/finding_coach.py",
+      "size_bytes": 2637,
+      "mtime_iso": "2026-12-01T05:49:50Z",
+      "category": "source",
+      "is_promptlib_new": true
+    },
+    {
+      "path": "src/security_coach/promptlib/mcp_coach.py",
+      "size_bytes": 1086,
+      "mtime_iso": "2026-12-01T05:50:15Z",
+      "category": "source",
+      "is_promptlib_new": true
+    },
+    {
+      "path": "src/security_coach/promptlib/next_gap_coach.py",
+      "size_bytes": 2530,
+      "mtime_iso": "2026-12-01T05:49:55Z",
+      "category": "source",
+      "is_promptlib_new": true
+    },
+    {
+      "path": "src/security_coach/promptlib/registry.py",
+      "size_bytes": 2149,
+      "mtime_iso": "2026-12-01T05:50:24Z",
+      "category": "source",
+      "is_promptlib_new": true
+    },
+    {
+      "path": "src/security_coach/promptlib/remediation_coach.py",
+      "size_bytes": 1839,
+      "mtime_iso": "2026-12-01T05:49:58Z",
+      "category": "source",
+      "is_promptlib_new": true
+    },
+    {
+      "path": "src/security_coach/promptlib/report_coach.py",
+      "size_bytes": 1648,
+      "mtime_iso": "2026-12-01T05:50:10Z",
+      "category": "source",
+      "is_promptlib_new": true
+    },
+    {
+      "path": "src/security_coach/promptlib/risk_coach.py",
+      "size_bytes": 1559,
+      "mtime_iso": "2026-12-01T05:50:06Z",
+      "category": "source",
+      "is_promptlib_new": true
+    },
+    {
+      "path": "src/security_coach/promptlib/secured_journey.py",
+      "size_bytes": 1562,
+      "mtime_iso": "2026-12-01T05:50:12Z",
+      "category": "source",
+      "is_promptlib_new": true
+    },
+    {
+      "path": "src/security_coach/promptlib/security_principles.py",
+      "size_bytes": 2520,
+      "mtime_iso": "2026-12-01T05:49:29Z",
+      "category": "source",
+      "is_promptlib_new": true
+    },
+    {
+      "path": "src/security_coach/promptlib/tool_names.py",
+      "size_bytes": 4057,
+      "mtime_iso": "2026-12-01T05:49:37Z",
+      "category": "source",
+      "is_promptlib_new": true
+    },
+    {
+      "path": "src/security_coach/promptlib/validation.py",
+      "size_bytes": 2034,
+      "mtime_iso": "2026-12-01T05:50:20Z",
+      "category": "source",
+      "is_promptlib_new": true
+    },
+    {
+      "path": "src/security_coach/promptlib/verification_coach.py",
+      "size_bytes": 1939,
+      "mtime_iso": "2026-12-01T05:50:04Z",
+      "category": "source",
+      "is_promptlib_new": true
+    },
+    {
+      "path": "src/security_coach/promptlib/version.py",
+      "size_bytes": 144,
+      "mtime_iso": "2026-12-01T05:49:25Z",
+      "category": "source",
+      "is_promptlib_new": true
+    },
+    {
+      "path": "src/security_coach/prompts.py",
+      "size_bytes": 508,
+      "mtime_iso": "2026-12-01T05:50:27Z",
+      "category": "source",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "src/security_coach/py.typed",
+      "size_bytes": 0,
+      "mtime_iso": "2026-11-30T12:22:00Z",
+      "category": "other",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "src/security_coach/remediate.py",
+      "size_bytes": 5642,
+      "mtime_iso": "2026-12-01T03:52:33Z",
+      "category": "source",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "src/security_coach/result_policy.py",
+      "size_bytes": 4513,
+      "mtime_iso": "2026-12-01T05:09:35Z",
+      "category": "source",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "src/security_coach/risk/__init__.py",
+      "size_bytes": 265,
+      "mtime_iso": "2026-12-01T05:17:56Z",
+      "category": "source",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "src/security_coach/risk/attack_path_intel.py",
+      "size_bytes": 5368,
+      "mtime_iso": "2026-12-01T05:18:42Z",
+      "category": "source",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "src/security_coach/risk/compare.py",
+      "size_bytes": 4337,
+      "mtime_iso": "2026-12-01T05:18:54Z",
+      "category": "source",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "src/security_coach/risk/confidence.py",
+      "size_bytes": 5248,
+      "mtime_iso": "2026-12-01T05:18:13Z",
+      "category": "source",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "src/security_coach/risk/correlation.py",
+      "size_bytes": 8668,
+      "mtime_iso": "2026-12-01T05:18:24Z",
+      "category": "source",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "src/security_coach/risk/duplicates.py",
+      "size_bytes": 7279,
+      "mtime_iso": "2026-12-01T05:18:34Z",
+      "category": "source",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "src/security_coach/risk/limits.py",
+      "size_bytes": 289,
+      "mtime_iso": "2026-12-01T05:17:56Z",
+      "category": "source",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "src/security_coach/risk/prioritization.py",
+      "size_bytes": 4094,
+      "mtime_iso": "2026-12-01T05:18:48Z",
+      "category": "source",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "src/security_coach/risk/scoring.py",
+      "size_bytes": 5554,
+      "mtime_iso": "2026-12-01T05:18:05Z",
+      "category": "source",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "src/security_coach/risk/service.py",
+      "size_bytes": 8245,
+      "mtime_iso": "2026-12-01T05:19:04Z",
+      "category": "source",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "src/security_coach/runner.py",
+      "size_bytes": 3282,
+      "mtime_iso": "2026-12-01T04:32:02Z",
+      "category": "source",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "src/security_coach/scope.py",
+      "size_bytes": 5855,
+      "mtime_iso": "2026-12-01T03:59:08Z",
+      "category": "source",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "src/security_coach/secured.py",
+      "size_bytes": 10373,
+      "mtime_iso": "2026-12-01T04:26:04Z",
+      "category": "source",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "src/security_coach/services/__init__.py",
+      "size_bytes": 162,
+      "mtime_iso": "2026-12-01T05:00:22Z",
+      "category": "source",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "src/security_coach/services/assessment.py",
+      "size_bytes": 26666,
+      "mtime_iso": "2026-12-01T05:27:34Z",
+      "category": "source",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "src/security_coach/services/coverage_report.py",
+      "size_bytes": 10215,
+      "mtime_iso": "2026-12-01T05:08:31Z",
+      "category": "source",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "src/security_coach/services/responses.py",
+      "size_bytes": 2135,
+      "mtime_iso": "2026-12-01T05:00:48Z",
+      "category": "source",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "src/security_coach/stack.py",
+      "size_bytes": 2011,
+      "mtime_iso": "2026-11-30T09:24:40Z",
+      "category": "source",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "src/security_coach/static/__init__.py",
+      "size_bytes": 249,
+      "mtime_iso": "2026-12-01T04:18:14Z",
+      "category": "source",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "src/security_coach/static/analyzers/__init__.py",
+      "size_bytes": 750,
+      "mtime_iso": "2026-12-01T04:57:15Z",
+      "category": "source",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "src/security_coach/static/analyzers/config_hygiene.py",
+      "size_bytes": 8656,
+      "mtime_iso": "2026-12-01T04:16:51Z",
+      "category": "source",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "src/security_coach/static/analyzers/dataflow.py",
+      "size_bytes": 4166,
+      "mtime_iso": "2026-12-01T04:56:41Z",
+      "category": "source",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "src/security_coach/static/analyzers/dependency_manifest.py",
+      "size_bytes": 4715,
+      "mtime_iso": "2026-12-01T04:17:07Z",
+      "category": "source",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "src/security_coach/static/analyzers/dependency_sca.py",
+      "size_bytes": 7770,
+      "mtime_iso": "2026-12-01T04:56:50Z",
+      "category": "source",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "src/security_coach/static/analyzers/java_security.py",
+      "size_bytes": 3176,
+      "mtime_iso": "2026-12-01T04:56:36Z",
+      "category": "source",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "src/security_coach/static/analyzers/javascript_security.py",
+      "size_bytes": 3515,
+      "mtime_iso": "2026-12-01T04:56:32Z",
+      "category": "source",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "src/security_coach/static/analyzers/python_security.py",
+      "size_bytes": 12918,
+      "mtime_iso": "2026-12-01T04:57:47Z",
+      "category": "source",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "src/security_coach/static/analyzers/secrets.py",
+      "size_bytes": 6011,
+      "mtime_iso": "2026-12-01T04:18:03Z",
+      "category": "source",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "src/security_coach/static/engine.py",
+      "size_bytes": 3098,
+      "mtime_iso": "2026-12-01T04:57:05Z",
+      "category": "source",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "src/security_coach/static/fingerprint.py",
+      "size_bytes": 1229,
+      "mtime_iso": "2026-12-01T04:56:13Z",
+      "category": "source",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "src/security_coach/static/parsers/__init__.py",
+      "size_bytes": 242,
+      "mtime_iso": "2026-12-01T04:56:00Z",
+      "category": "source",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "src/security_coach/static/parsers/base.py",
+      "size_bytes": 2276,
+      "mtime_iso": "2026-12-01T04:56:03Z",
+      "category": "source",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "src/security_coach/static/parsers/java_lite.py",
+      "size_bytes": 1260,
+      "mtime_iso": "2026-12-01T04:56:10Z",
+      "category": "source",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "src/security_coach/static/parsers/javascript.py",
+      "size_bytes": 1821,
+      "mtime_iso": "2026-12-01T04:56:08Z",
+      "category": "source",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "src/security_coach/static/parsers/python_ast.py",
+      "size_bytes": 2496,
+      "mtime_iso": "2026-12-01T04:56:05Z",
+      "category": "source",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "src/security_coach/static/profiles.py",
+      "size_bytes": 663,
+      "mtime_iso": "2026-12-01T04:56:14Z",
+      "category": "source",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "src/security_coach/static/rules.py",
+      "size_bytes": 9912,
+      "mtime_iso": "2026-12-01T04:55:58Z",
+      "category": "source",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "src/security_coach/static/runner.py",
+      "size_bytes": 16288,
+      "mtime_iso": "2026-12-01T05:09:06Z",
+      "category": "source",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "src/security_coach/static/walk.py",
+      "size_bytes": 2138,
+      "mtime_iso": "2026-12-01T04:16:53Z",
+      "category": "source",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "src/security_coach/storage/__init__.py",
+      "size_bytes": 149,
+      "mtime_iso": "2026-12-01T04:25:28Z",
+      "category": "source",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "src/security_coach/storage/migrations.py",
+      "size_bytes": 14318,
+      "mtime_iso": "2026-12-01T05:27:04Z",
+      "category": "source",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "src/security_coach/storage/repository.py",
+      "size_bytes": 28227,
+      "mtime_iso": "2026-12-01T04:27:01Z",
+      "category": "source",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "src/security_coach/store.py",
+      "size_bytes": 4318,
+      "mtime_iso": "2026-12-01T05:38:14Z",
+      "category": "source",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "src/security_coach/tools_map.py",
+      "size_bytes": 2232,
+      "mtime_iso": "2026-11-30T09:28:48Z",
+      "category": "source",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "src/security_coach/verification/__init__.py",
+      "size_bytes": 213,
+      "mtime_iso": "2026-12-01T05:25:53Z",
+      "category": "source",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "src/security_coach/verification/evidence_compare.py",
+      "size_bytes": 6406,
+      "mtime_iso": "2026-12-01T05:26:14Z",
+      "category": "source",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "src/security_coach/verification/lifecycle.py",
+      "size_bytes": 3896,
+      "mtime_iso": "2026-12-01T05:25:57Z",
+      "category": "source",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "src/security_coach/verification/limits.py",
+      "size_bytes": 142,
+      "mtime_iso": "2026-12-01T05:26:01Z",
+      "category": "source",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "src/security_coach/verification/plans.py",
+      "size_bytes": 4001,
+      "mtime_iso": "2026-12-01T05:26:06Z",
+      "category": "source",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "src/security_coach/verification/regress.py",
+      "size_bytes": 4753,
+      "mtime_iso": "2026-12-01T05:26:22Z",
+      "category": "source",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "src/security_coach/verification/scheduler.py",
+      "size_bytes": 4051,
+      "mtime_iso": "2026-12-01T05:26:28Z",
+      "category": "source",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "src/security_coach/verification/service.py",
+      "size_bytes": 25922,
+      "mtime_iso": "2026-12-01T05:44:44Z",
+      "category": "source",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "src/security_coach/verify.py",
+      "size_bytes": 1232,
+      "mtime_iso": "2026-12-01T05:27:02Z",
+      "category": "source",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "tests/fixtures/static_safe/Dockerfile",
+      "size_bytes": 105,
+      "mtime_iso": "2026-12-01T04:57:27Z",
+      "category": "test",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "tests/fixtures/static_safe/command_injection.py",
+      "size_bytes": 87,
+      "mtime_iso": "2026-12-01T04:57:24Z",
+      "category": "test",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "tests/fixtures/static_safe/requirements.txt",
+      "size_bytes": 30,
+      "mtime_iso": "2026-12-01T04:57:26Z",
+      "category": "test",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "tests/fixtures/static_safe/secrets_ok.py",
+      "size_bytes": 80,
+      "mtime_iso": "2026-12-01T04:57:26Z",
+      "category": "test",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "tests/fixtures/static_safe/sql_injection.py",
+      "size_bytes": 99,
+      "mtime_iso": "2026-12-01T04:57:24Z",
+      "category": "test",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "tests/fixtures/static_safe/xss.js",
+      "size_bytes": 83,
+      "mtime_iso": "2026-12-01T04:57:25Z",
+      "category": "test",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "tests/fixtures/static_vuln/Dockerfile",
+      "size_bytes": 72,
+      "mtime_iso": "2026-12-01T04:57:26Z",
+      "category": "test",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "tests/fixtures/static_vuln/command_injection.py",
+      "size_bytes": 164,
+      "mtime_iso": "2026-12-01T04:57:24Z",
+      "category": "test",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "tests/fixtures/static_vuln/requirements.txt",
+      "size_bytes": 30,
+      "mtime_iso": "2026-12-01T04:57:26Z",
+      "category": "test",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "tests/fixtures/static_vuln/secrets_bad.py",
+      "size_bytes": 120,
+      "mtime_iso": "2026-12-01T04:57:25Z",
+      "category": "test",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "tests/fixtures/static_vuln/sql_injection.py",
+      "size_bytes": 142,
+      "mtime_iso": "2026-12-01T04:57:44Z",
+      "category": "test",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "tests/fixtures/static_vuln/taint_flow.py",
+      "size_bytes": 158,
+      "mtime_iso": "2026-12-01T04:57:27Z",
+      "category": "test",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "tests/fixtures/static_vuln/xss.js",
+      "size_bytes": 141,
+      "mtime_iso": "2026-12-01T04:57:25Z",
+      "category": "test",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "tests/fixtures/vuln_repo/.env",
+      "size_bytes": 62,
+      "mtime_iso": "2026-12-01T04:17:32Z",
+      "category": "test",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "tests/fixtures/vuln_repo/Dockerfile",
+      "size_bytes": 59,
+      "mtime_iso": "2026-12-01T04:17:32Z",
+      "category": "test",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "tests/fixtures/vuln_repo/app.py",
+      "size_bytes": 117,
+      "mtime_iso": "2026-12-01T04:17:32Z",
+      "category": "test",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "tests/unit/test_api_gate.py",
+      "size_bytes": 566,
+      "mtime_iso": "2026-12-01T04:19:39Z",
+      "category": "test",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "tests/unit/test_catalog_phase05.py",
+      "size_bytes": 2788,
+      "mtime_iso": "2026-12-01T04:22:24Z",
+      "category": "test",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "tests/unit/test_catalog_validate.py",
+      "size_bytes": 307,
+      "mtime_iso": "2026-12-01T04:17:33Z",
+      "category": "test",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "tests/unit/test_mapping_confidence.py",
+      "size_bytes": 3069,
+      "mtime_iso": "2026-12-01T04:23:26Z",
+      "category": "test",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "tests/unit/test_phase1_comparison.py",
+      "size_bytes": 2690,
+      "mtime_iso": "2026-12-01T04:27:40Z",
+      "category": "test",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "tests/unit/test_phase1_engine.py",
+      "size_bytes": 1438,
+      "mtime_iso": "2026-12-01T04:27:45Z",
+      "category": "test",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "tests/unit/test_phase1_evaluation.py",
+      "size_bytes": 2531,
+      "mtime_iso": "2026-12-01T04:27:32Z",
+      "category": "test",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "tests/unit/test_phase1_evidence.py",
+      "size_bytes": 1296,
+      "mtime_iso": "2026-12-01T04:27:27Z",
+      "category": "test",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "tests/unit/test_phase1_lifecycle.py",
+      "size_bytes": 1846,
+      "mtime_iso": "2026-12-01T04:27:24Z",
+      "category": "test",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "tests/unit/test_phase1_persistence.py",
+      "size_bytes": 4519,
+      "mtime_iso": "2026-12-01T05:27:08Z",
+      "category": "test",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "tests/unit/test_phase1_secured.py",
+      "size_bytes": 1183,
+      "mtime_iso": "2026-12-01T04:27:41Z",
+      "category": "test",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "tests/unit/test_phase2_api_gate.py",
+      "size_bytes": 3278,
+      "mtime_iso": "2026-12-01T04:32:34Z",
+      "category": "test",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "tests/unit/test_phase2_mock_http.py",
+      "size_bytes": 8822,
+      "mtime_iso": "2026-12-01T04:32:29Z",
+      "category": "test",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "tests/unit/test_phase2_probe_isolation.py",
+      "size_bytes": 2790,
+      "mtime_iso": "2026-12-01T04:32:37Z",
+      "category": "test",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "tests/unit/test_phase2_probe_registry.py",
+      "size_bytes": 872,
+      "mtime_iso": "2026-12-01T04:32:17Z",
+      "category": "test",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "tests/unit/test_phase2_profiles.py",
+      "size_bytes": 1163,
+      "mtime_iso": "2026-12-01T04:32:19Z",
+      "category": "test",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "tests/unit/test_phase2_registry_profiles.py",
+      "size_bytes": 1424,
+      "mtime_iso": "2026-12-01T04:31:57Z",
+      "category": "test",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "tests/unit/test_phase2_safety.py",
+      "size_bytes": 2925,
+      "mtime_iso": "2026-12-01T04:31:53Z",
+      "category": "test",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "tests/unit/test_phase3_static_engine.py",
+      "size_bytes": 3630,
+      "mtime_iso": "2026-12-01T04:57:34Z",
+      "category": "test",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "tests/unit/test_phase4_mcp.py",
+      "size_bytes": 6252,
+      "mtime_iso": "2026-12-01T05:10:53Z",
+      "category": "test",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "tests/unit/test_phase5_coverage_intelligence.py",
+      "size_bytes": 10004,
+      "mtime_iso": "2026-12-01T05:11:15Z",
+      "category": "test",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "tests/unit/test_phase5_evaluator_policy.py",
+      "size_bytes": 3202,
+      "mtime_iso": "2026-12-01T05:11:51Z",
+      "category": "test",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "tests/unit/test_phase6_risk_intelligence.py",
+      "size_bytes": 9261,
+      "mtime_iso": "2026-12-01T05:19:58Z",
+      "category": "test",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "tests/unit/test_phase7_verification.py",
+      "size_bytes": 8243,
+      "mtime_iso": "2026-12-01T05:27:51Z",
+      "category": "test",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "tests/unit/test_phase8_migrations.py",
+      "size_bytes": 4800,
+      "mtime_iso": "2026-12-01T05:36:34Z",
+      "category": "test",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "tests/unit/test_phase8_release.py",
+      "size_bytes": 7006,
+      "mtime_iso": "2026-12-01T05:44:03Z",
+      "category": "test",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "tests/unit/test_promptlib.py",
+      "size_bytes": 5624,
+      "mtime_iso": "2026-12-01T05:50:56Z",
+      "category": "test",
+      "is_promptlib_new": true
+    },
+    {
+      "path": "tests/unit/test_scope_safety.py",
+      "size_bytes": 342,
+      "mtime_iso": "2026-12-01T04:17:34Z",
+      "category": "test",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "tests/unit/test_secured_policy.py",
+      "size_bytes": 812,
+      "mtime_iso": "2026-12-01T04:17:35Z",
+      "category": "test",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "tests/unit/test_static_repo.py",
+      "size_bytes": 497,
+      "mtime_iso": "2026-12-01T04:18:05Z",
+      "category": "test",
+      "is_promptlib_new": false
+    },
+    {
+      "path": "uv.lock",
+      "size_bytes": 246481,
+      "mtime_iso": "2026-12-01T04:26:16Z",
+      "category": "config",
+      "is_promptlib_new": false
+    }
+  ]
+}

@@ -1,0 +1,291 @@
+security-coach/
+├── .github/
+│   └── workflows/
+│       └── ci.yml
+├── docs/
+│   ├── architecture/
+│   │   ├── combined-assessment.md
+│   │   ├── control-intelligence.md
+│   │   ├── coverage-matrix.md
+│   │   ├── coverage-reporting.md
+│   │   ├── current-state.md
+│   │   ├── dynamic-engine.md
+│   │   ├── final-architecture.md
+│   │   ├── implementation-plan.md
+│   │   ├── mcp-server.md
+│   │   ├── phase1-contracts.md
+│   │   ├── risk-intelligence.md
+│   │   ├── static-engine.md
+│   │   ├── technical-decisions.md
+│   │   └── verification.md
+│   ├── archive/
+│   │   ├── architecture/
+│   │   │   ├── current-state.md
+│   │   │   └── implementation-plan.md
+│   │   ├── phase8/
+│   │   │   ├── IMPLEMENTATION_REPORT.md
+│   │   │   └── IMPLEMENTATION_STATUS.md
+│   │   └── README.md
+│   ├── examples/
+│   │   └── workflows.md
+│   ├── mcp/
+│   │   ├── client-config.md
+│   │   ├── prompt-reference.md
+│   │   ├── safety.md
+│   │   └── tool-reference.md
+│   ├── operations/
+│   │   └── backup-restore.md
+│   ├── prompts/
+│   │   ├── PROMPT_INVENTORY.md
+│   │   └── PROMPT_LIBRARY.md
+│   ├── release/
+│   │   ├── RELEASE_CHECKLIST.md
+│   │   └── VERSIONING.md
+│   ├── repository/
+│   │   ├── CLEANUP_AUDIT.md
+│   │   ├── FINAL_CLEANUP_AUDIT.md
+│   │   ├── generate_complete_tree.py
+│   │   ├── generate_file_inventory.py
+│   │   ├── SECURITY_COACH_COMPLETE_FILE_INVENTORY.md
+│   │   ├── security_coach_file_inventory.json
+│   │   └── SECURITY_COACH_FOLDER_TREE.txt
+│   ├── security/
+│   │   ├── attack-path-analysis.md
+│   │   ├── catalog-integrity.md
+│   │   ├── dependency-analysis.md
+│   │   ├── dependency-audit-phase8.md
+│   │   ├── duplicate-detection.md
+│   │   ├── dynamic-safety.md
+│   │   ├── evidence-policy.md
+│   │   ├── false-positive-policy.md
+│   │   ├── finding-confidence.md
+│   │   ├── finding-correlation.md
+│   │   ├── manual-assessment.md
+│   │   ├── mapping-audit.md
+│   │   ├── probe-reference.md
+│   │   ├── remediation-priority.md
+│   │   ├── risk-scoring.md
+│   │   ├── rule-reference.md
+│   │   ├── secret-handling.md
+│   │   ├── security-audit-phase8.md
+│   │   └── static-analysis.md
+│   └── README.md
+├── examples/
+│   ├── config.example.env
+│   ├── config.example.json
+│   └── mcp-client.example.json
+├── src/
+│   └── security_coach/
+│       ├── checks/
+│       │   ├── __init__.py
+│       │   ├── _meta.py
+│       │   ├── api.py
+│       │   ├── auth_session.py
+│       │   ├── authz.py
+│       │   ├── base.py
+│       │   ├── cookies.py
+│       │   ├── eval_policy.py
+│       │   ├── exposure.py
+│       │   ├── extra_unauth.py
+│       │   ├── headers.py
+│       │   ├── methods.py
+│       │   ├── recon.py
+│       │   ├── tls_cert.py
+│       │   └── transport.py
+│       ├── core/
+│       │   ├── __init__.py
+│       │   ├── applicability.py
+│       │   ├── comparison.py
+│       │   ├── control_evaluator.py
+│       │   ├── control_intelligence.py
+│       │   ├── engine.py
+│       │   ├── evaluation.py
+│       │   ├── evidence.py
+│       │   ├── findings.py
+│       │   └── lifecycle.py
+│       ├── data/
+│       │   ├── advisories-offline.json
+│       │   ├── check-map.json
+│       │   ├── checklist-70.json
+│       │   ├── control-intelligence.json
+│       │   ├── mapping-audit.json
+│       │   ├── remediation.json
+│       │   ├── stack-adapters.json
+│       │   └── wstg-136.json
+│       ├── dynamic/
+│       │   ├── __init__.py
+│       │   ├── pipeline.py
+│       │   ├── profiles.py
+│       │   └── registry.py
+│       ├── mcp/
+│       │   ├── __init__.py
+│       │   ├── contracts.py
+│       │   └── server.py
+│       ├── probes/
+│       │   ├── __init__.py
+│       │   └── http.py
+│       ├── promptlib/
+│       │   ├── __init__.py
+│       │   ├── assessment_coach.py
+│       │   ├── base.py
+│       │   ├── cli_coach.py
+│       │   ├── cli_commands.py
+│       │   ├── contracts.py
+│       │   ├── coverage_coach.py
+│       │   ├── finding_coach.py
+│       │   ├── mcp_coach.py
+│       │   ├── next_gap_coach.py
+│       │   ├── README.md
+│       │   ├── registry.py
+│       │   ├── remediation_coach.py
+│       │   ├── report_coach.py
+│       │   ├── risk_coach.py
+│       │   ├── secured_journey.py
+│       │   ├── security_principles.py
+│       │   ├── tool_names.py
+│       │   ├── validation.py
+│       │   ├── verification_coach.py
+│       │   └── version.py
+│       ├── risk/
+│       │   ├── __init__.py
+│       │   ├── attack_path_intel.py
+│       │   ├── compare.py
+│       │   ├── confidence.py
+│       │   ├── correlation.py
+│       │   ├── duplicates.py
+│       │   ├── limits.py
+│       │   ├── prioritization.py
+│       │   ├── scoring.py
+│       │   └── service.py
+│       ├── services/
+│       │   ├── __init__.py
+│       │   ├── assessment.py
+│       │   ├── coverage_report.py
+│       │   └── responses.py
+│       ├── static/
+│       │   ├── analyzers/
+│       │   │   ├── __init__.py
+│       │   │   ├── config_hygiene.py
+│       │   │   ├── dataflow.py
+│       │   │   ├── dependency_manifest.py
+│       │   │   ├── dependency_sca.py
+│       │   │   ├── java_security.py
+│       │   │   ├── javascript_security.py
+│       │   │   ├── python_security.py
+│       │   │   └── secrets.py
+│       │   ├── parsers/
+│       │   │   ├── __init__.py
+│       │   │   ├── base.py
+│       │   │   ├── java_lite.py
+│       │   │   ├── javascript.py
+│       │   │   └── python_ast.py
+│       │   ├── __init__.py
+│       │   ├── engine.py
+│       │   ├── fingerprint.py
+│       │   ├── profiles.py
+│       │   ├── rules.py
+│       │   ├── runner.py
+│       │   └── walk.py
+│       ├── storage/
+│       │   ├── __init__.py
+│       │   ├── migrations.py
+│       │   └── repository.py
+│       ├── verification/
+│       │   ├── __init__.py
+│       │   ├── evidence_compare.py
+│       │   ├── lifecycle.py
+│       │   ├── limits.py
+│       │   ├── plans.py
+│       │   ├── regress.py
+│       │   ├── scheduler.py
+│       │   └── service.py
+│       ├── __init__.py
+│       ├── attack_paths.py
+│       ├── auth_config.py
+│       ├── backup.py
+│       ├── catalog.py
+│       ├── catalog_matrix.py
+│       ├── catalog_validate.py
+│       ├── cli.py
+│       ├── config.py
+│       ├── coverage.py
+│       ├── limits.py
+│       ├── logging_setup.py
+│       ├── manual_submit.py
+│       ├── manual_workflow.py
+│       ├── models.py
+│       ├── prompts.py
+│       ├── py.typed
+│       ├── remediate.py
+│       ├── result_policy.py
+│       ├── runner.py
+│       ├── scope.py
+│       ├── secured.py
+│       ├── stack.py
+│       ├── store.py
+│       ├── tools_map.py
+│       └── verify.py
+├── tests/
+│   ├── fixtures/
+│   │   ├── static_safe/
+│   │   │   ├── command_injection.py
+│   │   │   ├── Dockerfile
+│   │   │   ├── requirements.txt
+│   │   │   ├── secrets_ok.py
+│   │   │   ├── sql_injection.py
+│   │   │   └── xss.js
+│   │   ├── static_vuln/
+│   │   │   ├── command_injection.py
+│   │   │   ├── Dockerfile
+│   │   │   ├── requirements.txt
+│   │   │   ├── secrets_bad.py
+│   │   │   ├── sql_injection.py
+│   │   │   ├── taint_flow.py
+│   │   │   └── xss.js
+│   │   └── vuln_repo/
+│   │       ├── .env
+│   │       ├── app.py
+│   │       └── Dockerfile
+│   └── unit/
+│       ├── test_api_gate.py
+│       ├── test_catalog_phase05.py
+│       ├── test_catalog_validate.py
+│       ├── test_mapping_confidence.py
+│       ├── test_phase1_comparison.py
+│       ├── test_phase1_engine.py
+│       ├── test_phase1_evaluation.py
+│       ├── test_phase1_evidence.py
+│       ├── test_phase1_lifecycle.py
+│       ├── test_phase1_persistence.py
+│       ├── test_phase1_secured.py
+│       ├── test_phase2_api_gate.py
+│       ├── test_phase2_mock_http.py
+│       ├── test_phase2_probe_isolation.py
+│       ├── test_phase2_probe_registry.py
+│       ├── test_phase2_profiles.py
+│       ├── test_phase2_registry_profiles.py
+│       ├── test_phase2_safety.py
+│       ├── test_phase3_static_engine.py
+│       ├── test_phase4_mcp.py
+│       ├── test_phase5_coverage_intelligence.py
+│       ├── test_phase5_evaluator_policy.py
+│       ├── test_phase6_risk_intelligence.py
+│       ├── test_phase7_verification.py
+│       ├── test_phase8_migrations.py
+│       ├── test_phase8_release.py
+│       ├── test_promptlib.py
+│       ├── test_scope_safety.py
+│       ├── test_secured_policy.py
+│       └── test_static_repo.py
+├── var/
+├── .gitignore
+├── CHANGELOG.md
+├── CODE_OF_CONDUCT.md
+├── CONTRIBUTING.md
+├── COVERAGE.md
+├── LICENSE
+├── LIMITATIONS.md
+├── pyproject.toml
+├── README.md
+├── SECURITY.md
+└── uv.lock

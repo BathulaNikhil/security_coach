@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "security-coach-mcp": {
+      "command": "D:/cybersecurity_practice/security-coach/.venv/Scripts/python.exe",
+      "args": ["-m", "security_coach.mcp.server"],
+      "cwd": "D:/cybersecurity_practice/security-coach"
+    }
+  }
+}

@@ -43,6 +43,7 @@ class CheckContext:
         roles: dict[str, Any] | None = None,
         api_base: str | None = None,
         allow_lockout_probe: bool = False,
+        allow_api_probes: bool = False,
     ) -> None:
         self.target_url = target_url.rstrip("/")
         self.probes = probes or {}
@@ -52,6 +53,8 @@ class CheckContext:
         self.roles = roles or {}
         self.api_base = (api_base or "").rstrip("/") or None
         self.allow_lockout_probe = allow_lockout_probe
+        # API module (incl. OPTIONS/POST) stays off unless explicitly enabled.
+        self.allow_api_probes = bool(allow_api_probes) or bool(self.api_base)
         # In-memory session only — never persist secrets to SQLite evidence.
         self.session: dict[str, Any] = {}
 
@@ -67,6 +70,20 @@ class CheckContext:
             severity=Severity.INFO,
             detail="Requires --allow-authenticated and test credentials/roles",
             evidence={"gate": "allow_authenticated"},
+            execution_mode=ExecutionMode.AUTOMATED.value,
+            affected=self.target_url,
+        )
+
+    def api_gate_blocked(self, check_id: str, title: str) -> Finding | None:
+        if self.allow_api_probes:
+            return None
+        return Finding(
+            check_id=check_id,
+            title=title,
+            status=Status.BLOCKED,
+            severity=Severity.INFO,
+            detail="Requires --allow-api-probes or explicit --api-base",
+            evidence={"gate": "allow_api_probes"},
             execution_mode=ExecutionMode.AUTOMATED.value,
             affected=self.target_url,
         )

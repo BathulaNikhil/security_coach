@@ -1,0 +1,7 @@
+{
+  "db_path": "~/.security-coach/assessments.db",
+  "deny_private": false,
+  "max_concurrent_probes": 8,
+  "max_concurrent_assessments": 4,
+  "log_level": "INFO"
+}

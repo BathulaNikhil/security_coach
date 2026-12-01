@@ -1,166 +1,488 @@
 {
-  "version": 2,
-  "note": "Map only when probe evidence genuinely supports the catalog entry. Prefer fewer honest mappings.",
+  "version": 3,
+  "note": "Map only when probe evidence supports the entry. confidence: DIRECT|PARTIAL|INDIRECT|UNSUPPORTED. PARTIAL/INDIRECT must not alone mark the full WSTG case Pass without Manual confirmation.",
   "checks": {
     "transport.https": {
-      "checklist_ids": [46, 48],
-      "wstg_ids": ["WSTG-CRYP-01", "WSTG-CRYP-03"]
+      "checklist_ids": [
+        46,
+        48
+      ],
+      "wstg_ids": [
+        "WSTG-CRYP-01"
+      ],
+      "confidence": "DIRECT",
+      "evidence_required": "Observe URL scheme and redirects to HTTPS on the assessed origin. Does not prove absence of sensitive cleartext elsewhere (CRYP-03).",
+      "strategy": "AUTOMATED_DYNAMIC",
+      "pass_eligibility": "automatic"
     },
     "transport.hsts": {
-      "checklist_ids": [46],
-      "wstg_ids": ["WSTG-CONF-06", "WSTG-CRYP-01"]
+      "checklist_ids": [
+        46
+      ],
+      "wstg_ids": [
+        "WSTG-CONF-06",
+        "WSTG-CRYP-01"
+      ],
+      "confidence": "PARTIAL",
+      "evidence_required": "HSTS header observation \u2014 supports CONF-06 more directly than full CRYP-01.",
+      "strategy": "AUTOMATED_DYNAMIC",
+      "pass_eligibility": "requires_manual_confirmation"
     },
     "transport.tls_cert": {
-      "checklist_ids": [46, 48],
-      "wstg_ids": ["WSTG-CRYP-01"]
+      "checklist_ids": [
+        46,
+        48
+      ],
+      "wstg_ids": [
+        "WSTG-CRYP-01"
+      ],
+      "confidence": "DIRECT",
+      "evidence_required": "Certificate trust/expiry observation for the origin.",
+      "strategy": "AUTOMATED_DYNAMIC",
+      "pass_eligibility": "automatic"
     },
     "headers.csp": {
-      "checklist_ids": [46],
-      "wstg_ids": ["WSTG-CONF-10"]
+      "checklist_ids": [
+        46
+      ],
+      "wstg_ids": [
+        "WSTG-CONF-10"
+      ],
+      "confidence": "DIRECT",
+      "evidence_required": "CSP header value evaluated for purposeful directives.",
+      "strategy": "AUTOMATED_DYNAMIC",
+      "pass_eligibility": "automatic"
     },
     "headers.xfo": {
-      "checklist_ids": [46],
-      "wstg_ids": ["WSTG-CLNT-08", "WSTG-CONF-12"]
+      "checklist_ids": [
+        46
+      ],
+      "wstg_ids": [
+        "WSTG-CLNT-08",
+        "WSTG-CONF-12"
+      ],
+      "confidence": "DIRECT",
+      "evidence_required": "X-Frame-Options and/or CSP frame-ancestors on responses.",
+      "strategy": "AUTOMATED_DYNAMIC",
+      "pass_eligibility": "automatic"
     },
     "headers.nosniff": {
-      "checklist_ids": [46],
-      "wstg_ids": ["WSTG-CONF-12"]
+      "checklist_ids": [
+        46
+      ],
+      "wstg_ids": [
+        "WSTG-CONF-12"
+      ],
+      "confidence": "DIRECT",
+      "evidence_required": "X-Content-Type-Options: nosniff header.",
+      "strategy": "AUTOMATED_DYNAMIC",
+      "pass_eligibility": "automatic"
     },
     "headers.referrer_policy": {
-      "checklist_ids": [46],
-      "wstg_ids": ["WSTG-CONF-12"]
+      "checklist_ids": [
+        46
+      ],
+      "wstg_ids": [
+        "WSTG-CONF-12"
+      ],
+      "confidence": "DIRECT",
+      "evidence_required": "Referrer-Policy header presence/value.",
+      "strategy": "AUTOMATED_DYNAMIC",
+      "pass_eligibility": "automatic"
     },
     "headers.permissions_policy": {
-      "checklist_ids": [46],
-      "wstg_ids": ["WSTG-CONF-12"]
+      "checklist_ids": [
+        46
+      ],
+      "wstg_ids": [
+        "WSTG-CONF-12"
+      ],
+      "confidence": "DIRECT",
+      "evidence_required": "Permissions-Policy header presence/value.",
+      "strategy": "AUTOMATED_DYNAMIC",
+      "pass_eligibility": "automatic"
     },
     "headers.coop": {
-      "checklist_ids": [46],
-      "wstg_ids": ["WSTG-CLNT-16"]
+      "checklist_ids": [
+        46
+      ],
+      "wstg_ids": [
+        "WSTG-CLNT-16"
+      ],
+      "confidence": "INDIRECT",
+      "evidence_required": "COOP header presence \u2014 not full WSTG-CLNT-16 XS-Leaks suite.",
+      "strategy": "AUTOMATED_DYNAMIC",
+      "pass_eligibility": "requires_manual_confirmation"
     },
     "headers.corp": {
-      "checklist_ids": [46],
-      "wstg_ids": ["WSTG-CLNT-16"]
+      "checklist_ids": [
+        46
+      ],
+      "wstg_ids": [
+        "WSTG-CLNT-16"
+      ],
+      "confidence": "INDIRECT",
+      "evidence_required": "CORP header presence \u2014 not full WSTG-CLNT-16 XS-Leaks suite.",
+      "strategy": "AUTOMATED_DYNAMIC",
+      "pass_eligibility": "requires_manual_confirmation"
     },
     "headers.cors_wildcard": {
-      "checklist_ids": [27],
-      "wstg_ids": ["WSTG-CLNT-07"]
+      "checklist_ids": [
+        27
+      ],
+      "wstg_ids": [
+        "WSTG-CLNT-07"
+      ],
+      "confidence": "DIRECT",
+      "evidence_required": "ACAO/ACAC headers on CORS responses.",
+      "strategy": "AUTOMATED_DYNAMIC",
+      "pass_eligibility": "automatic"
     },
     "headers.cache_control": {
-      "checklist_ids": [46],
-      "wstg_ids": ["WSTG-ATHN-05"]
+      "checklist_ids": [
+        46
+      ],
+      "wstg_ids": [
+        "WSTG-ATHN-05"
+      ],
+      "confidence": "INDIRECT",
+      "evidence_required": "Cache-Control on public sample \u2014 not full WSTG-ATHN-05 browser-cache testing.",
+      "strategy": "AUTOMATED_DYNAMIC",
+      "pass_eligibility": "requires_manual_confirmation"
     },
     "cookies.flags": {
-      "checklist_ids": [47, 68],
-      "wstg_ids": ["WSTG-SESS-02", "WSTG-CRYP-03"]
+      "checklist_ids": [
+        47,
+        68
+      ],
+      "wstg_ids": [
+        "WSTG-SESS-02"
+      ],
+      "confidence": "DIRECT",
+      "evidence_required": "Set-Cookie flags on observed cookies. Not a CRYP-03 cleartext-channel proof.",
+      "strategy": "AUTOMATED_DYNAMIC",
+      "pass_eligibility": "automatic"
     },
     "exposure.env": {
-      "checklist_ids": [2],
-      "wstg_ids": ["WSTG-CONF-03", "WSTG-INFO-05"]
+      "checklist_ids": [
+        2
+      ],
+      "wstg_ids": [
+        "WSTG-CONF-03"
+      ],
+      "confidence": "DIRECT",
+      "evidence_required": "HTTP status/body markers for /.env without storing secrets. Not full page-content leakage (INFO-05).",
+      "strategy": "AUTOMATED_DYNAMIC",
+      "pass_eligibility": "automatic"
     },
     "exposure.noindex": {
       "checklist_ids": [],
-      "wstg_ids": ["WSTG-INFO-03"]
+      "wstg_ids": [
+        "WSTG-INFO-03"
+      ],
+      "confidence": "PARTIAL",
+      "evidence_required": "X-Robots-Tag / robots signals \u2014 indexing control is broader.",
+      "strategy": "AUTOMATED_DYNAMIC",
+      "pass_eligibility": "requires_manual_confirmation"
     },
     "exposure.server_header": {
       "checklist_ids": [],
-      "wstg_ids": ["WSTG-INFO-02"]
+      "wstg_ids": [
+        "WSTG-INFO-02"
+      ],
+      "confidence": "DIRECT",
+      "evidence_required": "Server/X-Powered-By fingerprint headers.",
+      "strategy": "AUTOMATED_DYNAMIC",
+      "pass_eligibility": "automatic"
     },
     "recon.fingerprint": {
       "checklist_ids": [],
-      "wstg_ids": ["WSTG-INFO-02", "WSTG-INFO-08"]
+      "wstg_ids": [
+        "WSTG-INFO-02",
+        "WSTG-INFO-08"
+      ],
+      "confidence": "PARTIAL",
+      "evidence_required": "Header/HTML fingerprint signals \u2014 INFO-08 tech enum is broader.",
+      "strategy": "AUTOMATED_DYNAMIC",
+      "pass_eligibility": "requires_manual_confirmation"
     },
     "recon.sensitive_paths": {
-      "checklist_ids": [2, 10, 9],
-      "wstg_ids": ["WSTG-CONF-03", "WSTG-CONF-04", "WSTG-INFO-05"]
+      "checklist_ids": [
+        2,
+        10,
+        9
+      ],
+      "wstg_ids": [
+        "WSTG-CONF-03"
+      ],
+      "confidence": "DIRECT",
+      "evidence_required": "Status/body classification for a fixed sensitive-path catalog (SPA soft-404 aware). Not full admin-interface discovery (CONF-04) or page-content leakage (INFO-05).",
+      "strategy": "AUTOMATED_DYNAMIC",
+      "pass_eligibility": "automatic"
     },
     "recon.metafiles": {
       "checklist_ids": [],
-      "wstg_ids": ["WSTG-INFO-03"]
+      "wstg_ids": [
+        "WSTG-INFO-03"
+      ],
+      "confidence": "PARTIAL",
+      "evidence_required": "robots/sitemap content review \u2014 not full site cartography.",
+      "strategy": "AUTOMATED_DYNAMIC",
+      "pass_eligibility": "requires_manual_confirmation"
     },
     "recon.well_known_openid": {
       "checklist_ids": [],
-      "wstg_ids": ["WSTG-ATHN-13"]
+      "wstg_ids": [
+        "WSTG-ATHN-13"
+      ],
+      "confidence": "UNSUPPORTED",
+      "evidence_required": "OIDC discovery document presence only \u2014 not full WSTG-ATHN-13 RP testing.",
+      "strategy": "AUTOMATED_DYNAMIC",
+      "pass_eligibility": "requires_manual_confirmation"
     },
     "config.http_methods": {
-      "checklist_ids": [46],
-      "wstg_ids": ["WSTG-CONF-05"]
+      "checklist_ids": [
+        46
+      ],
+      "wstg_ids": [
+        "WSTG-CONF-05"
+      ],
+      "confidence": "DIRECT",
+      "evidence_required": "OPTIONS/TRACE behavior and Allow semantics.",
+      "strategy": "AUTOMATED_DYNAMIC",
+      "pass_eligibility": "automatic"
     },
     "config.security_txt": {
       "checklist_ids": [],
-      "wstg_ids": ["WSTG-INFO-02"]
+      "wstg_ids": [
+        "WSTG-INFO-02"
+      ],
+      "confidence": "UNSUPPORTED",
+      "evidence_required": "security.txt presence only \u2014 does not establish WSTG-INFO-02 fingerprinting coverage.",
+      "strategy": "AUTOMATED_DYNAMIC",
+      "pass_eligibility": "requires_manual_confirmation"
     },
     "config.cors_preflight": {
-      "checklist_ids": [27],
-      "wstg_ids": ["WSTG-CLNT-07"]
+      "checklist_ids": [
+        27
+      ],
+      "wstg_ids": [
+        "WSTG-CLNT-07"
+      ],
+      "confidence": "DIRECT",
+      "evidence_required": "OPTIONS preflight ACAO reflection for a probe Origin.",
+      "strategy": "AUTOMATED_DYNAMIC",
+      "pass_eligibility": "automatic"
     },
     "errh.stack_trace_leak": {
-      "checklist_ids": [12],
-      "wstg_ids": ["WSTG-ERRH-01"]
+      "checklist_ids": [
+        12
+      ],
+      "wstg_ids": [
+        "WSTG-ERRH-01"
+      ],
+      "confidence": "DIRECT",
+      "evidence_required": "Error response bodies scanned for traceback markers.",
+      "strategy": "AUTOMATED_DYNAMIC",
+      "pass_eligibility": "automatic"
     },
     "crypt.mixed_content_hint": {
-      "checklist_ids": [48],
-      "wstg_ids": ["WSTG-CRYP-03"]
+      "checklist_ids": [
+        48
+      ],
+      "wstg_ids": [
+        "WSTG-CRYP-03"
+      ],
+      "confidence": "PARTIAL",
+      "evidence_required": "HTML hint for http:// assets on HTTPS pages \u2014 not full browser mixed-content engine.",
+      "strategy": "AUTOMATED_DYNAMIC",
+      "pass_eligibility": "requires_manual_confirmation"
     },
     "auth.login_success": {
-      "checklist_ids": [4],
-      "wstg_ids": ["WSTG-ATHN-06"]
+      "checklist_ids": [
+        4
+      ],
+      "wstg_ids": [
+        "WSTG-ATHN-06"
+      ],
+      "confidence": "UNSUPPORTED",
+      "evidence_required": "Confirms test login works for gated modules \u2014 not WSTG-ATHN-06 browser auth strength testing.",
+      "strategy": "AUTOMATED_DYNAMIC",
+      "pass_eligibility": "requires_manual_confirmation"
     },
     "sess.cookie_flags_authed": {
-      "checklist_ids": [47, 68],
-      "wstg_ids": ["WSTG-SESS-02"]
+      "checklist_ids": [
+        47,
+        68
+      ],
+      "wstg_ids": [
+        "WSTG-SESS-02"
+      ],
+      "confidence": "DIRECT",
+      "evidence_required": "Set-Cookie flags after authorized login.",
+      "strategy": "AUTOMATED_DYNAMIC",
+      "pass_eligibility": "automatic"
     },
     "sess.logout_invalidates": {
-      "checklist_ids": [4],
-      "wstg_ids": ["WSTG-SESS-06"]
+      "checklist_ids": [
+        4
+      ],
+      "wstg_ids": [
+        "WSTG-SESS-06"
+      ],
+      "confidence": "DIRECT",
+      "evidence_required": "Protected resource rejected after logout with prior session.",
+      "strategy": "AUTOMATED_DYNAMIC",
+      "pass_eligibility": "automatic"
     },
     "auth.cache_headers_authed": {
       "checklist_ids": [],
-      "wstg_ids": ["WSTG-ATHN-05"]
+      "wstg_ids": [
+        "WSTG-ATHN-05"
+      ],
+      "confidence": "PARTIAL",
+      "evidence_required": "Cache-Control on authed responses \u2014 partial ATHN-05 browser-cache coverage.",
+      "strategy": "AUTOMATED_DYNAMIC",
+      "pass_eligibility": "requires_manual_confirmation"
     },
     "auth.lockout_policy_safe": {
-      "checklist_ids": [4],
-      "wstg_ids": ["WSTG-ATHN-02"]
+      "checklist_ids": [
+        4
+      ],
+      "wstg_ids": [
+        "WSTG-ATHN-02"
+      ],
+      "confidence": "INDIRECT",
+      "evidence_required": "Bounded failed-login probe on test account \u2014 not full WSTG-ATHN-02 lockout policy.",
+      "strategy": "AUTOMATED_DYNAMIC",
+      "pass_eligibility": "requires_manual_confirmation"
     },
     "authz.horizontal_idor": {
-      "checklist_ids": [5, 6],
-      "wstg_ids": ["WSTG-ATHZ-04", "WSTG-APIT-02"]
+      "checklist_ids": [
+        5,
+        6
+      ],
+      "wstg_ids": [
+        "WSTG-ATHZ-04"
+      ],
+      "confidence": "PARTIAL",
+      "evidence_required": "Role A vs Role B object access outcomes with supplied roles. Single configured object is not full BOLA/APIT-02 coverage.",
+      "strategy": "AUTOMATED_DYNAMIC",
+      "pass_eligibility": "requires_manual_confirmation"
     },
     "authz.vertical_admin": {
-      "checklist_ids": [9],
-      "wstg_ids": ["WSTG-ATHZ-03", "WSTG-APIT-04"]
+      "checklist_ids": [
+        9
+      ],
+      "wstg_ids": [
+        "WSTG-ATHZ-03"
+      ],
+      "confidence": "PARTIAL",
+      "evidence_required": "Non-admin vs admin URL authorization outcomes (SPA soft-404 aware). Not full admin-function enumeration.",
+      "strategy": "AUTOMATED_DYNAMIC",
+      "pass_eligibility": "requires_manual_confirmation"
     },
     "authz.unauth_protected": {
-      "checklist_ids": [5, 9],
-      "wstg_ids": ["WSTG-ATHZ-02"]
+      "checklist_ids": [
+        5,
+        9
+      ],
+      "wstg_ids": [
+        "WSTG-ATHZ-02"
+      ],
+      "confidence": "PARTIAL",
+      "evidence_required": "Unauthenticated access attempt to configured protected URL (SPA soft-404 aware). Single URL is not full ATHZ-02 coverage.",
+      "strategy": "AUTOMATED_DYNAMIC",
+      "pass_eligibility": "requires_manual_confirmation"
     },
     "api.https_only": {
-      "checklist_ids": [34, 48],
-      "wstg_ids": ["WSTG-APIT-01", "WSTG-CRYP-03"]
+      "checklist_ids": [
+        34,
+        48
+      ],
+      "wstg_ids": [
+        "WSTG-APIT-01",
+        "WSTG-CRYP-03"
+      ],
+      "confidence": "INDIRECT",
+      "evidence_required": "API base scheme check \u2014 partial transport signal, not full APIT-01 case.",
+      "strategy": "AUTOMATED_DYNAMIC",
+      "pass_eligibility": "requires_manual_confirmation"
     },
     "api.cors_credentialed": {
-      "checklist_ids": [27, 34],
-      "wstg_ids": ["WSTG-CLNT-07", "WSTG-APIT-01"]
+      "checklist_ids": [
+        27,
+        34
+      ],
+      "wstg_ids": [
+        "WSTG-CLNT-07"
+      ],
+      "confidence": "DIRECT",
+      "evidence_required": "CORS headers on API OPTIONS/GET with credentials. Not full API recon (APIT-01).",
+      "strategy": "AUTOMATED_DYNAMIC",
+      "pass_eligibility": "automatic"
     },
     "api.auth_required": {
-      "checklist_ids": [34, 5],
-      "wstg_ids": ["WSTG-APIT-05"]
+      "checklist_ids": [
+        34,
+        5
+      ],
+      "wstg_ids": [
+        "WSTG-APIT-05"
+      ],
+      "confidence": "PARTIAL",
+      "evidence_required": "Unauth status/body classification on configured protected API path (SPA soft-404 aware).",
+      "strategy": "AUTOMATED_DYNAMIC",
+      "pass_eligibility": "requires_manual_confirmation"
     },
     "api.rate_limit_hint": {
-      "checklist_ids": [34],
-      "wstg_ids": ["WSTG-APIT-06"]
+      "checklist_ids": [
+        34
+      ],
+      "wstg_ids": [
+        "WSTG-APIT-06"
+      ],
+      "confidence": "PARTIAL",
+      "evidence_required": "Few GETs looking for 429 \u2014 not a complete APIT-06 rate-limit proof.",
+      "strategy": "AUTOMATED_DYNAMIC",
+      "pass_eligibility": "requires_manual_confirmation"
     },
     "api.content_type_enforce": {
-      "checklist_ids": [34],
-      "wstg_ids": ["WSTG-APIT-01"]
+      "checklist_ids": [
+        34
+      ],
+      "wstg_ids": [
+        "WSTG-APIT-01"
+      ],
+      "confidence": "INDIRECT",
+      "evidence_required": "Content-Type enforcement on a sample POST path \u2014 not full WSTG-APIT-01 API config.",
+      "strategy": "AUTOMATED_DYNAMIC",
+      "pass_eligibility": "requires_manual_confirmation"
     },
     "api.mass_assignment_safe": {
-      "checklist_ids": [34],
-      "wstg_ids": ["WSTG-APIT-07"]
+      "checklist_ids": [
+        34
+      ],
+      "wstg_ids": [
+        "WSTG-APIT-07"
+      ],
+      "confidence": "PARTIAL",
+      "evidence_required": "Privileged field echo/ignore hint \u2014 full mass-assignment suite is Manual.",
+      "strategy": "AUTOMATED_DYNAMIC",
+      "pass_eligibility": "requires_manual_confirmation"
     },
     "sess.jwt_alg_hint": {
-      "checklist_ids": [47],
-      "wstg_ids": ["WSTG-SESS-10"]
+      "checklist_ids": [
+        47
+      ],
+      "wstg_ids": [
+        "WSTG-SESS-10"
+      ],
+      "confidence": "PARTIAL",
+      "evidence_required": "JWT alg observation/hint \u2014 not full SESS-10 JWT attack suite.",
+      "strategy": "AUTOMATED_DYNAMIC",
+      "pass_eligibility": "requires_manual_confirmation"
     }
-  }
+  },
+  "audit_note": "Confidence reconciled with Phase 0.5 mapping audit (stricter over-claim downgrades). Mappings retained; PARTIAL/INDIRECT/UNSUPPORTED cannot auto-close catalog rows."
 }

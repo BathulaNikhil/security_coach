@@ -1,0 +1,30 @@
+# Source distribution: ship enough for open-source development and CI reproduction.
+# The wheel is built from packages.find (security_coach* only) — tests/docs stay out of wheels.
+
+include LICENSE
+include README.md
+include CHANGELOG.md
+include SECURITY.md
+include LIMITATIONS.md
+include CONTRIBUTING.md
+include CODE_OF_CONDUCT.md
+include pyproject.toml
+include COVERAGE.md
+include uv.lock
+graft src/security_coach
+graft tests
+graft docs
+graft examples
+graft .github/workflows
+
+# Never ship local runtime / caches / venvs
+global-exclude __pycache__ *.py[cod] *~ *.so
+prune .venv
+prune venv
+prune dist
+prune build
+prune .pytest_cache
+prune .ruff_cache
+prune .mypy_cache
+prune var
+recursive-exclude * *.sqlite *.db

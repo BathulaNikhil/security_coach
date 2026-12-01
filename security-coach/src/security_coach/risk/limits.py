@@ -1,0 +1,11 @@
+"""Hard bounds for risk intelligence processing (Phase 6)."""
+
+from __future__ import annotations
+
+MAX_FINDINGS_PROCESSED = 500
+MAX_CORRELATION_CANDIDATES = 200
+MAX_ATTACK_PATH_DEPTH = 3
+MAX_ATTACK_PATHS = 50
+MAX_DUPLICATE_GROUPS = 100
+MAX_REPORT_FINDINGS = 200
+MAX_CORRELATIONS_OUT = 150

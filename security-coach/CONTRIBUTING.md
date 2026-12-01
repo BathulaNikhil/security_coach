@@ -21,3 +21,14 @@ security-coach matrix
 - No web dashboard / exploit payloads
 - Auth modules: **Blocked** without `--allow-authenticated`
 - Prefer fewer honest mappings over inflated coverage
+- Do **not** claim 206/206 automated, continuous monitoring, or full SAST in docs or marketing copy
+- Releases: follow `docs/release/RELEASE_CHECKLIST.md` — **no CI auto-publish** to PyPI without maintainer sign-off
+
+## Phase 8 smoke (after substantive changes)
+
+```bash
+security-coach catalog validate
+security-coach doctor
+security-coach assess-repo tests/fixtures/static_safe --mode auto --by contrib-smoke
+pytest -q   # before release commits; optional for small doc-only PRs
+```

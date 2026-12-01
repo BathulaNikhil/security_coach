@@ -1,0 +1,8 @@
+{
+  "note": "Synthetic document response missing hardening headers",
+  "status": 200,
+  "security_headers": {
+    "x-frame-options": "DENY",
+    "x-content-type-options": "nosniff"
+  }
+}

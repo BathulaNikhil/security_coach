@@ -3,20 +3,18 @@
 from __future__ import annotations
 
 import json
-import os
 import sqlite3
 from pathlib import Path
 from typing import Any
 
-from .catalog import package_root
 from .models import Assessment, Finding, Severity, Status
 
 
 def db_path() -> Path:
-    env = os.environ.get("SECURITY_COACH_DB", "").strip()
-    if env:
-        return Path(env).expanduser().resolve()
-    path = package_root() / "var" / "assessments.db"
+    """Resolve SQLite path (env override, else checkout ``var/``, else ``~/.security-coach/``)."""
+    from .config import default_db_path
+
+    path = default_db_path()
     path.parent.mkdir(parents=True, exist_ok=True)
     return path
 
@@ -26,6 +24,7 @@ def connect(path: Path | None = None) -> sqlite3.Connection:
     p.parent.mkdir(parents=True, exist_ok=True)
     conn = sqlite3.connect(str(p))
     conn.row_factory = sqlite3.Row
+    conn.execute("PRAGMA foreign_keys = ON")
     conn.execute(
         """
         CREATE TABLE IF NOT EXISTS assessments (
@@ -39,7 +38,18 @@ def connect(path: Path | None = None) -> sqlite3.Connection:
         """
     )
     conn.commit()
+    # Phase 1 schema (projects, findings_v2, evidence, …) — keeps legacy table
+    from .storage.migrations import migrate
+
+    migrate(conn)
     return conn
+
+
+def persistence(path: Path | None = None):
+    """Return a Persistence facade over the shared DB."""
+    from .storage.repository import Persistence
+
+    return Persistence(connect(path))
 
 
 def save_assessment(assessment: Assessment, path: Path | None = None) -> None:

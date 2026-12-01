@@ -32,19 +32,39 @@ def enrich_assessment(assessment: Assessment) -> list[dict[str, Any]]:
 
 def markdown_report(assessment: Assessment) -> str:
     mode = (assessment.meta or {}).get("mode") or "auto"
+    secured = (assessment.meta or {}).get("secured") or {}
+    badge = secured.get("badge") or "In progress"
     lines = [
         "# Security assessment report",
         "",
         f"- **Target:** `{assessment.target_url}`",
         f"- **Assessment ID:** `{assessment.id}`",
-        f"- **Authorized by:** {assessment.authorized_by}",
+        f"- **Maintainer attestation:** {assessment.authorized_by}",
         f"- **Created:** {assessment.created_at}",
         f"- **Mode:** {mode}",
         f"- **Risk score:** {assessment.risk_score}",
-        "",
-        "## Findings",
+        f"- **Badge:** **{badge}**"
+        + (
+            f" (closed {secured.get('closed')}/{secured.get('total_206')}; "
+            f"open {secured.get('open')})"
+            if secured
+            else ""
+        ),
         "",
     ]
+    if secured.get("note"):
+        lines.extend([f"> {secured['note']}", ""])
+    if not secured.get("secured"):
+        lines.extend(
+            [
+                "## Fix first",
+                "",
+                "Work Fail → Blocked → Manual. Use fix guidance / procedures, apply secure patterns, "
+                "then verify or submit Manual results until badge is **Secured**.",
+                "",
+            ]
+        )
+    lines.extend(["## Findings", ""])
     for f in assessment.findings:
         rem = remediation_for(f.remediation_id or f.check_id) or {}
         lines.append(f"### {f.check_id} — {f.title}")

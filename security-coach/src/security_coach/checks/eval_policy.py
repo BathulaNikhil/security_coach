@@ -199,3 +199,65 @@ def redact_body_markers(body: str, *, limit: int = 120) -> dict[str, Any]:
         "secret_markers": markers,
         "preview_redacted": ("[html]" if looks_html else "[binary-or-text]")[:limit],
     }
+
+
+def _body_fp(body_snip: str | None) -> str | None:
+    import hashlib
+
+    raw = body_snip or ""
+    if not raw:
+        return None
+    return hashlib.sha256(raw.encode("utf-8", errors="replace")).hexdigest()[:16]
+
+
+def classify_access_response(
+    status: int,
+    *,
+    body_snip: str | None = None,
+    content_type: str | None = None,
+    baseline_fps: set[str] | None = None,
+) -> dict[str, Any]:
+    """
+    Classify protected-route responses.
+
+    Status codes alone are not authorization proof on SPA soft-404 sites:
+    - 401/403 → denied
+    - 200 non-HTML / JSON → granted (likely data access)
+    - 200 HTML matching SPA baseline → spa_soft_404 (inconclusive)
+    - 200 other HTML → html_unconfirmed (inconclusive)
+    - 404 → inconclusive (missing ≠ denied for authz)
+    """
+    ct = (content_type or "").lower()
+    body = body_snip or ""
+    lower = body.lower()
+    looks_html = "text/html" in ct or "<html" in lower or "<!doctype" in lower
+    looks_json = "application/json" in ct or body.lstrip().startswith(("{", "["))
+    fp = _body_fp(body_snip)
+
+    if status in (401, 403):
+        return {"class": "denied", "status": status, "fp": fp}
+    if status == 404:
+        return {
+            "class": "inconclusive",
+            "status": status,
+            "reason": "http_404_not_authz_proof",
+            "fp": fp,
+        }
+    if status == 200:
+        if looks_html and baseline_fps and fp and fp in baseline_fps:
+            return {"class": "spa_soft_404", "status": status, "fp": fp}
+        if looks_html and not looks_json:
+            return {"class": "html_unconfirmed", "status": status, "fp": fp}
+        return {
+            "class": "granted",
+            "status": status,
+            "fp": fp,
+            "looks_json": looks_json,
+            "looks_html": looks_html,
+        }
+    return {
+        "class": "inconclusive",
+        "status": status,
+        "reason": f"unexpected_status_{status}",
+        "fp": fp,
+    }

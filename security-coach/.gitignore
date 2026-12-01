@@ -4,6 +4,9 @@
 *auth*.local.json
 *credentials*.json
 !src/**/*.json
+# Intentional fixture secrets (fake values for static secret-detection tests)
+!tests/fixtures/**/.env
+!tests/fixtures/**/.env.*
 
 # Python
 __pycache__/
@@ -35,7 +38,6 @@ var/
 *.sqlite-*
 *.db
 *.db-*
-**/allowlist.runtime.json
 
 # OS / editor
 .DS_Store

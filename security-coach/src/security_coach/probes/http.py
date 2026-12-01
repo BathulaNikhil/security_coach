@@ -49,7 +49,7 @@ SECURITY_HEADER_KEYS = (
 
 
 class ScopeRedirectDenied(Exception):
-    """Raised when a redirect target leaves the authorized allowlist."""
+    """Raised when a redirect target fails safety checks (SSRF/metadata/scheme)."""
 
 
 class _PinnedHTTPConnection(http.client.HTTPConnection):
@@ -396,72 +396,135 @@ def scoped_request(
         return {"ok": False, "error": "probe_concurrency_limit", "detail": "Too many concurrent probes"}
 
     body_cap = MAX_BODY_BYTES if max_body_bytes is None else max(0, min(int(max_body_bytes), MAX_BODY_BYTES))
+    current = url
+    redirects = 0
     try:
-        try:
-            decision = assert_in_scope(url)
-        except ScopeError as exc:
-            return {"ok": False, "url": url, "error": "scope_denied", "detail": str(exc)}
-        pinned = _pick_pinned_ip(decision.allowed_ips)
-        hdrs = {
-            "User-Agent": "security-coach/0.1 (authorized-assessment)",
-            "Accept": "*/*",
-            "ngrok-skip-browser-warning": "1",
-        }
-        for k, v in (headers or {}).items():
-            if k.lower() == "host":
-                continue
-            hdrs[k] = v
-        data = body if method in ("POST", "PUT", "PATCH") else None
-        req = Request(url, data=data, method=method, headers=hdrs)
-        try:
-            with _open_pinned(req, pinned, TIMEOUT_SECONDS) as resp:
-                status = int(getattr(resp, "status", None) or resp.getcode())
+        while True:
+            try:
+                decision = assert_in_scope(current)
+            except ScopeError as exc:
+                return {
+                    "ok": False,
+                    "url": current,
+                    "error": "scope_denied" if redirects == 0 else "scope_redirect_denied",
+                    "detail": str(exc),
+                    "redirects": redirects,
+                }
+            pinned = _pick_pinned_ip(decision.allowed_ips)
+            hdrs = {
+                "User-Agent": "security-coach/0.1 (authorized-assessment)",
+                "Accept": "*/*",
+                "ngrok-skip-browser-warning": "1",
+            }
+            for k, v in (headers or {}).items():
+                if k.lower() == "host":
+                    continue
+                hdrs[k] = v
+            # Only send body on the first hop for POST; redirects become GET-like without body.
+            data = body if method in ("POST", "PUT", "PATCH") and redirects == 0 else None
+            req_method = method if redirects == 0 else ("GET" if method == "POST" else method)
+            if req_method not in allow_methods and req_method != "GET":
+                return {
+                    "ok": False,
+                    "url": current,
+                    "error": "method_not_allowed",
+                    "detail": f"{req_method} not permitted after redirect",
+                }
+            req = Request(current, data=data, method=req_method, headers=hdrs)
+            try:
+                with _open_pinned(req, pinned, TIMEOUT_SECONDS) as resp:
+                    status = int(getattr(resp, "status", None) or resp.getcode())
+                    if status in (301, 302, 303, 307, 308) and redirects < MAX_REDIRECTS:
+                        loc = resp.headers.get("Location")
+                        if not loc:
+                            break
+                        next_url = urljoin(current, loc)
+                        redirects += 1
+                        try:
+                            assert_in_scope(next_url)
+                        except ScopeError as exc:
+                            return {
+                                "ok": False,
+                                "url": next_url,
+                                "error": "scope_redirect_denied",
+                                "detail": str(exc),
+                                "redirects": redirects,
+                            }
+                        current = next_url
+                        continue
+                    raw = b""
+                    if req_method != "HEAD" and body_cap > 0:
+                        raw = resp.read(body_cap)
+                    try:
+                        snip = raw.decode("utf-8", errors="replace")
+                    except Exception:
+                        snip = ""
+                    return {
+                        "ok": True,
+                        "url": current,
+                        "status": status,
+                        "security_headers": _security_headers(resp.headers),
+                        "content_type": resp.headers.get("Content-Type"),
+                        "body_snip": snip,
+                        "set_cookie": resp.headers.get("Set-Cookie"),
+                        "pinned_ip": pinned,
+                        "redirects": redirects,
+                    }
+            except HTTPError as exc:
+                if exc.code in (301, 302, 303, 307, 308) and redirects < MAX_REDIRECTS:
+                    loc = (exc.headers or {}).get("Location") if exc.headers else None
+                    if loc:
+                        next_url = urljoin(current, loc)
+                        redirects += 1
+                        try:
+                            assert_in_scope(next_url)
+                        except ScopeError as exc2:
+                            return {
+                                "ok": False,
+                                "url": next_url,
+                                "error": "scope_redirect_denied",
+                                "detail": str(exc2),
+                                "redirects": redirects,
+                            }
+                        current = next_url
+                        continue
                 raw = b""
-                if method != "HEAD" and body_cap > 0:
-                    raw = resp.read(body_cap)
+                if req_method != "HEAD" and body_cap > 0:
+                    try:
+                        raw = exc.read(body_cap) or b""
+                    except Exception:
+                        raw = b""
                 try:
                     snip = raw.decode("utf-8", errors="replace")
                 except Exception:
                     snip = ""
-                set_cookie = resp.headers.get("Set-Cookie")
                 return {
                     "ok": True,
-                    "url": url,
-                    "status": status,
-                    "security_headers": _security_headers(resp.headers),
-                    "content_type": resp.headers.get("Content-Type"),
+                    "url": current,
+                    "status": int(exc.code),
+                    "security_headers": _security_headers(exc.headers or {}),
+                    "content_type": (exc.headers or {}).get("Content-Type") if exc.headers else None,
                     "body_snip": snip,
-                    "set_cookie": set_cookie,
+                    "set_cookie": (exc.headers or {}).get("Set-Cookie") if exc.headers else None,
                     "pinned_ip": pinned,
+                    "redirects": redirects,
                 }
-        except HTTPError as exc:
-            raw = b""
-            if method != "HEAD" and body_cap > 0:
-                try:
-                    raw = exc.read(body_cap) or b""
-                except Exception:
-                    raw = b""
-            try:
-                snip = raw.decode("utf-8", errors="replace")
-            except Exception:
-                snip = ""
-            return {
-                "ok": True,
-                "url": url,
-                "status": int(exc.code),
-                "security_headers": _security_headers(exc.headers or {}),
-                "content_type": (exc.headers or {}).get("Content-Type") if exc.headers else None,
-                "body_snip": snip,
-                "set_cookie": (exc.headers or {}).get("Set-Cookie") if exc.headers else None,
-                "pinned_ip": pinned,
-            }
-        except URLError as exc:
-            return {"ok": False, "url": url, "error": "url_error", "detail": str(exc.reason)}
-        except Exception as exc:  # noqa: BLE001
-            return {"ok": False, "url": url, "error": "request_failed", "detail": str(exc)}
+            except URLError as exc:
+                return {"ok": False, "url": current, "error": "url_error", "detail": str(exc.reason)}
+            except Exception as exc:  # noqa: BLE001
+                return {"ok": False, "url": current, "error": "request_failed", "detail": str(exc)}
+            if redirects >= MAX_REDIRECTS:
+                return {
+                    "ok": False,
+                    "url": current,
+                    "error": "too_many_redirects",
+                    "detail": f"Exceeded {MAX_REDIRECTS} redirects",
+                    "redirects": redirects,
+                }
+            break
     finally:
         release_probe_slot()
-
+    return {"ok": False, "url": current, "error": "request_failed", "detail": "unreachable"}
 
 def score_http_basics(base_url: str) -> dict[str, Any]:
     """Small fixed defensive checks (Pass / Fail / N/A)."""

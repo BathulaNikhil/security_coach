@@ -76,11 +76,25 @@ def _ensure_login(ctx: CheckContext) -> dict[str, Any]:
         return resp
     status = int(resp.get("status") or 0)
     cookie = resp.get("set_cookie")
+    # Require concrete auth evidence — bare HTTP 200 (e.g. login HTML) is not success.
+    bearer: str | None = None
+    body = resp.get("body_snip") or ""
+    try:
+        data = json.loads(body) if body.strip().startswith("{") else None
+    except json.JSONDecodeError:
+        data = None
+    if isinstance(data, dict):
+        for key in ("access_token", "token", "jwt", "id_token"):
+            val = data.get(key)
+            if isinstance(val, str) and val.strip():
+                bearer = f"Bearer {val.strip()}"
+                break
+    authenticated = status < 400 and bool(cookie or bearer)
     # Never keep password
     ctx.session = {
-        "authenticated": status < 400 and bool(cookie or status == 200),
+        "authenticated": authenticated,
         "cookie": cookie,
-        "auth_header": None,
+        "auth_header": bearer,
         "login_status": status,
         "username_present": True,
     }

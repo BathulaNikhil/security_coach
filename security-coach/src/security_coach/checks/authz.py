@@ -5,9 +5,10 @@ from __future__ import annotations
 from urllib.parse import urljoin
 
 from ..models import ExecutionMode, Finding, Severity, Status
-from ..probes.http import scoped_request
+from ..probes.http import probe_url, scoped_request
 from ._meta import map_for
 from .base import CheckContext, CheckSpec, register
+from .eval_policy import _body_fp, classify_access_response, redact_body_markers
 
 
 def _enrich(finding: Finding) -> Finding:
@@ -35,7 +36,42 @@ def _abs(ctx: CheckContext, path_or_url: str) -> str:
 
 
 def _get(ctx: CheckContext, url: str, headers: dict[str, str]) -> dict:
-    return scoped_request(url, method="GET", headers=headers, max_body_bytes=256, allow_methods=("GET",))
+    return scoped_request(url, method="GET", headers=headers, max_body_bytes=512, allow_methods=("GET",))
+
+
+def _spa_baseline_fps(ctx: CheckContext) -> set[str]:
+    """Build HTML body fingerprints from `/` (+ canary) for soft-404 comparison."""
+    fps: set[str] = set()
+    for path in ("/", "/__security_coach_spa_canary__"):
+        probe = probe_url(ctx.target_url, path, max_body_bytes=512)
+        markers = redact_body_markers(probe.get("body_snip") or "")
+        fp = _body_fp(probe.get("body_snip"))
+        if (
+            probe.get("ok")
+            and probe.get("status") == 200
+            and markers.get("looks_html")
+            and fp
+        ):
+            fps.add(fp)
+    return fps
+
+
+def _verdict_from_access(cls: str, *, fail_detail: str, pass_detail: str) -> tuple[Status, str, Severity]:
+    if cls == "denied":
+        return Status.PASS, pass_detail, Severity.INFO
+    if cls == "granted":
+        return Status.FAIL, fail_detail, Severity.HIGH
+    if cls in ("spa_soft_404", "html_unconfirmed"):
+        return (
+            Status.MANUAL,
+            f"HTML 200 classified as {cls} — status alone is not authorization evidence",
+            Severity.MEDIUM,
+        )
+    return (
+        Status.MANUAL,
+        "Inconclusive HTTP status for authorization (404/other is not proof of denial)",
+        Severity.INFO,
+    )
 
 
 @register
@@ -50,9 +86,6 @@ class AuthzUnauthProtectedCheck:
     )
 
     def run(self, ctx: CheckContext) -> Finding:
-        # Needs configured protected URL; auth flag still required to enable module family
-        blocked = ctx.auth_gate_blocked(self.check_id, self.title)
-        # Allow this check with only protected_url + allow_authenticated even without passwords
         if not ctx.allow_authenticated:
             return _enrich(
                 Finding(
@@ -90,23 +123,36 @@ class AuthzUnauthProtectedCheck:
                 )
             )
         status_code = int(resp.get("status") or 0)
-        if status_code in (401, 403):
-            st, detail = Status.PASS, f"Unauth request denied ({status_code})"
-        elif status_code == 200:
-            st, detail = Status.FAIL, "Protected URL returned 200 without credentials"
-        else:
-            st, detail = Status.NA, f"Unexpected status {status_code}"
+        baseline = _spa_baseline_fps(ctx)
+        classified = classify_access_response(
+            status_code,
+            body_snip=resp.get("body_snip"),
+            content_type=resp.get("content_type"),
+            baseline_fps=baseline,
+        )
+        st, detail, sev = _verdict_from_access(
+            classified["class"],
+            fail_detail="Protected URL returned accessible non-HTML/JSON 200 without credentials",
+            pass_detail=f"Unauth request denied ({status_code})",
+        )
+        if st == Status.FAIL:
+            sev = Severity.HIGH
         return _enrich(
             Finding(
                 check_id=self.check_id,
                 title=self.title,
                 status=st,
-                severity=Severity.HIGH if st == Status.FAIL else Severity.INFO,
+                severity=sev,
                 detail=detail,
-                evidence={"status": status_code},
+                evidence={
+                    "status": status_code,
+                    "access_class": classified["class"],
+                    "fp": classified.get("fp"),
+                    "spa_baseline_fps": sorted(baseline),
+                },
                 affected=url,
                 remediation="Require authentication on protected routes server-side.",
-                verification="GET protected URL without cookies/token → 401/403.",
+                verification="GET protected URL without cookies/token → 401/403 (not SPA HTML 200).",
             )
         )
 
@@ -163,23 +209,36 @@ class AuthzHorizontalIdorCheck:
                 )
             )
         code = int(resp.get("status") or 0)
-        if code in (401, 403, 404):
-            st, detail = Status.PASS, f"Role A denied Role B object ({code})"
-        elif code == 200:
-            st, detail = Status.FAIL, "Role A could read Role B object (possible IDOR)"
-        else:
-            st, detail = Status.NA, f"Inconclusive status {code}"
+        baseline = _spa_baseline_fps(ctx)
+        classified = classify_access_response(
+            code,
+            body_snip=resp.get("body_snip"),
+            content_type=resp.get("content_type"),
+            baseline_fps=baseline,
+        )
+        st, detail, sev = _verdict_from_access(
+            classified["class"],
+            fail_detail="Role A could read Role B object (possible IDOR)",
+            pass_detail=f"Role A denied Role B object ({code})",
+        )
+        if st == Status.FAIL:
+            sev = Severity.CRITICAL
         return _enrich(
             Finding(
                 check_id=self.check_id,
                 title=self.title,
                 status=st,
-                severity=Severity.CRITICAL if st == Status.FAIL else Severity.INFO,
+                severity=sev,
                 detail=detail,
-                evidence={"status": code, "template": template},
+                evidence={
+                    "status": code,
+                    "access_class": classified["class"],
+                    "template": template,
+                    "fp": classified.get("fp"),
+                },
                 affected=url,
                 remediation="Enforce object-level authorization for every ID.",
-                verification="Role A token must not read Role B's object ID.",
+                verification="Role A token must not read Role B's object ID (401/403, not soft-404 HTML).",
             )
         )
 
@@ -234,22 +293,35 @@ class AuthzVerticalAdminCheck:
                 )
             )
         code = int(resp.get("status") or 0)
-        if code in (401, 403, 404):
-            st, detail = Status.PASS, f"Low-priv role denied admin path ({code})"
-        elif code == 200:
-            st, detail = Status.FAIL, "Low-priv role accessed admin path"
-        else:
-            st, detail = Status.NA, f"Inconclusive status {code}"
+        baseline = _spa_baseline_fps(ctx)
+        classified = classify_access_response(
+            code,
+            body_snip=resp.get("body_snip"),
+            content_type=resp.get("content_type"),
+            baseline_fps=baseline,
+        )
+        st, detail, sev = _verdict_from_access(
+            classified["class"],
+            fail_detail="Low-priv role accessed admin path (non-HTML/JSON 200)",
+            pass_detail=f"Low-priv role denied admin path ({code})",
+        )
+        if st == Status.FAIL:
+            sev = Severity.CRITICAL
         return _enrich(
             Finding(
                 check_id=self.check_id,
                 title=self.title,
                 status=st,
-                severity=Severity.CRITICAL if st == Status.FAIL else Severity.INFO,
+                severity=sev,
                 detail=detail,
-                evidence={"status": code},
+                evidence={
+                    "status": code,
+                    "access_class": classified["class"],
+                    "fp": classified.get("fp"),
+                    "spa_baseline_fps": sorted(baseline),
+                },
                 affected=url,
                 remediation="Enforce role checks on admin routes server-side.",
-                verification="Low-priv token must not get 200 on admin_url.",
+                verification="Low-priv token must get 401/403 on admin_url (not SPA HTML 200/404).",
             )
         )
