@@ -55,14 +55,29 @@ def _insert_dummy_assessment_finding(conn: sqlite3.Connection) -> None:
     conn.commit()
 
 
-def test_fresh_migrate_reaches_schema_version_4():
+def test_fresh_migrate_reaches_schema_version_10():
     with tempfile.TemporaryDirectory() as tmp:
         db = Path(tmp) / "fresh.db"
         conn = sqlite3.connect(str(db))
-        ver = migrate(conn)
-        assert ver == SCHEMA_VERSION == 4
-        assert current_schema_version(conn) == 4
-        conn.close()
+        try:
+            ver = migrate(conn)
+            assert ver == SCHEMA_VERSION == 10
+            assert current_schema_version(conn) == 10
+            tables = {
+                r[0]
+                for r in conn.execute(
+                    "SELECT name FROM sqlite_master WHERE type='table'"
+                ).fetchall()
+            }
+            assert "scenario_runs" in tables
+            assert "browser_assessments" in tables
+            assert "scenario_replays" in tables
+            assert "remediation_records" in tables
+            assert "patch_proposals" in tables
+            assert "remediation_workspaces" in tables
+            assert "patch_applications" in tables
+        finally:
+            conn.close()
 
 
 def test_migrate_is_idempotent():
@@ -77,7 +92,7 @@ def test_migrate_is_idempotent():
             int(r[0])
             for r in conn.execute("SELECT version FROM schema_migrations").fetchall()
         }
-        assert versions == {1, 2, 3, 4}
+        assert versions == {1, 2, 3, 4, 5, 6, 7, 8, 9, 10}
         conn.close()
 
 

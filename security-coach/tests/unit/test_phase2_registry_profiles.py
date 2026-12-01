@@ -9,9 +9,9 @@ from security_coach.dynamic.registry import (
 import pytest
 
 
-def test_registry_has_40_deterministic_probes():
+def test_registry_has_68_deterministic_probes():
     reg = build_probe_registry(refresh=True)
-    assert len(reg) == 40
+    assert len(reg) == 71
     ids = list(reg.keys())
     assert ids == sorted(ids)
     for p in reg.values():

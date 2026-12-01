@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import Any
 
 from security_coach.core.comparison import compare_assessments, finding_identity
-from security_coach.models import Assessment, Finding, Status
+from security_coach.models import Assessment, Status
 from security_coach.verification.limits import MAX_REGRESSIONS
 
 

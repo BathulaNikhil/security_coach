@@ -6,6 +6,6 @@ def test_catalog_206_valid():
     assert r["checklist_70"] == 70
     assert r["wstg_136"] == 136
     assert r["total_206"] == 206
-    assert r["probes"] == 40
+    assert r["probes"] == 71
     assert r["ok"] is True
     assert r["errors"] == []

@@ -8,7 +8,7 @@ from __future__ import annotations
 import sqlite3
 from datetime import datetime, timezone
 
-SCHEMA_VERSION = 4
+SCHEMA_VERSION = 10
 
 
 def _now() -> str:
@@ -356,11 +356,233 @@ def _migration_4(conn: sqlite3.Connection) -> None:
     )
 
 
+def _migration_5(conn: sqlite3.Connection) -> None:
+    """Phase 15 — OpenAPI specification metadata (no secrets / no full document dump)."""
+    conn.executescript(
+        """
+        CREATE TABLE IF NOT EXISTS api_specs (
+          id TEXT PRIMARY KEY,
+          assessment_id TEXT,
+          fingerprint TEXT NOT NULL,
+          openapi_version TEXT,
+          title TEXT,
+          source_path TEXT,
+          operation_count INTEGER,
+          counts_json TEXT,
+          created_at TEXT NOT NULL,
+          FOREIGN KEY(assessment_id) REFERENCES assessments_v2(id)
+        );
+        CREATE INDEX IF NOT EXISTS idx_api_specs_assessment ON api_specs(assessment_id);
+        CREATE INDEX IF NOT EXISTS idx_api_specs_fingerprint ON api_specs(fingerprint);
+        """
+    )
+
+
+def _migration_6(conn: sqlite3.Connection) -> None:
+    """Phase 16 — scenario run fingerprints (injection / business-logic)."""
+    conn.executescript(
+        """
+        CREATE TABLE IF NOT EXISTS scenario_runs (
+          id TEXT PRIMARY KEY,
+          assessment_id TEXT,
+          scenario_id TEXT NOT NULL,
+          family TEXT NOT NULL,
+          fingerprint TEXT NOT NULL,
+          control_ids TEXT,
+          result_status TEXT,
+          evidence_json TEXT,
+          policy_fingerprint TEXT,
+          created_at TEXT NOT NULL,
+          FOREIGN KEY(assessment_id) REFERENCES assessments_v2(id)
+        );
+        CREATE INDEX IF NOT EXISTS idx_scenario_runs_assessment ON scenario_runs(assessment_id);
+        CREATE INDEX IF NOT EXISTS idx_scenario_runs_fingerprint ON scenario_runs(fingerprint);
+        """
+    )
+
+
+def _migration_7(conn: sqlite3.Connection) -> None:
+    """Phase 17 — browser assessment metadata (no DOM dumps / no secrets)."""
+    conn.executescript(
+        """
+        CREATE TABLE IF NOT EXISTS browser_assessments (
+          id TEXT PRIMARY KEY,
+          assessment_id TEXT,
+          backend TEXT NOT NULL,
+          page_url TEXT,
+          fingerprint TEXT NOT NULL,
+          surface_fingerprint TEXT,
+          marker_summary TEXT,
+          limitations TEXT,
+          created_at TEXT NOT NULL,
+          FOREIGN KEY(assessment_id) REFERENCES assessments_v2(id)
+        );
+        CREATE INDEX IF NOT EXISTS idx_browser_assessments_assessment
+          ON browser_assessments(assessment_id);
+        CREATE INDEX IF NOT EXISTS idx_browser_assessments_fingerprint
+          ON browser_assessments(fingerprint);
+        """
+    )
+
+
+def _migration_8(conn: sqlite3.Connection) -> None:
+    """Phase 18 — scenario replay history (no secrets; repeated replays allowed)."""
+    conn.executescript(
+        """
+        CREATE TABLE IF NOT EXISTS scenario_replays (
+          id TEXT PRIMARY KEY,
+          assessment_id TEXT NOT NULL,
+          scenario_id TEXT NOT NULL,
+          check_id TEXT,
+          eligibility TEXT,
+          comparison_outcome TEXT,
+          original_status TEXT,
+          replay_status TEXT,
+          evidence_fingerprint TEXT,
+          authorized_by TEXT,
+          started_at TEXT NOT NULL,
+          completed_at TEXT,
+          detail_json TEXT,
+          FOREIGN KEY(assessment_id) REFERENCES assessments_v2(id)
+        );
+        CREATE INDEX IF NOT EXISTS idx_scenario_replays_assessment
+          ON scenario_replays(assessment_id);
+        CREATE INDEX IF NOT EXISTS idx_scenario_replays_scenario
+          ON scenario_replays(scenario_id);
+        CREATE INDEX IF NOT EXISTS idx_scenario_replays_outcome
+          ON scenario_replays(comparison_outcome);
+        """
+    )
+
+
+def _migration_9(conn: sqlite3.Connection) -> None:
+    """Phase 19 — remediation records, patch proposals, validations, decisions (no secrets)."""
+    conn.executescript(
+        """
+        CREATE TABLE IF NOT EXISTS remediation_records (
+          id TEXT PRIMARY KEY,
+          assessment_id TEXT NOT NULL,
+          finding_id TEXT NOT NULL,
+          check_id TEXT,
+          status TEXT NOT NULL,
+          confidence TEXT,
+          preferred_patch_mode TEXT,
+          detail_json TEXT,
+          created_at TEXT NOT NULL,
+          updated_at TEXT,
+          FOREIGN KEY(assessment_id) REFERENCES assessments_v2(id)
+        );
+        CREATE INDEX IF NOT EXISTS idx_remediation_records_assessment
+          ON remediation_records(assessment_id);
+        CREATE INDEX IF NOT EXISTS idx_remediation_records_finding
+          ON remediation_records(finding_id);
+
+        CREATE TABLE IF NOT EXISTS patch_proposals (
+          id TEXT PRIMARY KEY,
+          remediation_id TEXT NOT NULL,
+          assessment_id TEXT NOT NULL,
+          mode TEXT,
+          status TEXT,
+          affected_files TEXT,
+          diff_text TEXT,
+          detail_json TEXT,
+          created_at TEXT NOT NULL,
+          updated_at TEXT,
+          FOREIGN KEY(assessment_id) REFERENCES assessments_v2(id)
+        );
+        CREATE INDEX IF NOT EXISTS idx_patch_proposals_remediation
+          ON patch_proposals(remediation_id);
+        CREATE INDEX IF NOT EXISTS idx_patch_proposals_assessment
+          ON patch_proposals(assessment_id);
+
+        CREATE TABLE IF NOT EXISTS patch_validations (
+          id TEXT PRIMARY KEY,
+          patch_id TEXT NOT NULL,
+          assessment_id TEXT NOT NULL,
+          outcome TEXT NOT NULL,
+          finding_fixed INTEGER NOT NULL DEFAULT 0,
+          detail_json TEXT,
+          created_at TEXT NOT NULL,
+          FOREIGN KEY(assessment_id) REFERENCES assessments_v2(id)
+        );
+        CREATE INDEX IF NOT EXISTS idx_patch_validations_patch
+          ON patch_validations(patch_id);
+
+        CREATE TABLE IF NOT EXISTS remediation_decisions (
+          id TEXT PRIMARY KEY,
+          patch_id TEXT NOT NULL,
+          assessment_id TEXT NOT NULL,
+          decision TEXT NOT NULL,
+          reviewer TEXT,
+          notes TEXT,
+          applied_to_worktree INTEGER NOT NULL DEFAULT 0,
+          verified_fix INTEGER NOT NULL DEFAULT 0,
+          created_at TEXT NOT NULL,
+          FOREIGN KEY(assessment_id) REFERENCES assessments_v2(id)
+        );
+        """
+    )
+
+
+def _migration_10(conn: sqlite3.Connection) -> None:
+    """Phase 20 — isolated workspaces and patch application audit."""
+    conn.executescript(
+        """
+        CREATE TABLE IF NOT EXISTS remediation_workspaces (
+          id TEXT PRIMARY KEY,
+          assessment_id TEXT,
+          patch_id TEXT,
+          source_repo TEXT NOT NULL,
+          workspace_path TEXT,
+          status TEXT NOT NULL,
+          source_fingerprint TEXT,
+          isolation_mechanism TEXT,
+          operator TEXT,
+          detail_json TEXT,
+          created_at TEXT NOT NULL,
+          updated_at TEXT,
+          cleaned_at TEXT,
+          FOREIGN KEY(assessment_id) REFERENCES assessments_v2(id)
+        );
+        CREATE INDEX IF NOT EXISTS idx_remediation_workspaces_assessment
+          ON remediation_workspaces(assessment_id);
+        CREATE INDEX IF NOT EXISTS idx_remediation_workspaces_status
+          ON remediation_workspaces(status);
+
+        CREATE TABLE IF NOT EXISTS patch_applications (
+          id TEXT PRIMARY KEY,
+          patch_id TEXT NOT NULL,
+          workspace_id TEXT NOT NULL,
+          assessment_id TEXT,
+          operator TEXT,
+          ok INTEGER NOT NULL,
+          content_fingerprint TEXT,
+          applied_files_json TEXT,
+          verification_status TEXT,
+          original_repo_untouched INTEGER NOT NULL DEFAULT 1,
+          detail_json TEXT,
+          created_at TEXT NOT NULL,
+          FOREIGN KEY(assessment_id) REFERENCES assessments_v2(id)
+        );
+        CREATE INDEX IF NOT EXISTS idx_patch_applications_patch
+          ON patch_applications(patch_id);
+        CREATE INDEX IF NOT EXISTS idx_patch_applications_workspace
+          ON patch_applications(workspace_id);
+        """
+    )
+
+
 _MIGRATIONS: dict[int, callable] = {
     1: _migration_1,
     2: _migration_2,
     3: _migration_3,
     4: _migration_4,
+    5: _migration_5,
+    6: _migration_6,
+    7: _migration_7,
+    8: _migration_8,
+    9: _migration_9,
+    10: _migration_10,
 }
 
 

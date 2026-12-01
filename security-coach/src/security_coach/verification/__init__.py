@@ -1,4 +1,4 @@
-"""Phase 7 continuous verification — orchestrates existing engines; no new scanners."""
+"""Phase 7 continuous verification + Phase 18 scenario replay."""
 
 from .service import VerificationService, verification_service
 

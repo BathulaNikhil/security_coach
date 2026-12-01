@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import Any
 
 from .catalog import load_remediation
-from .models import Assessment, Finding, Status
+from .models import Assessment, Status
 
 
 def remediation_for(check_id: str) -> dict[str, Any] | None:

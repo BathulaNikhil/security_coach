@@ -2,7 +2,7 @@
 
 **206-Point Website Security Assessment Toolkit** — 70-point checklist + 136 OWASP WSTG cases.
 
-**Version:** `0.8.0` Beta · SQLite schema **v4** · scoring **risk-v1**
+**Version:** `0.8.1` Beta · SQLite schema **v10** · scoring **risk-v1**
 
 Interfaces: **CLI** + **Cursor MCP** only (no web dashboard). One shared assessment engine.
 
@@ -22,9 +22,9 @@ Security Coach is **defensive**: help you harden a site against attackers — no
 | Layer | Count |
 |-------|-------|
 | Catalog controls | **206** |
-| AUTOMATED / PARTIAL / MANUAL / UNSUPPORTED | **24 / 26 / 154 / 2** (control-intelligence honesty; run `security-coach coverage --json` for live counts) |
-| Automated probe plugins | **40** |
-| Static rules with control links | **23** (13 controls referenced) |
+| AUTOMATED / PARTIAL / MANUAL / UNSUPPORTED | **25 / 45 / 134 / 2** (feasibility honesty baseline; run `security-coach coverage --json` for live counts) |
+| Automated probe plugins | **71** |
+| Static rules with control links | see `security-coach coverage --by-engine` |
 
 206 catalog entries are **not** 206 automated assessments. See `security-coach coverage --json` (axes A–I).
 
@@ -36,7 +36,7 @@ security-coach matrix --write COVERAGE.md
 
 ---
 
-## Quick start (0.8.0)
+## Quick start (0.8.1)
 
 ```bash
 cd security-coach
@@ -190,6 +190,8 @@ Index: [docs/README.md](docs/README.md)
 - [SECURITY.md](SECURITY.md) — scope, credentials, responsible use
 - [CONTRIBUTING.md](CONTRIBUTING.md) — adding probes / mappings
 - [docs/examples/workflows.md](docs/examples/workflows.md) — workflows A–J
+- [docs/beta/PHASE23_BETA_PILOT.md](docs/beta/PHASE23_BETA_PILOT.md) — controlled Beta pilot plan
+- [examples/demo_apps/](examples/demo_apps/) — authorized vuln/secure demos
 - [docs/release/RELEASE_CHECKLIST.md](docs/release/RELEASE_CHECKLIST.md) — human release gates (**no auto-publish**)
 - [docs/security/security-audit-phase8.md](docs/security/security-audit-phase8.md) — defensive self-review
 - [docs/repository/](docs/repository/) — complete file inventory

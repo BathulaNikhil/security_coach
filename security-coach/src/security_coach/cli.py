@@ -6,11 +6,11 @@ import argparse
 import json
 import os
 import sys
+from pathlib import Path
 
 from .catalog_matrix import build_implementation_matrix
-from .manual_submit import compare_assessments, list_pending_manual, submit_manual_result
+from .manual_submit import list_pending_manual, submit_manual_result
 from .remediate import markdown_report
-from .runner import run_assessment
 from .scope import ScopeError
 from .store import get_assessment, list_assessments, save_assessment
 
@@ -101,6 +101,16 @@ def main(argv: list[str] | None = None) -> int:
         help="Allow loopback/private IPs (default: on). Use --no-allow-private to deny.",
     )
     p_assess.add_argument(
+        "--authorization-confirmed",
+        action=argparse.BooleanOptionalAction,
+        default=None,
+        help=(
+            "Confirm authorization to test this target. "
+            "Omit = CLI soft-attestation (operator invoked the command); "
+            "use --no-authorization-confirmed to refuse."
+        ),
+    )
+    p_assess.add_argument(
         "--mode",
         choices=("auto", "full"),
         default="full",
@@ -123,15 +133,28 @@ def main(argv: list[str] | None = None) -> int:
         help="Enable api.* probes (OPTIONS/POST). Also enabled when --api-base is set.",
     )
     p_assess.add_argument("--allow-lockout-probe", action="store_true")
+    p_assess.add_argument(
+        "--confirm-test-accounts",
+        action="store_true",
+        help="Confirm supplied accounts are authorized synthetic/test identities (required for auth modules)",
+    )
     p_assess.add_argument("--auth-user", default=None)
     p_assess.add_argument("--auth-pass", default=None)
     p_assess.add_argument("--auth-token", default=None)
     p_assess.add_argument("--auth-json", default=None, help="Local JSON with username/password/token")
+    p_assess.add_argument(
+        "--identities-json",
+        default=None,
+        help="Multi-identity/tenant test config (secrets in-memory only; never stored in SQLite)",
+    )
     p_assess.add_argument("--login-url", default=None)
     p_assess.add_argument("--logout-url", default=None)
     p_assess.add_argument("--authz-protected-url", default=None)
     p_assess.add_argument("--authz-admin-url", default=None)
     p_assess.add_argument("--authz-object-url-template", default=None)
+    p_assess.add_argument("--tenant-object-url-template", default=None)
+    p_assess.add_argument("--tenant-id-a", default=None)
+    p_assess.add_argument("--tenant-id-b", default=None)
     p_assess.add_argument("--object-id-a", default=None)
     p_assess.add_argument("--object-id-b", default=None)
     p_assess.add_argument("--role-a-json", default=None)
@@ -140,6 +163,26 @@ def main(argv: list[str] | None = None) -> int:
     p_assess.add_argument("--api-base", default=None)
     p_assess.add_argument("--api-protected-path", default=None)
     p_assess.add_argument("--api-post-path", default=None)
+    p_assess.add_argument(
+        "--openapi",
+        default=None,
+        help="Path to OpenAPI 3.x JSON (YAML needs optional PyYAML)",
+    )
+    p_assess.add_argument(
+        "--allow-api-write-tests",
+        action="store_true",
+        help="Enable gated synthetic write tests (requires test_environment + cleanup bodies)",
+    )
+    p_assess.add_argument(
+        "--allow-browser",
+        action="store_true",
+        help="Enable opt-in client-side / browser probes (passive HTTP+DOM; Playwright optional)",
+    )
+    p_assess.add_argument(
+        "--prefer-playwright",
+        action="store_true",
+        help="Use Playwright Chromium when security-coach[browser] is installed",
+    )
     p_assess.add_argument("--json", action="store_true")
     p_assess.add_argument(
         "--catalog",
@@ -168,7 +211,15 @@ def main(argv: list[str] | None = None) -> int:
         default=True,
         help="Allow loopback/private IPs when re-probing (default: on)",
     )
-    p_verify.add_argument("--authorization-confirmed", action="store_true", default=True)
+    p_verify.add_argument(
+        "--authorization-confirmed",
+        action=argparse.BooleanOptionalAction,
+        default=None,
+        help=(
+            "Confirm authorization for URL re-probes. "
+            "Omit = CLI soft-attestation; use --no-authorization-confirmed to refuse."
+        ),
+    )
     p_verify.add_argument("--json", action="store_true")
     p_vf = vsub.add_parser("finding", help="Verify one finding")
     p_vf.add_argument("finding_id")
@@ -198,17 +249,59 @@ def main(argv: list[str] | None = None) -> int:
     p_vm = vsub.add_parser("manual", help="Manual verification accept/reject")
     p_vm.add_argument("finding_id")
     p_vm.add_argument("--assessment", required=True)
-    p_vm.add_argument("--accept", action="store_true", default=True)
-    p_vm.add_argument("--reject", action="store_true")
+    p_vm_dec = p_vm.add_mutually_exclusive_group()
+    p_vm_dec.add_argument(
+        "--accept",
+        action="store_true",
+        help="Accept manual verification (default if neither flag is set)",
+    )
+    p_vm_dec.add_argument("--reject", action="store_true", help="Reject manual verification")
     p_vm.add_argument("--evidence", default="")
     p_vm.add_argument("--reason", default="")
     p_vm.add_argument("--by", default=os.environ.get("USER") or os.environ.get("USERNAME") or "cli")
     p_vm.add_argument("--json", action="store_true")
+    # Phase 18 — scenario replay
+    p_vsc = vsub.add_parser("scenarios", help="List replayable Phase 16/17 scenarios")
+    p_vsc.add_argument("assessment_id")
+    p_vsc.add_argument("--json", action="store_true")
+    p_vins = vsub.add_parser("inspect", help="Inspect a scenario for replay eligibility")
+    p_vins.add_argument("scenario_id")
+    p_vins.add_argument("--assessment", required=True)
+    p_vins.add_argument("--json", action="store_true")
+    p_vreplay = vsub.add_parser("replay", help="Replay an authorized scenario")
+    p_vreplay.add_argument("scenario_id")
+    p_vreplay.add_argument("--assessment", required=True)
+    p_vreplay.add_argument("--by", default=os.environ.get("USER") or os.environ.get("USERNAME") or "cli")
+    p_vreplay.add_argument(
+        "--allow-private",
+        action=argparse.BooleanOptionalAction,
+        default=True,
+    )
+    p_vreplay.add_argument(
+        "--authorization-confirmed",
+        action=argparse.BooleanOptionalAction,
+        default=None,
+        help=(
+            "Confirm authorization to replay against the live target. "
+            "Omit = CLI soft-attestation; use --no-authorization-confirmed to refuse."
+        ),
+    )
+    p_vreplay.add_argument("--allow-browser", action="store_true", default=None)
+    p_vreplay.add_argument("--allow-api-probes", action="store_true", default=None)
+    p_vreplay.add_argument("--json", action="store_true")
+    p_vcmp = vsub.add_parser("compare", help="Compare original vs latest replay evidence")
+    p_vcmp.add_argument("scenario_id")
+    p_vcmp.add_argument("--assessment", required=True)
+    p_vcmp.add_argument("--json", action="store_true")
+    p_vsrh = vsub.add_parser("scenario-history", help="Scenario replay history for an assessment")
+    p_vsrh.add_argument("assessment_id")
+    p_vsrh.add_argument("--limit", type=int, default=50)
+    p_vsrh.add_argument("--json", action="store_true")
 
     p_report = sub.add_parser("report", help="Print markdown report (includes catalog coverage)")
     p_report.add_argument("assessment_id")
 
-    p_list = sub.add_parser("list", help="List recent assessments")
+    sub.add_parser("list", help="List recent assessments")
 
     p_c70 = sub.add_parser("checklist", help="Inspect the 70-point security checklist catalog")
     p_c70.add_argument("--week", type=int, default=None)
@@ -257,6 +350,181 @@ def main(argv: list[str] | None = None) -> int:
     p_cmp.add_argument("assessment_a")
     p_cmp.add_argument("assessment_b")
     p_cmp.add_argument("--json", action="store_true")
+
+    p_auth = sub.add_parser(
+        "auth-prereq",
+        help="Inspect authenticated testing prerequisites (no secrets printed)",
+    )
+    p_auth.add_argument("--allow-authenticated", action="store_true")
+    p_auth.add_argument("--confirm-test-accounts", action="store_true")
+    p_auth.add_argument("--auth-user", default=None)
+    p_auth.add_argument("--auth-pass", default=None)
+    p_auth.add_argument("--auth-token", default=None)
+    p_auth.add_argument("--auth-json", default=None)
+    p_auth.add_argument("--identities-json", default=None)
+    p_auth.add_argument("--roles-json", default=None)
+    p_auth.add_argument("--role-a-json", default=None)
+    p_auth.add_argument("--role-b-json", default=None)
+    p_auth.add_argument("--login-url", default=None)
+    p_auth.add_argument("--logout-url", default=None)
+    p_auth.add_argument("--authz-protected-url", default=None)
+    p_auth.add_argument("--authz-admin-url", default=None)
+    p_auth.add_argument("--authz-object-url-template", default=None)
+    p_auth.add_argument("--tenant-object-url-template", default=None)
+    p_auth.add_argument("--tenant-id-a", default=None)
+    p_auth.add_argument("--tenant-id-b", default=None)
+    p_auth.add_argument("--object-id-b", default=None)
+    p_auth.add_argument("--json", action="store_true")
+
+    p_oa = sub.add_parser("openapi", help="OpenAPI import / inventory (Phase 15)")
+    oa_sub = p_oa.add_subparsers(dest="openapi_cmd")
+    p_oa_val = oa_sub.add_parser("validate", help="Validate OpenAPI document (no external $ref fetch)")
+    p_oa_val.add_argument("path")
+    p_oa_val.add_argument("--json", action="store_true")
+    p_oa_inv = oa_sub.add_parser("inventory", help="Print normalized operation inventory")
+    p_oa_inv.add_argument("path")
+    p_oa_inv.add_argument("--json", action="store_true")
+    p_oa_inv.add_argument("--limit", type=int, default=30)
+
+    p_inj = sub.add_parser("inject", help="Safe injection input discovery (Phase 16)")
+    inj_sub = p_inj.add_subparsers(dest="inject_cmd")
+    p_inj_disc = inj_sub.add_parser("discover", help="Discover inputs from OpenAPI (no live probes)")
+    p_inj_disc.add_argument("path", help="OpenAPI JSON/YAML path")
+    p_inj_disc.add_argument("--json", action="store_true")
+    p_inj_disc.add_argument("--limit", type=int, default=40)
+    p_busl = sub.add_parser("busl", help="Business-logic policy inspection (Phase 16)")
+    busl_sub = p_busl.add_subparsers(dest="busl_cmd")
+    p_busl_pol = busl_sub.add_parser("policy", help="Validate/show business_logic policy JSON file")
+    p_busl_pol.add_argument("path")
+    p_busl_pol.add_argument("--json", action="store_true")
+
+    p_br = sub.add_parser("browser", help="Client-side / browser assessment helpers (Phase 17)")
+    br_sub = p_br.add_subparsers(dest="browser_cmd")
+    p_br_disc = br_sub.add_parser("discover", help="Passive client-side discovery for a URL")
+    p_br_disc.add_argument("url")
+    p_br_disc.add_argument("--json", action="store_true")
+    p_br_disc.add_argument(
+        "--allow-private",
+        action=argparse.BooleanOptionalAction,
+        default=True,
+        help="Allow loopback/private IPs (default: on). Use --no-allow-private to deny.",
+    )
+    p_br_insp = br_sub.add_parser("inspect", help="Run passive browser assessment summary")
+    p_br_insp.add_argument("url")
+    p_br_insp.add_argument("--json", action="store_true")
+    p_br_insp.add_argument("--prefer-playwright", action="store_true")
+
+    p_rem = sub.add_parser("remediate", help="Phase 19 intelligent remediation (proposals only)")
+    rem_sub = p_rem.add_subparsers(dest="remediate_cmd")
+    p_rem_list = rem_sub.add_parser("list", help="List remediation records for an assessment")
+    p_rem_list.add_argument("assessment_id")
+    p_rem_list.add_argument("--json", action="store_true")
+    p_rem_insp = rem_sub.add_parser("inspect", help="Inspect a remediation record")
+    p_rem_insp.add_argument("remediation_id")
+    p_rem_insp.add_argument("--assessment", required=True)
+    p_rem_insp.add_argument("--json", action="store_true")
+    p_rem_gen = rem_sub.add_parser("generate", help="Generate remediation guidance for a finding")
+    p_rem_gen.add_argument("finding_id")
+    p_rem_gen.add_argument("--assessment", required=True)
+    p_rem_gen.add_argument("--repo", default=None, help="Optional local repo for source attribution")
+    p_rem_gen.add_argument("--allow-ai", action="store_true", help="Enable local template/AI provider")
+    p_rem_gen.add_argument(
+        "--share-external",
+        action="store_true",
+        help="Consent to external AI share (still requires SECURITY_COACH_AI_ENABLED)",
+    )
+    p_rem_gen.add_argument("--ai-provider", default=None)
+    p_rem_gen.add_argument("--json", action="store_true")
+    p_rem_hist = rem_sub.add_parser("history", help="Remediation / patch / decision history")
+    p_rem_hist.add_argument("assessment_id")
+    p_rem_hist.add_argument("--limit", type=int, default=50)
+    p_rem_hist.add_argument("--json", action="store_true")
+    p_rem_link = rem_sub.add_parser("verify-plan", help="Phase 18 verification linkage for a remediation")
+    p_rem_link.add_argument("remediation_id")
+    p_rem_link.add_argument("--assessment", required=True)
+    p_rem_link.add_argument("--json", action="store_true")
+    p_rem_ver = rem_sub.add_parser("verify", help="Isolated apply + optional Phase 18 replay report")
+    p_rem_ver.add_argument("remediation_id")
+    p_rem_ver.add_argument("--assessment", required=True)
+    p_rem_ver.add_argument("--authorization-confirmed", action="store_true")
+    p_rem_ver.add_argument("--allow-browser", action="store_true", default=None)
+    p_rem_ver.add_argument("--no-replay", action="store_true")
+    p_rem_ver.add_argument("--by", default=os.environ.get("USER") or os.environ.get("USERNAME") or "cli")
+    p_rem_ver.add_argument("--json", action="store_true")
+    p_rem_rep = rem_sub.add_parser("report", help="Lifecycle report for a remediation")
+    p_rem_rep.add_argument("remediation_id")
+    p_rem_rep.add_argument("--assessment", required=True)
+    p_rem_rep.add_argument("--json", action="store_true")
+
+    p_ws = sub.add_parser("workspace", help="Phase 20 isolated patch workspaces")
+    ws_sub = p_ws.add_subparsers(dest="workspace_cmd")
+    p_wsc = ws_sub.add_parser("create", help="Create isolated directory copy of a repo")
+    p_wsc.add_argument("--repo", required=True)
+    p_wsc.add_argument("--assessment", default=None)
+    p_wsc.add_argument("--patch", default=None)
+    p_wsc.add_argument("--by", default=os.environ.get("USER") or os.environ.get("USERNAME") or "cli")
+    p_wsc.add_argument("--json", action="store_true")
+    p_wsi = ws_sub.add_parser("inspect", help="Inspect a workspace")
+    p_wsi.add_argument("workspace_id")
+    p_wsi.add_argument("--json", action="store_true")
+    p_wsl = ws_sub.add_parser("list", help="List workspaces")
+    p_wsl.add_argument("--limit", type=int, default=50)
+    p_wsl.add_argument("--json", action="store_true")
+    p_wsclean = ws_sub.add_parser("cleanup", help="Delete isolated workspace (not original repo)")
+    p_wsclean.add_argument("workspace_id")
+    p_wsclean.add_argument("--confirm-cleanup", action="store_true")
+    p_wsclean.add_argument("--assessment", default=None)
+    p_wsclean.add_argument("--by", default=os.environ.get("USER") or os.environ.get("USERNAME") or "cli")
+    p_wsclean.add_argument("--json", action="store_true")
+
+    p_patch = sub.add_parser("patch", help="Phase 19/20 patch proposals and isolated apply")
+    patch_sub = p_patch.add_subparsers(dest="patch_cmd")
+    p_pg = patch_sub.add_parser("generate", help="Generate a patch proposal for a remediation")
+    p_pg.add_argument("remediation_id")
+    p_pg.add_argument("--assessment", required=True)
+    p_pg.add_argument("--repo", default=None)
+    p_pg.add_argument("--mode", choices=("DETERMINISTIC", "AI_ASSISTED", "MANUAL_GUIDANCE"), default=None)
+    p_pg.add_argument("--allow-ai", action="store_true")
+    p_pg.add_argument("--share-external", action="store_true")
+    p_pg.add_argument("--ai-provider", default=None)
+    p_pg.add_argument("--json", action="store_true")
+    p_pi = patch_sub.add_parser("inspect", help="Inspect a patch proposal / diff")
+    p_pi.add_argument("patch_id")
+    p_pi.add_argument("--assessment", required=True)
+    p_pi.add_argument("--json", action="store_true")
+    p_pprev = patch_sub.add_parser("preview", help="Preview patch without applying")
+    p_pprev.add_argument("patch_id")
+    p_pprev.add_argument("--assessment", required=True)
+    p_pprev.add_argument("--json", action="store_true")
+    p_pv = patch_sub.add_parser("validate", help="Validate a patch proposal (static; no repo hooks)")
+    p_pv.add_argument("patch_id")
+    p_pv.add_argument("--assessment", required=True)
+    p_pv.add_argument("--repo", default=None)
+    p_pv.add_argument("--allow-run-tests", action="store_true", help="Recorded refusal — tests not executed")
+    p_pv.add_argument("--json", action="store_true")
+    p_pa = patch_sub.add_parser("approve", help="Record human approval (does not apply patch)")
+    p_pa.add_argument("patch_id")
+    p_pa.add_argument("--assessment", required=True)
+    p_pa.add_argument("--by", default=os.environ.get("USER") or os.environ.get("USERNAME") or "cli")
+    p_pa.add_argument("--notes", default="")
+    p_pa.add_argument("--json", action="store_true")
+    p_pr = patch_sub.add_parser("reject", help="Record human rejection")
+    p_pr.add_argument("patch_id")
+    p_pr.add_argument("--assessment", required=True)
+    p_pr.add_argument("--by", default=os.environ.get("USER") or os.environ.get("USERNAME") or "cli")
+    p_pr.add_argument("--notes", default="")
+    p_pr.add_argument("--json", action="store_true")
+    p_papp = patch_sub.add_parser("apply", help="Apply approved patch in isolated workspace only")
+    p_papp.add_argument("patch_id")
+    p_papp.add_argument("--assessment", required=True)
+    p_papp.add_argument("--workspace", required=True)
+    p_papp.add_argument("--confirm-apply", action="store_true")
+    p_papp.add_argument("--by", default=os.environ.get("USER") or os.environ.get("USERNAME") or "cli")
+    p_papp.add_argument("--json", action="store_true")
+    p_pvh = patch_sub.add_parser("validation-history", help="Validation history for a patch")
+    p_pvh.add_argument("patch_id")
+    p_pvh.add_argument("--assessment", required=True)
+    p_pvh.add_argument("--json", action="store_true")
 
     p_risk = sub.add_parser("risk", help="Phase 6 risk intelligence (scoring, correlation, paths)")
     risk_sub = p_risk.add_subparsers(dest="risk_cmd")
@@ -320,7 +588,12 @@ def main(argv: list[str] | None = None) -> int:
         "--profile",
         choices=("quick", "standard", "comprehensive"),
         default="comprehensive",
-        help="Static rule profile (not a full commercial SAST).",
+        help=(
+            "Static rule profile (not a full commercial SAST). "
+            "quick omits injection rules; standard adds Python/JS heuristics; "
+            "comprehensive adds Java/taint. Absent finding ≠ Pass for excluded rules — "
+            "see assessment meta profile_limitations."
+        ),
     )
     p_assess_repo.add_argument("--json", action="store_true")
 
@@ -368,6 +641,39 @@ def main(argv: list[str] | None = None) -> int:
 
     p_doctor = sub.add_parser("doctor", help="Diagnostics without exposing secrets")
     p_doctor.add_argument("--json", action="store_true")
+
+    p_beta = sub.add_parser("beta", help="Phase 23 Beta pilot: feedback + support bundles")
+    beta_sub = p_beta.add_subparsers(dest="beta_cmd")
+    p_beta_fb = beta_sub.add_parser("feedback", help="Record local Beta feedback (never uploads)")
+    p_beta_fb.add_argument("--summary", required=True)
+    p_beta_fb.add_argument("--details", default="")
+    p_beta_fb.add_argument(
+        "--class",
+        dest="issue_class",
+        default=None,
+        choices=(
+            "false_positive",
+            "false_negative",
+            "crash",
+            "ux",
+            "docs",
+            "performance",
+            "security_concern",
+            "other",
+        ),
+    )
+    p_beta_fb.add_argument("--assessment", default=None)
+    p_beta_fb.add_argument("--command", default=None)
+    p_beta_fb.add_argument("--by", default=os.environ.get("USER") or os.environ.get("USERNAME") or "beta")
+    p_beta_fb.add_argument("--contact", default="", help="Optional contact (redacted in file)")
+    p_beta_fb.add_argument("--json", action="store_true")
+    p_beta_sb = beta_sub.add_parser(
+        "support-bundle",
+        help="Write privacy-safe local diagnostics JSON (no secrets / no upload)",
+    )
+    p_beta_sb.add_argument("--assessment", default=None)
+    p_beta_sb.add_argument("--note", default="")
+    p_beta_sb.add_argument("--json", action="store_true")
 
     p_db = sub.add_parser("db", help="Database backup / restore / integrity")
     db_sub = p_db.add_subparsers(dest="db_cmd", required=True)
@@ -693,23 +999,245 @@ def main(argv: list[str] | None = None) -> int:
         return 1
 
     if args.cmd == "compare":
-        try:
-            result = compare_assessments(args.assessment_a, args.assessment_b)
-        except KeyError as exc:
-            print(f"not_found: {exc}", file=sys.stderr)
+        from .services.assessment import service as _cmp_svc
+
+        result = _cmp_svc.compare(args.assessment_a, args.assessment_b)
+        if not result.get("ok"):
+            print(f"not_found: {result.get('detail') or result.get('error')}", file=sys.stderr)
             return 1
         if args.json:
             print(json.dumps(result, indent=2))
         else:
+            changed = result.get("changed") or []
             print(
-                f"compare risk_delta={result['risk_delta']} "
-                f"changed={len(result['changed'])}"
+                f"compare risk_delta={result.get('risk_delta', 0)} "
+                f"changed={len(changed)}"
             )
-            for row in result["changed"][:40]:
+            for row in changed[:40]:
                 print(f"  {row['check_id']}: {row['from']} -> {row['to']}")
-            if len(result["changed"]) > 40:
-                print(f"  ... {len(result['changed']) - 40} more")
+            if len(changed) > 40:
+                print(f"  ... {len(changed) - 40} more")
+            summary = result.get("summary") or {}
+            if summary:
+                print(
+                    "rich "
+                    f"new={summary.get('new', 0)} "
+                    f"resolved={summary.get('resolved', 0)} "
+                    f"persistent={summary.get('persistent', 0)} "
+                    f"absent_not_resolved={summary.get('absent_not_resolved', 0)}"
+                )
         return 0
+
+    if args.cmd == "auth-prereq":
+        from .auth_config import build_auth_config, build_credentials, build_roles
+        from .auth_identities import auth_prerequisites_report, merge_identity_config
+
+        try:
+            credentials = build_credentials(
+                username=args.auth_user,
+                password=args.auth_pass,
+                token=args.auth_token,
+                auth_json=args.auth_json,
+            )
+            roles = build_roles(
+                role_a_json=args.role_a_json,
+                role_b_json=args.role_b_json,
+                roles_json=args.roles_json,
+            )
+            auth_config = build_auth_config(
+                login_url=args.login_url,
+                logout_url=args.logout_url,
+                protected_url=args.authz_protected_url,
+                admin_url=args.authz_admin_url,
+                object_url_template=args.authz_object_url_template,
+                object_id_b=args.object_id_b,
+                tenant_object_url_template=args.tenant_object_url_template,
+                tenant_id_a=args.tenant_id_a,
+                tenant_id_b=args.tenant_id_b,
+                authorized_test_accounts=bool(args.confirm_test_accounts),
+            )
+            credentials, roles, auth_config = merge_identity_config(
+                identities_json=args.identities_json,
+                roles=roles,
+                auth_config=auth_config,
+                credentials=credentials,
+                confirm_test_accounts=bool(args.confirm_test_accounts),
+            )
+        except FileNotFoundError as exc:
+            print(f"config_not_found: {exc}", file=sys.stderr)
+            return 2
+        report = auth_prerequisites_report(
+            allow_authenticated=bool(args.allow_authenticated),
+            credentials=credentials,
+            roles=roles,
+            auth_config=auth_config,
+        )
+        # Never echo credential values
+        if args.json:
+            print(json.dumps(report, indent=2))
+        else:
+            print(f"auth_prereq ok={report['ok']} missing={report['missing']}")
+            for name, ready in (report.get("scenario_readiness") or {}).items():
+                print(f"  scenario.{name}: {'ready' if ready else 'incomplete'}")
+            for iid, meta in (report.get("identity_refs") or {}).items():
+                print(
+                    f"  identity.{iid}: role={meta.get('role')} tenant={meta.get('tenant_id')} "
+                    f"material={'yes' if meta.get('has_auth_material') else 'no'}"
+                )
+        return 0 if report["ok"] else 1
+
+    if args.cmd == "openapi":
+        from .openapi import OpenAPIParseError, build_operation_inventory, load_openapi_document
+
+        cmd = getattr(args, "openapi_cmd", None)
+        if cmd not in ("validate", "inventory"):
+            print("usage: security-coach openapi {validate,inventory} <path>", file=sys.stderr)
+            return 2
+        try:
+            doc = load_openapi_document(args.path)
+            inv = build_operation_inventory(doc)
+        except OpenAPIParseError as exc:
+            print(f"openapi_error: {exc}", file=sys.stderr)
+            return 1
+        except OSError as exc:
+            print(f"openapi_io: {exc}", file=sys.stderr)
+            return 2
+        if cmd == "validate":
+            payload = {
+                "ok": True,
+                "fingerprint": inv.get("fingerprint"),
+                "openapi_version": inv.get("openapi_version"),
+                "title": inv.get("title"),
+                "operation_count": inv.get("operation_count"),
+                "counts": inv.get("counts"),
+                "unsupported": inv.get("unsupported"),
+                "limitation": inv.get("limitation"),
+            }
+            print(json.dumps(payload, indent=2) if args.json else (
+                f"openapi ok version={payload['openapi_version']} "
+                f"ops={payload['operation_count']} fp={payload['fingerprint']}"
+            ))
+            return 0
+        ops = (inv.get("operations") or [])[: max(1, int(args.limit))]
+        if args.json:
+            print(json.dumps({**inv, "operations": ops}, indent=2))
+        else:
+            print(
+                f"openapi inventory ops={inv.get('operation_count')} "
+                f"auth_declared={inv.get('counts', {}).get('auth_declared')}"
+            )
+            for op in ops:
+                flag = "auth" if op.get("requires_auth_declared") else "public"
+                print(f"  {op.get('method')} {op.get('path')} [{flag}]")
+        return 0
+
+    if args.cmd == "inject":
+        from .injection.discovery import merge_discovered_inputs
+        from .injection.scenarios import build_injection_scenarios
+        from .openapi import OpenAPIParseError, build_operation_inventory, load_openapi_document
+
+        if getattr(args, "inject_cmd", None) != "discover":
+            print("usage: security-coach inject discover <openapi-path>", file=sys.stderr)
+            return 2
+        try:
+            doc = load_openapi_document(args.path)
+            inv = build_operation_inventory(doc)
+        except (OpenAPIParseError, OSError) as exc:
+            print(f"inject_error: {exc}", file=sys.stderr)
+            return 1
+        merged = merge_discovered_inputs(inv, None)
+        scenarios = build_injection_scenarios(merged.get("inputs") or [], limit=12)
+        payload = {
+            "ok": True,
+            "input_count": merged.get("input_count"),
+            "sources": merged.get("sources"),
+            "inputs": (merged.get("inputs") or [])[: max(1, int(args.limit))],
+            "scenario_count": len(scenarios),
+            "scenario_fingerprints": [s.get("fingerprint") for s in scenarios],
+            "limitation": merged.get("limitation"),
+        }
+        if args.json:
+            print(json.dumps(payload, indent=2))
+        else:
+            print(
+                f"inject discover inputs={payload['input_count']} "
+                f"scenarios={payload['scenario_count']}"
+            )
+            for row in payload["inputs"][:20]:
+                print(
+                    f"  {row.get('method')} {row.get('path')} "
+                    f"{row.get('location')}:{row.get('name')}"
+                )
+        return 0
+
+    if args.cmd == "busl":
+        from .business_logic.policy import load_business_policy
+
+        if getattr(args, "busl_cmd", None) != "policy":
+            print("usage: security-coach busl policy <json-path>", file=sys.stderr)
+            return 2
+        try:
+            raw = json.loads(Path(args.path).read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError) as exc:
+            print(f"busl_error: {exc}", file=sys.stderr)
+            return 1
+        # Accept either wrapped auth_config or bare business_logic object
+        if "business_logic" in raw or "busl_policy" in raw:
+            policy = load_business_policy(raw)
+        else:
+            policy = load_business_policy({"business_logic": raw, "test_environment": True})
+        if args.json:
+            print(json.dumps(policy, indent=2))
+        else:
+            print(
+                f"busl policy configured={policy.get('configured')} "
+                f"fp={policy.get('fingerprint')} "
+                f"writes={policy.get('allow_writes')} env={policy.get('test_environment')}"
+            )
+        return 0 if policy.get("configured") else 1
+
+    if args.cmd == "browser":
+        from .browser import run_browser_passive_assessment
+        from .scope import private_targets_allowed
+
+        cmd = getattr(args, "browser_cmd", None)
+        if cmd not in ("discover", "inspect"):
+            print("usage: security-coach browser {discover,inspect} <url>", file=sys.stderr)
+            return 2
+        try:
+            with private_targets_allowed(True):
+                assessment = run_browser_passive_assessment(
+                    args.url,
+                    prefer_playwright=bool(getattr(args, "prefer_playwright", False)),
+                )
+        except Exception as exc:  # noqa: BLE001
+            print(f"browser_error: {exc}", file=sys.stderr)
+            return 1
+        surface = assessment.surface or {}
+        payload = {
+            "ok": bool(surface.get("ok")),
+            "backend": assessment.backend,
+            "fingerprint": assessment.fingerprint,
+            "page_url": assessment.page_url,
+            "counts": {
+                "links": len(surface.get("links") or []),
+                "forms": len(surface.get("forms") or []),
+                "inputs": len(surface.get("inputs") or []),
+                "inline_scripts": surface.get("inline_script_count"),
+            },
+            "script_analysis": surface.get("script_analysis"),
+            "marker_probe": assessment.marker_probe if cmd == "inspect" else None,
+            "limitations": assessment.limitations,
+        }
+        if args.json:
+            print(json.dumps(payload, indent=2))
+        else:
+            print(
+                f"browser {cmd} backend={assessment.backend} ok={payload['ok']} "
+                f"fp={assessment.fingerprint} links={payload['counts']['links']} "
+                f"forms={payload['counts']['forms']}"
+            )
+        return 0 if payload["ok"] else 1
 
     if args.cmd == "risk":
         from .services.assessment import service as _risk_svc
@@ -787,6 +1315,144 @@ def main(argv: list[str] | None = None) -> int:
             )
             print("Use --json for full snapshot details.")
         return 0 if result.get("ok") or result.get("success") else 1
+
+    if args.cmd == "remediate":
+        from .remediation.service import remediation_service as _remsvc
+
+        rcmd = getattr(args, "remediate_cmd", None)
+        if rcmd == "list":
+            result = _remsvc.list(args.assessment_id)
+        elif rcmd == "inspect":
+            result = _remsvc.inspect(args.assessment, args.remediation_id)
+        elif rcmd == "generate":
+            result = _remsvc.generate(
+                args.assessment,
+                args.finding_id,
+                repo_path=getattr(args, "repo", None),
+                allow_ai=bool(getattr(args, "allow_ai", False)),
+                share_external=bool(getattr(args, "share_external", False)),
+                ai_provider=getattr(args, "ai_provider", None),
+            )
+        elif rcmd == "history":
+            result = _remsvc.history(args.assessment_id, limit=getattr(args, "limit", 50))
+        elif rcmd == "verify-plan":
+            result = _remsvc.verification_linkage(args.assessment, args.remediation_id)
+        elif rcmd == "verify":
+            result = _remsvc.remediation_verify(
+                args.assessment,
+                args.remediation_id,
+                authorization_confirmed=bool(getattr(args, "authorization_confirmed", False)),
+                allow_browser=getattr(args, "allow_browser", None),
+                run_replay=not bool(getattr(args, "no_replay", False)),
+                operator=getattr(args, "by", "cli"),
+            )
+        elif rcmd == "report":
+            result = _remsvc.remediation_report(args.assessment, args.remediation_id)
+        else:
+            print(
+                "usage: security-coach remediate list|inspect|generate|history|verify-plan|verify|report ...",
+                file=sys.stderr,
+            )
+            return 2
+        print(json.dumps(result, indent=2))
+        return 0 if result.get("ok") else 1
+
+    if args.cmd == "workspace":
+        from .remediation.service import remediation_service as _remsvc
+
+        wcmd = getattr(args, "workspace_cmd", None)
+        if wcmd == "create":
+            result = _remsvc.workspace_create(
+                source_repo=args.repo,
+                assessment_id=getattr(args, "assessment", None),
+                patch_id=getattr(args, "patch", None),
+                operator=getattr(args, "by", "cli"),
+            )
+        elif wcmd == "inspect":
+            result = _remsvc.workspace_inspect(args.workspace_id)
+        elif wcmd == "list":
+            result = _remsvc.workspace_list(limit=getattr(args, "limit", 50))
+        elif wcmd == "cleanup":
+            result = _remsvc.workspace_cleanup(
+                args.workspace_id,
+                confirm_cleanup=bool(getattr(args, "confirm_cleanup", False)),
+                operator=getattr(args, "by", "cli"),
+                assessment_id=getattr(args, "assessment", None),
+            )
+        else:
+            print(
+                "usage: security-coach workspace create|inspect|list|cleanup ...",
+                file=sys.stderr,
+            )
+            return 2
+        print(json.dumps(result, indent=2))
+        return 0 if result.get("ok") else 1
+
+    if args.cmd == "patch":
+        from .remediation.service import remediation_service as _remsvc
+
+        pcmd = getattr(args, "patch_cmd", None)
+        if pcmd == "generate":
+            result = _remsvc.generate_patch(
+                args.assessment,
+                args.remediation_id,
+                repo_path=getattr(args, "repo", None),
+                mode=getattr(args, "mode", None),
+                allow_ai=bool(getattr(args, "allow_ai", False)),
+                share_external=bool(getattr(args, "share_external", False)),
+                ai_provider=getattr(args, "ai_provider", None),
+            )
+        elif pcmd == "inspect":
+            result = _remsvc.inspect_patch(args.assessment, args.patch_id)
+        elif pcmd == "preview":
+            result = _remsvc.patch_preview(args.assessment, args.patch_id)
+        elif pcmd == "validate":
+            result = _remsvc.validate_patch(
+                args.assessment,
+                args.patch_id,
+                repo_path=getattr(args, "repo", None),
+                allow_run_tests=bool(getattr(args, "allow_run_tests", False)),
+            )
+        elif pcmd == "approve":
+            result = _remsvc.decide(
+                args.assessment,
+                args.patch_id,
+                approve=True,
+                reviewer=getattr(args, "by", "cli"),
+                notes=getattr(args, "notes", ""),
+            )
+        elif pcmd == "reject":
+            result = _remsvc.decide(
+                args.assessment,
+                args.patch_id,
+                approve=False,
+                reviewer=getattr(args, "by", "cli"),
+                notes=getattr(args, "notes", ""),
+            )
+        elif pcmd == "apply":
+            result = _remsvc.patch_apply(
+                args.assessment,
+                args.patch_id,
+                workspace_id=args.workspace,
+                confirm_apply=bool(getattr(args, "confirm_apply", False)),
+                operator=getattr(args, "by", "cli"),
+            )
+        elif pcmd == "validation-history":
+            a_hist = _remsvc.history(args.assessment)
+            vals = [
+                v
+                for v in (a_hist.get("validations") or [])
+                if v.get("patch_id") == args.patch_id
+            ]
+            result = {"ok": True, "patch_id": args.patch_id, "validations": vals}
+        else:
+            print(
+                "usage: security-coach patch generate|inspect|preview|validate|approve|reject|apply|validation-history ...",
+                file=sys.stderr,
+            )
+            return 2
+        print(json.dumps(result, indent=2))
+        return 0 if result.get("ok") else 1
 
     if args.cmd == "assess-repo":
         from .static import run_repo_assessment
@@ -907,6 +1573,34 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps(payload, indent=2) if args.json else json.dumps(payload, indent=2))
         return 0 if not errs else 2
 
+    if args.cmd == "beta":
+        bcmd = getattr(args, "beta_cmd", None)
+        if bcmd == "feedback":
+            from .beta.feedback import record_feedback
+
+            result = record_feedback(
+                summary=args.summary,
+                details=getattr(args, "details", "") or "",
+                issue_class=getattr(args, "issue_class", None),
+                assessment_id=getattr(args, "assessment", None),
+                command=getattr(args, "command", None),
+                operator=getattr(args, "by", "beta"),
+                contact=getattr(args, "contact", "") or "",
+            )
+            print(json.dumps(result, indent=2))
+            return 0 if result.get("ok") else 1
+        if bcmd == "support-bundle":
+            from .beta.support_bundle import build_support_bundle
+
+            result = build_support_bundle(
+                assessment_id=getattr(args, "assessment", None),
+                note=getattr(args, "note", "") or "",
+            )
+            print(json.dumps(result, indent=2))
+            return 0 if result.get("ok") else 1
+        print("usage: security-coach beta {feedback,support-bundle} ...", file=sys.stderr)
+        return 2
+
     if args.cmd == "doctor":
         from .catalog_validate import validate_catalogs
         from .config import load_config, validate_config
@@ -966,6 +1660,10 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.cmd == "assess":
         from .auth_config import build_auth_config, build_credentials, build_roles
+        from .auth_identities import merge_identity_config
+        from .cli_support import map_assess_service_error, print_soft_attestation_notice
+        from .services.assessment import service as _assess_svc
+        from .store import assessment_from_dict
 
         try:
             credentials = build_credentials(
@@ -990,36 +1688,73 @@ def main(argv: list[str] | None = None) -> int:
                 api_base=args.api_base,
                 api_protected_path=args.api_protected_path,
                 api_post_path=args.api_post_path,
+                tenant_object_url_template=getattr(args, "tenant_object_url_template", None),
+                tenant_id_a=getattr(args, "tenant_id_a", None),
+                tenant_id_b=getattr(args, "tenant_id_b", None),
+                authorized_test_accounts=bool(getattr(args, "confirm_test_accounts", False)),
             )
-            a = run_assessment(
+            if getattr(args, "openapi", None):
+                auth_config["openapi_path"] = args.openapi
+            if getattr(args, "allow_api_write_tests", False):
+                auth_config["allow_api_write_tests"] = True
+            if getattr(args, "allow_browser", False):
+                auth_config["allow_browser"] = True
+            if getattr(args, "prefer_playwright", False):
+                auth_config["prefer_playwright"] = True
+            credentials, roles, auth_config = merge_identity_config(
+                identities_json=getattr(args, "identities_json", None),
+                roles=roles,
+                auth_config=auth_config,
+                credentials=credentials,
+                confirm_test_accounts=bool(getattr(args, "confirm_test_accounts", False)),
+            )
+            result = _assess_svc.assess_url(
                 args.url,
                 authorized_by=args.by,
                 repo_path=args.repo,
                 allow_private=args.allow_private,
                 mode=args.mode,
                 profile=getattr(args, "profile", "comprehensive") or "comprehensive",
+                authorization_confirmed=getattr(args, "authorization_confirmed", None),
+                attestation_surface="cli",
                 allow_authenticated=args.allow_authenticated,
                 credentials=credentials,
                 auth_config=auth_config,
                 roles=roles,
                 api_base=args.api_base,
                 allow_lockout_probe=args.allow_lockout_probe,
-                allow_api_probes=getattr(args, "allow_api_probes", False),
+                allow_api_probes=getattr(args, "allow_api_probes", False)
+                or bool(getattr(args, "openapi", None)),
+                openapi_path=getattr(args, "openapi", None),
+                allow_api_write_tests=bool(getattr(args, "allow_api_write_tests", False)),
+                allow_browser=bool(getattr(args, "allow_browser", False)),
+                prefer_playwright=bool(getattr(args, "prefer_playwright", False)),
+                compact=False,
             )
-        except ScopeError as exc:
-            print(f"scope_denied: {exc}", file=sys.stderr)
-            print(
-                "hint: only http(s) targets; cloud metadata IPs/hosts are always blocked",
-                file=sys.stderr,
-            )
-            return 2
         except FileNotFoundError as exc:
             print(f"config_not_found: {exc}", file=sys.stderr)
             return 2
         except Exception as exc:  # noqa: BLE001
             print(f"assess_failed: {exc}", file=sys.stderr)
             return 1
-        save_assessment(a)
+        print_soft_attestation_notice(result.get("attestation") if isinstance(result, dict) else None)
+        if not result.get("ok"):
+            err = str(result.get("error") or "assess_failed")
+            detail = result.get("detail") or ""
+            if err == "scope_denied":
+                print(f"scope_denied: {detail}", file=sys.stderr)
+                print(
+                    "hint: only http(s) targets; cloud metadata IPs/hosts are always blocked",
+                    file=sys.stderr,
+                )
+            else:
+                print(f"{err}: {detail}".rstrip(": "), file=sys.stderr)
+            return map_assess_service_error(result)
+        data = result.get("assessment") or {}
+        a = assessment_from_dict(data) if isinstance(data, dict) and data.get("id") else None
+        if a is None:
+            print("assess_failed: missing assessment payload", file=sys.stderr)
+            return 1
         if args.json:
             print(json.dumps(a.to_dict(), indent=2))
         else:
@@ -1040,7 +1775,8 @@ def main(argv: list[str] | None = None) -> int:
                         args.assessment_id_positional,
                         authorized_by=getattr(args, "by", "cli"),
                         allow_private=getattr(args, "allow_private", True),
-                        authorization_confirmed=getattr(args, "authorization_confirmed", True),
+                        authorization_confirmed=getattr(args, "authorization_confirmed", None),
+                        attestation_surface="cli",
                     )
             except ScopeError as exc:
                 print(f"scope_denied: {exc}", file=sys.stderr)
@@ -1049,7 +1785,12 @@ def main(argv: list[str] | None = None) -> int:
             return 0 if result.get("ok") or result.get("success") else 1
         if vcmd == "finding":
             result = _vsvc.verify_finding(
-                args.assessment, args.finding_id, authorized_by=getattr(args, "by", "cli")
+                args.assessment,
+                args.finding_id,
+                authorized_by=getattr(args, "by", "cli"),
+                allow_private=getattr(args, "allow_private", True),
+                authorization_confirmed=getattr(args, "authorization_confirmed", None),
+                attestation_surface="cli",
             )
         elif vcmd == "plan":
             result = _vsvc.get_verification_plan(args.assessment, args.finding_id)
@@ -1066,18 +1807,52 @@ def main(argv: list[str] | None = None) -> int:
                 args.verification_id, assessment_id=getattr(args, "assessment", None)
             )
         elif vcmd == "manual":
+            # Default accept when neither flag set (backward compatible).
+            accept = True if not getattr(args, "reject", False) else False
+            if getattr(args, "accept", False):
+                accept = True
             result = _vcore.verify_manual(
                 args.assessment,
                 args.finding_id,
-                accept=not getattr(args, "reject", False),
+                accept=accept,
                 reviewer=getattr(args, "by", "cli"),
                 reason=getattr(args, "reason", ""),
                 evidence=getattr(args, "evidence", ""),
             )
+        elif vcmd == "scenarios":
+            result = _vcore.list_scenarios(args.assessment_id)
+        elif vcmd == "inspect":
+            result = _vcore.inspect_scenario(args.assessment, args.scenario_id)
+        elif vcmd == "replay":
+            from .attestation import resolve_authorization_confirmed
+            from .cli_support import print_soft_attestation_notice
+
+            _conf, _att = resolve_authorization_confirmed(
+                getattr(args, "authorization_confirmed", None),
+                surface="cli",
+                operation="scenario_replay",
+            )
+            print_soft_attestation_notice(_att)
+            result = _vcore.replay_scenario(
+                args.assessment,
+                args.scenario_id,
+                reviewer=getattr(args, "by", "cli"),
+                allow_private=getattr(args, "allow_private", True),
+                authorization_confirmed=_conf,
+                allow_browser=getattr(args, "allow_browser", None),
+                allow_api_probes=getattr(args, "allow_api_probes", None),
+            )
+        elif vcmd == "compare":
+            result = _vcore.compare_scenario(args.assessment, args.scenario_id)
+        elif vcmd == "scenario-history":
+            result = _vcore.scenario_replay_history(
+                args.assessment_id, limit=getattr(args, "limit", 50)
+            )
         else:
             print(
                 "usage: security-coach verify <assessment-id> | "
-                "verify finding|plan|status|history|regressions|report|manual ...",
+                "verify finding|plan|status|history|regressions|report|manual|"
+                "scenarios|inspect|replay|compare|scenario-history ...",
                 file=sys.stderr,
             )
             return 2

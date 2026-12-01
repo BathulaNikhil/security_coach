@@ -7,20 +7,31 @@ from pathlib import Path
 from typing import Any
 
 from ..attack_paths import explain_by_check_id
+from ..attestation import attach_attestation, resolve_authorization_confirmed
 from ..catalog import checklist_items, wstg_cases
 from ..catalog_matrix import build_assessment_coverage, build_implementation_matrix
 from ..catalog_validate import validate_catalogs
-from ..core.comparison import compare_assessments as compare_dicts
+from ..core.comparison import build_unified_comparison
 from ..core.evidence import redact_secrets
-from ..manual_submit import list_pending_manual, submit_manual_result
+from ..manual_submit import list_pending_manual
 from .responses import err, ok, paginate, unsupported
-from ..models import Assessment, Status
 from ..remediate import markdown_report, remediation_for
 from ..runner import run_assessment_safe
 from ..secured import build_fix_queue, fix_guidance_for_ref
 from ..static import run_repo_assessment_safe
 from ..static.runner import run_project_assessment
 from ..store import assessment_from_dict, get_assessment, list_assessments, save_assessment
+
+
+def _redact_tree(value: Any) -> Any:
+    """Recursively redact secret-like strings in nested evidence/finding payloads."""
+    if isinstance(value, str):
+        return redact_secrets(value)
+    if isinstance(value, dict):
+        return {str(k): _redact_tree(v) for k, v in value.items()}
+    if isinstance(value, list):
+        return [_redact_tree(v) for v in value]
+    return value
 
 
 def _compact(data: dict[str, Any]) -> dict[str, Any]:
@@ -85,7 +96,7 @@ class AssessmentService:
         *,
         authorized_by: str = "operator",
         profile: str = "comprehensive",
-        authorization_confirmed: bool = True,
+        authorization_confirmed: bool | None = None,
         allow_private: bool = True,
         mode: str = "full",
         allow_api_probes: bool = False,
@@ -96,17 +107,33 @@ class AssessmentService:
         auth_config: dict[str, Any] | None = None,
         roles: dict[str, Any] | None = None,
         repo_path: str | None = None,
+        openapi_path: str | None = None,
+        allow_api_write_tests: bool = False,
+        allow_browser: bool = False,
+        prefer_playwright: bool = False,
         compact: bool = True,
+        attestation_surface: str = "service",
     ) -> dict[str, Any]:
-        if not authorization_confirmed:
-            return err(
-                "authorization_required",
-                "Set authorization_confirmed=true to assess a target you are authorized to test",
+        confirmed, attestation = resolve_authorization_confirmed(
+            authorization_confirmed,
+            surface=attestation_surface if attestation_surface in ("cli", "mcp", "service") else "service",  # type: ignore[arg-type]
+            operation="assess_url",
+        )
+        if not confirmed:
+            return attach_attestation(
+                err(
+                    "authorization_required",
+                    attestation.get("detail")
+                    or "Set authorization_confirmed=true to assess a target you are authorized to test",
+                ),
+                attestation,
             )
         if mode not in ("auto", "full"):
             return err("invalid_mode", "use auto or full")
         if profile not in ("quick", "standard", "comprehensive"):
             return err("invalid_profile", "use quick|standard|comprehensive")
+        cfg = dict(auth_config or {})
+        # MCP/CLI may pass authorized_test_accounts inside auth_config
         result = run_assessment_safe(
             target_url,
             authorized_by=authorized_by,
@@ -116,13 +143,17 @@ class AssessmentService:
             profile=profile,
             allow_authenticated=allow_authenticated,
             credentials=credentials,
-            auth_config=auth_config,
+            auth_config=cfg,
             roles=roles,
             api_base=api_base,
             allow_lockout_probe=allow_lockout_probe,
             allow_api_probes=allow_api_probes,
+            openapi_path=openapi_path,
+            allow_api_write_tests=allow_api_write_tests,
+            allow_browser=allow_browser,
+            prefer_playwright=prefer_playwright,
         )
-        return _persist_result(result, compact=compact)
+        return attach_attestation(_persist_result(result, compact=compact), attestation)
 
     def assess_repo(
         self,
@@ -156,17 +187,27 @@ class AssessmentService:
         target_url: str | None = None,
         authorized_by: str = "operator",
         profile: str = "comprehensive",
-        authorization_confirmed: bool = True,
+        authorization_confirmed: bool | None = None,
         allow_private: bool = True,
         allow_api_probes: bool = False,
         api_base: str | None = None,
         mode: str = "full",
         compact: bool = True,
+        attestation_surface: str = "service",
     ) -> dict[str, Any]:
-        if target_url and not authorization_confirmed:
-            return err(
-                "authorization_required",
-                "Set authorization_confirmed=true for URL assessment",
+        confirmed, attestation = resolve_authorization_confirmed(
+            authorization_confirmed,
+            surface=attestation_surface if attestation_surface in ("cli", "mcp", "service") else "service",  # type: ignore[arg-type]
+            operation="assess_project",
+        )
+        if target_url and not confirmed:
+            return attach_attestation(
+                err(
+                    "authorization_required",
+                    attestation.get("detail")
+                    or "Set authorization_confirmed=true for URL assessment",
+                ),
+                attestation,
             )
         try:
             a = run_project_assessment(
@@ -179,27 +220,30 @@ class AssessmentService:
                 api_base=api_base,
             )
         except ValueError as exc:
-            return err("invalid", str(exc))
+            return attach_attestation(err("invalid", str(exc)), attestation)
         except Exception as exc:  # noqa: BLE001
-            return err("assess_failed", str(exc))
+            return attach_attestation(err("assess_failed", str(exc)), attestation)
         a.meta = a.meta or {}
         a.meta["profile"] = profile
         save_assessment(a)
         data = a.to_dict()
-        return ok(
-            assessment_id=a.id,
-            status=(a.meta or {}).get("secured", {}).get("badge"),
-            summary=data.get("summary") or {},
-            secured=(a.meta or {}).get("secured"),
-            engines=(a.meta or {}).get("engines"),
-            engine_results=(a.meta or {}).get("engine_results"),
-            engines_skipped=(a.meta or {}).get("engines_skipped"),
-            assessment=_compact(data) if compact else data,
-            warnings=[] if allow_api_probes or not api_base else [],
-            limitations=[
-                "Combined assessment orchestrates shared static+dynamic engines",
-                "Engine results preserved independently; dedupe keeps provenance",
-            ],
+        return attach_attestation(
+            ok(
+                assessment_id=a.id,
+                status=(a.meta or {}).get("secured", {}).get("badge"),
+                summary=data.get("summary") or {},
+                secured=(a.meta or {}).get("secured"),
+                engines=(a.meta or {}).get("engines"),
+                engine_results=(a.meta or {}).get("engine_results"),
+                engines_skipped=(a.meta or {}).get("engines_skipped"),
+                assessment=_compact(data) if compact else data,
+                warnings=[] if allow_api_probes or not api_base else [],
+                limitations=[
+                    "Combined assessment orchestrates shared static+dynamic engines",
+                    "Engine results preserved independently; dedupe keeps provenance",
+                ],
+            ),
+            attestation,
         )
 
     def get_status(self, assessment_id: str) -> dict[str, Any]:
@@ -254,7 +298,7 @@ class AssessmentService:
             return err("not_found", assessment_id)
         for f in a.findings:
             if f.check_id == check_id:
-                d = f.to_dict()
+                d = _redact_tree(f.to_dict())
                 return ok(assessment_id=a.id, finding=d)
         return err("finding_not_found", check_id)
 
@@ -280,7 +324,7 @@ class AssessmentService:
         for f in a.findings:
             if check_id and f.check_id != check_id:
                 continue
-            ev = dict(f.evidence or {})
+            ev = _redact_tree(dict(f.evidence or {}))
             items.append(
                 {
                     "check_id": f.check_id,
@@ -319,13 +363,15 @@ class AssessmentService:
         b = get_assessment(assessment_b)
         if not a or not b:
             return err("not_found", f"{assessment_a},{assessment_b}")
-        diff = compare_dicts(a.to_dict(), b.to_dict())
-        return ok(
+        unified = build_unified_comparison(
+            a.to_dict(),
+            b.to_dict(),
             assessment_a=assessment_a,
             assessment_b=assessment_b,
-            comparison=diff,
-            summary=diff.get("summary"),
+            risk_a=int(a.risk_score or 0),
+            risk_b=int(b.risk_score or 0),
         )
+        return ok(**{k: v for k, v in unified.items() if k != "ok"})
 
     def generate_report(self, assessment_id: str) -> dict[str, Any]:
         a = get_assessment(assessment_id)
@@ -508,41 +554,53 @@ class AssessmentService:
         *,
         authorized_by: str = "operator",
         allow_private: bool = True,
-        authorization_confirmed: bool = True,
+        authorization_confirmed: bool | None = None,
         compact: bool = True,
+        attestation_surface: str = "service",
     ) -> dict[str, Any]:
         from ..scope import private_targets_allowed
         from ..verification.service import verification_service
 
+        confirmed, attestation = resolve_authorization_confirmed(
+            authorization_confirmed,
+            surface=attestation_surface if attestation_surface in ("cli", "mcp", "service") else "service",  # type: ignore[arg-type]
+            operation="verify_assessment",
+        )
         try:
             with private_targets_allowed(allow_private):
                 result = verification_service.verify_assessment(
                     assessment_id,
                     authorized_by=authorized_by,
-                    authorization_confirmed=authorization_confirmed,
+                    authorization_confirmed=confirmed,
                     allow_private=allow_private,
                 )
             if not result.get("ok"):
-                return err(str(result.get("error") or "verify_failed"), str(result.get("detail") or ""))
+                return attach_attestation(
+                    err(str(result.get("error") or "verify_failed"), str(result.get("detail") or "")),
+                    attestation,
+                )
             a = get_assessment(assessment_id)
             if not a:
-                return err("not_found", assessment_id)
+                return attach_attestation(err("not_found", assessment_id), attestation)
             data = a.to_dict()
-            return ok(
-                assessment_id=a.id,
-                verification_id=result.get("verification_id"),
-                summary=result.get("summary"),
-                results=result.get("results"),
-                regressions=result.get("regressions"),
-                limitations=result.get("limitations"),
-                assessment=_compact(data) if compact else data,
+            return attach_attestation(
+                ok(
+                    assessment_id=a.id,
+                    verification_id=result.get("verification_id"),
+                    summary=result.get("summary"),
+                    results=result.get("results"),
+                    regressions=result.get("regressions"),
+                    limitations=result.get("limitations"),
+                    assessment=_compact(data) if compact else data,
+                ),
+                attestation,
             )
         except KeyError:
-            return err("not_found", assessment_id)
+            return attach_attestation(err("not_found", assessment_id), attestation)
         except PermissionError as exc:
-            return err("authorization_required", str(exc))
+            return attach_attestation(err("authorization_required", str(exc)), attestation)
         except Exception as exc:  # noqa: BLE001
-            return err("verify_failed", str(exc))
+            return attach_attestation(err("verify_failed", str(exc)), attestation)
 
     def verify_finding(
         self,
@@ -550,18 +608,25 @@ class AssessmentService:
         finding_id: str,
         *,
         authorized_by: str = "operator",
-        authorization_confirmed: bool = True,
+        authorization_confirmed: bool | None = None,
         allow_private: bool = True,
+        attestation_surface: str = "service",
     ) -> dict[str, Any]:
         from ..verification.service import verification_service
 
-        return verification_service.verify_finding(
+        confirmed, attestation = resolve_authorization_confirmed(
+            authorization_confirmed,
+            surface=attestation_surface if attestation_surface in ("cli", "mcp", "service") else "service",  # type: ignore[arg-type]
+            operation="verify_finding",
+        )
+        result = verification_service.verify_finding(
             assessment_id,
             finding_id,
             authorized_by=authorized_by,
-            authorization_confirmed=authorization_confirmed,
+            authorization_confirmed=confirmed,
             allow_private=allow_private,
         )
+        return attach_attestation(result, attestation)
 
     def get_verification_plan(self, assessment_id: str, finding_id: str) -> dict[str, Any]:
         from ..verification.service import verification_service

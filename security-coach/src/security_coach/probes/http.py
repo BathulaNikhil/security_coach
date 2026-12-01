@@ -185,9 +185,36 @@ def probe_url(
     except ValueError as exc:
         return {"ok": False, "error": "invalid_base_url", "detail": str(exc)}
 
-    if not path.startswith("/"):
-        path = "/" + path
-    target = urljoin(base, path.lstrip("/")) if path != "/" else base.rstrip("/") + "/"
+    raw_path = path or "/"
+    # Reject absolute / scheme-bearing paths that urljoin would treat as a new host.
+    parsed_path = urlparse(raw_path)
+    if (
+        "://" in raw_path
+        or raw_path.startswith("//")
+        or parsed_path.scheme
+        or parsed_path.netloc
+    ):
+        return {
+            "ok": False,
+            "error": "invalid_path",
+            "detail": "path must be a relative URL path under base_url (no scheme or host)",
+        }
+    if not raw_path.startswith("/"):
+        raw_path = "/" + raw_path
+    target = urljoin(base, raw_path.lstrip("/")) if raw_path != "/" else base.rstrip("/") + "/"
+    # Defense: joined URL host must match base host
+    try:
+        base_host = (urlparse(base).hostname or "").lower()
+        target_host = (urlparse(target).hostname or "").lower()
+    except Exception:  # noqa: BLE001
+        return {"ok": False, "error": "invalid_path", "detail": "could not parse joined URL"}
+    if not target_host or target_host != base_host:
+        return {
+            "ok": False,
+            "url": target,
+            "error": "path_escapes_base_host",
+            "detail": "path must stay on the same host as base_url",
+        }
 
     from ..limits import acquire_probe_slot, release_probe_slot
     from ..scope import ScopeError, assert_in_scope

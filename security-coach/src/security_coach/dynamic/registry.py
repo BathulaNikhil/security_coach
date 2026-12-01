@@ -25,6 +25,9 @@ PROBE_CATEGORIES = frozenset(
         "exposure",
         "browser",
         "configuration",
+        "injection",
+        "business_logic",
+        "browser",
     }
 )
 
@@ -37,6 +40,9 @@ _CATEGORY_BY_PREFIX: list[tuple[str, str]] = [
     ("auth.", "authentication"),
     ("authz.", "authorization"),
     ("api.", "api"),
+    ("inj.", "injection"),
+    ("busl.", "business_logic"),
+    ("browser.", "browser"),
     ("recon.", "recon"),
     ("exposure.", "exposure"),
     ("crypt.", "browser"),

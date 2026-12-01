@@ -5,8 +5,73 @@ from __future__ import annotations
 from ..models import Finding, Severity, Status
 from ..probes.http import probe_url
 from .base import CheckContext, register
-from .eval_policy import clickjacking_defense, evaluate_cors, evaluate_csp
+from .eval_policy import (
+    clickjacking_defense,
+    evaluate_coep,
+    evaluate_coop,
+    evaluate_corp,
+    evaluate_cors,
+    evaluate_csp,
+    evaluate_permissions_policy,
+    evaluate_referrer_policy,
+)
 from ._meta import map_for
+
+
+def _policy_finding(
+    check_id: str,
+    title: str,
+    ctx: CheckContext,
+    header_key: str,
+    result: dict,
+    *,
+    severity_on_fail: Severity = Severity.LOW,
+    remediation: str = "",
+    verification: str = "",
+) -> Finding:
+    probe = _root(ctx)
+    if not probe.get("ok"):
+        return _enrich(
+            Finding(
+                check_id=check_id,
+                title=title,
+                status=Status.ERROR,
+                severity=Severity.MEDIUM,
+                detail=str(probe.get("detail") or probe.get("error")),
+                evidence={"error": probe.get("error"), "detail": probe.get("detail")},
+                affected=ctx.target_url,
+            )
+        )
+    verdict = result.get("verdict")
+    if verdict == "pass":
+        status, sev = Status.PASS, Severity.INFO
+    elif verdict == "missing":
+        status, sev = Status.FAIL, severity_on_fail
+    elif verdict in ("weak", "malformed"):
+        status, sev = Status.FAIL, severity_on_fail
+    else:
+        status, sev = Status.FAIL, severity_on_fail
+    return _enrich(
+        Finding(
+            check_id=check_id,
+            title=title,
+            status=status,
+            severity=sev,
+            detail="; ".join(result.get("notes") or [str(verdict)]),
+            evidence={
+                "verdict": verdict,
+                "header": header_key,
+                "notes": result.get("notes"),
+                "raw": result.get("raw"),
+                "tokens": result.get("tokens"),
+                "limitation": result.get("limitation"),
+                "status": probe.get("status"),
+            },
+            affected=probe.get("final_url") or ctx.target_url,
+            remediation=remediation or None,
+            verification=verification or None,
+        )
+    )
 
 
 def _enrich(finding: Finding) -> Finding:
@@ -198,8 +263,16 @@ class ReferrerPolicyCheck:
     title = "Referrer-Policy"
 
     def run(self, ctx: CheckContext) -> Finding:
-        return _header_present_check(
-            self.check_id, self.title, "referrer-policy", ctx, severity_on_fail=Severity.LOW
+        val = (_root(ctx).get("security_headers") or {}).get("referrer-policy")
+        return _policy_finding(
+            self.check_id,
+            self.title,
+            ctx,
+            "referrer-policy",
+            evaluate_referrer_policy(val),
+            severity_on_fail=Severity.LOW,
+            remediation="Set Referrer-Policy to a restrictive value (e.g. strict-origin-when-cross-origin).",
+            verification="Confirm Referrer-Policy token on document responses.",
         )
 
 
@@ -209,8 +282,16 @@ class PermissionsPolicyCheck:
     title = "Permissions-Policy"
 
     def run(self, ctx: CheckContext) -> Finding:
-        return _header_present_check(
-            self.check_id, self.title, "permissions-policy", ctx, severity_on_fail=Severity.LOW
+        val = (_root(ctx).get("security_headers") or {}).get("permissions-policy")
+        return _policy_finding(
+            self.check_id,
+            self.title,
+            ctx,
+            "permissions-policy",
+            evaluate_permissions_policy(val),
+            severity_on_fail=Severity.LOW,
+            remediation="Declare Permissions-Policy feature restrictions for camera/mic/geolocation/etc.",
+            verification="Confirm feature directives parse and are not wildcard-open.",
         )
 
 
@@ -220,8 +301,16 @@ class CoopCheck:
     title = "Cross-Origin-Opener-Policy"
 
     def run(self, ctx: CheckContext) -> Finding:
-        return _header_present_check(
-            self.check_id, self.title, "cross-origin-opener-policy", ctx, severity_on_fail=Severity.LOW
+        val = (_root(ctx).get("security_headers") or {}).get("cross-origin-opener-policy")
+        return _policy_finding(
+            self.check_id,
+            self.title,
+            ctx,
+            "cross-origin-opener-policy",
+            evaluate_coop(val),
+            severity_on_fail=Severity.LOW,
+            remediation="Set Cross-Origin-Opener-Policy: same-origin (or same-origin-allow-popups).",
+            verification="Header value check only — not a full XS-Leak suite.",
         )
 
 
@@ -231,8 +320,74 @@ class CorpCheck:
     title = "Cross-Origin-Resource-Policy"
 
     def run(self, ctx: CheckContext) -> Finding:
-        return _header_present_check(
-            self.check_id, self.title, "cross-origin-resource-policy", ctx, severity_on_fail=Severity.LOW
+        val = (_root(ctx).get("security_headers") or {}).get("cross-origin-resource-policy")
+        return _policy_finding(
+            self.check_id,
+            self.title,
+            ctx,
+            "cross-origin-resource-policy",
+            evaluate_corp(val),
+            severity_on_fail=Severity.LOW,
+            remediation="Set Cross-Origin-Resource-Policy: same-origin or same-site as appropriate.",
+            verification="Header value check only — not a full XS-Leak suite.",
+        )
+
+
+@register
+class CoepCheck:
+    check_id = "headers.coep"
+    title = "Cross-Origin-Embedder-Policy"
+
+    def run(self, ctx: CheckContext) -> Finding:
+        """COEP is optional for most apps — missing → N/A, weak/malformed → Fail."""
+        probe = _root(ctx)
+        if not probe.get("ok"):
+            return _enrich(
+                Finding(
+                    check_id=self.check_id,
+                    title=self.title,
+                    status=Status.ERROR,
+                    severity=Severity.MEDIUM,
+                    detail=str(probe.get("detail") or probe.get("error")),
+                    evidence={"error": probe.get("error")},
+                    affected=ctx.target_url,
+                )
+            )
+        val = (probe.get("security_headers") or {}).get("cross-origin-embedder-policy")
+        result = evaluate_coep(val)
+        verdict = result.get("verdict")
+        if verdict == "missing":
+            return _enrich(
+                Finding(
+                    check_id=self.check_id,
+                    title=self.title,
+                    status=Status.NA,
+                    severity=Severity.INFO,
+                    detail="COEP absent (optional unless cross-origin isolation is required)",
+                    evidence={
+                        "verdict": "missing",
+                        "notes": result.get("notes"),
+                        "limitation": "Missing COEP is not a critical finding for typical apps",
+                    },
+                    affected=probe.get("final_url") or ctx.target_url,
+                )
+            )
+        if verdict == "pass":
+            status, sev = Status.PASS, Severity.INFO
+        else:
+            status, sev = Status.FAIL, Severity.LOW
+        return _enrich(
+            Finding(
+                check_id=self.check_id,
+                title=self.title,
+                status=status,
+                severity=sev,
+                detail="; ".join(result.get("notes") or [str(verdict)]),
+                evidence={"verdict": verdict, "raw": result.get("raw"), "notes": result.get("notes")},
+                affected=probe.get("final_url") or ctx.target_url,
+                remediation="Set Cross-Origin-Embedder-Policy: require-corp when isolation is required.",
+                verification="Optional header — value check only when present.",
+            )
         )
 
 

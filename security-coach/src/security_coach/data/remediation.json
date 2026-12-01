@@ -5,7 +5,7 @@
       "id": "transport.https",
       "title": "Serve over HTTPS",
       "why": "Cleartext HTTP exposes cookies and credentials to network attackers.",
-      "secure_pattern": "Terminate TLS at the edge (CDN/load balancer/nginx) and redirect HTTP\u2192HTTPS. Prefer TLS 1.2+.",
+      "secure_pattern": "Terminate TLS at the edge (CDN/load balancer/nginx) and redirect HTTP→HTTPS. Prefer TLS 1.2+.",
       "verify": "Open the site with https:// and confirm no mixed-content warnings; HSTS should follow.",
       "probe_ids": [
         "transport.https"
@@ -22,7 +22,7 @@
       "frameworks": {},
       "references": [],
       "description": "Serve over HTTPS",
-      "remediation_guidance": "Terminate TLS at the edge (CDN/load balancer/nginx) and redirect HTTP\u2192HTTPS. Prefer TLS 1.2+."
+      "remediation_guidance": "Terminate TLS at the edge (CDN/load balancer/nginx) and redirect HTTP→HTTPS. Prefer TLS 1.2+."
     },
     "transport.hsts": {
       "id": "transport.hsts",
@@ -173,6 +173,25 @@
       "description": "Cross-Origin-Opener-Policy",
       "remediation_guidance": "Cross-Origin-Opener-Policy: same-origin"
     },
+    "headers.coep": {
+      "id": "headers.coep",
+      "title": "Cross-Origin-Embedder-Policy",
+      "why": "Required for cross-origin isolation together with COOP; optional for most apps.",
+      "secure_pattern": "Cross-Origin-Embedder-Policy: require-corp",
+      "verify": "When isolation is required, confirm COEP=require-corp (or credentialless). Missing is N/A for typical apps.",
+      "probe_ids": [
+        "headers.coep"
+      ],
+      "checklist_ids": [
+        46
+      ],
+      "wstg_ids": [],
+      "impact": "Enables cross-origin isolation when paired with COOP.",
+      "frameworks": {},
+      "references": [],
+      "description": "Cross-Origin-Embedder-Policy",
+      "remediation_guidance": "Cross-Origin-Embedder-Policy: require-corp (only when isolation is required)"
+    },
     "headers.corp": {
       "id": "headers.corp",
       "title": "Cross-Origin-Resource-Policy",
@@ -220,7 +239,7 @@
       "title": "Block /.env",
       "why": "Public env files leak secrets and DB URLs.",
       "secure_pattern": "Deny dotfiles at the edge; keep secrets in a secret manager; never deploy .env into web roots.",
-      "verify": "GET /.env returns 404/403 \u2014 never 200.",
+      "verify": "GET /.env returns 404/403 — never 200.",
       "probe_ids": [
         "exposure.env"
       ],
@@ -669,7 +688,7 @@
       "frameworks": {
         "general": "Rate-limit /login by IP+account; alert on bursts; prefer MFA over long lockouts alone."
       },
-      "verify": "After few failed attempts (lab test account only), responses show delay/429/lock \u2014 without locking out unrelated users broadly.",
+      "verify": "After few failed attempts (lab test account only), responses show delay/429/lock — without locking out unrelated users broadly.",
       "references": [
         "WSTG-ATHN-02",
         "OWASP Authentication Cheat Sheet"
@@ -845,7 +864,7 @@
         "WSTG-ATHN-13"
       ],
       "why": "OpenID discovery documents advertise endpoints and capabilities; exposure is often intentional but must be intentional.",
-      "impact": "Aids recon; misconfigured discovery can leak internal issuer URLs (probe is discovery presence only \u2014 not a full OIDC RP test).",
+      "impact": "Aids recon; misconfigured discovery can leak internal issuer URLs (probe is discovery presence only — not a full OIDC RP test).",
       "secure_pattern": "Publish discovery only for public IdPs; keep internal issuers off the internet; validate redirect_uri strictly in the RP.",
       "frameworks": {
         "general": "Review /.well-known/openid-configuration; ensure no internal hostnames in production discovery."
@@ -898,7 +917,7 @@
         "WSTG-SESS-10"
       ],
       "why": "alg=none or unexpected algorithms defeat JWT integrity checks.",
-      "impact": "Forged tokens / authentication bypass (probe is a header/alg hint \u2014 full JWT suite remains Manual).",
+      "impact": "Forged tokens / authentication bypass (probe is a header/alg hint — full JWT suite remains Manual).",
       "secure_pattern": "Allow-list algorithms (e.g. RS256/ES256); reject none; pin expected kid/issuer/audience.",
       "frameworks": {
         "node": "jsonwebtoken verify with algorithms: ['RS256']",
@@ -937,6 +956,674 @@
       ],
       "description": "Invalidate session on logout",
       "remediation_guidance": "Destroy server-side session / denylist JWT jti; clear cookies with matching flags."
+    },
+    "auth.failed_login_once": {
+      "id": "auth.failed_login_once",
+      "title": "Reject invalid credentials without a session",
+      "probe_ids": [
+        "auth.failed_login_once"
+      ],
+      "checklist_ids": [
+        4
+      ],
+      "wstg_ids": [
+        "WSTG-ATHN-01"
+      ],
+      "why": "Wrong-password logins must not issue authenticated sessions.",
+      "impact": "Attackers can obtain sessions without valid credentials.",
+      "secure_pattern": "Return 401/403 without Set-Cookie/Bearer on invalid credentials.",
+      "frameworks": {},
+      "verify": "One wrong-password attempt yields no session material.",
+      "references": [
+        "WSTG-ATHN-01"
+      ],
+      "description": "Reject invalid credentials without a session",
+      "remediation_guidance": "Do not issue cookies/tokens on authentication failure."
+    },
+    "auth.error_disclosure": {
+      "id": "auth.error_disclosure",
+      "title": "Generic authentication errors",
+      "probe_ids": [
+        "auth.error_disclosure"
+      ],
+      "checklist_ids": [
+        12
+      ],
+      "wstg_ids": [
+        "WSTG-ATHN-04"
+      ],
+      "why": "Verbose auth failures leak stack traces, SQL, or filesystem paths.",
+      "impact": "Attackers gain implementation details for further exploitation.",
+      "secure_pattern": "Generic client error; log details server-side only.",
+      "frameworks": {},
+      "verify": "Failed login response bodies lack stack/SQL/path markers.",
+      "references": [
+        "WSTG-ATHN-04"
+      ],
+      "description": "Generic authentication errors",
+      "remediation_guidance": "Return generic authentication failures to clients."
+    },
+    "sess.session_rotation": {
+      "id": "sess.session_rotation",
+      "title": "Rotate session ID on login",
+      "probe_ids": [
+        "sess.session_rotation"
+      ],
+      "checklist_ids": [
+        47
+      ],
+      "wstg_ids": [
+        "WSTG-SESS-01"
+      ],
+      "why": "Reusing a pre-login session ID enables session fixation.",
+      "impact": "Attacker-fixed sessions can inherit authenticated privileges.",
+      "secure_pattern": "Issue a new session identifier after successful authentication.",
+      "frameworks": {},
+      "verify": "Pre-login and post-login session cookie fingerprints differ.",
+      "references": [
+        "WSTG-SESS-01"
+      ],
+      "description": "Rotate session ID on login",
+      "remediation_guidance": "Regenerate session identifiers upon login."
+    },
+    "authz.tenant_isolation": {
+      "id": "authz.tenant_isolation",
+      "title": "Enforce tenant-scoped object access",
+      "probe_ids": [
+        "authz.tenant_isolation"
+      ],
+      "checklist_ids": [
+        5,
+        6
+      ],
+      "wstg_ids": [
+        "WSTG-ATHZ-04"
+      ],
+      "why": "Missing tenant checks allow cross-tenant data access.",
+      "impact": "One tenant can read another tenant's resources.",
+      "secure_pattern": "Authorize using authenticated tenant context, not client-supplied tenant IDs alone.",
+      "frameworks": {},
+      "verify": "Tenant A credentials cannot read Tenant B synthetic objects.",
+      "references": [
+        "WSTG-ATHZ-04"
+      ],
+      "description": "Enforce tenant-scoped object access",
+      "remediation_guidance": "Bind every object query to the caller's tenant server-side."
+    },
+    "api.openapi_inventory": {
+      "id": "api.openapi_inventory",
+      "title": "Maintain accurate OpenAPI inventory",
+      "probe_ids": [
+        "api.openapi_inventory"
+      ],
+      "checklist_ids": [
+        34
+      ],
+      "wstg_ids": [
+        "WSTG-APIT-01"
+      ],
+      "why": "Stale specs hide shadow APIs.",
+      "impact": "Untested endpoints remain unprotected.",
+      "secure_pattern": "Publish complete OpenAPI; remove dead paths.",
+      "frameworks": {},
+      "verify": "Inventory matches deployed API.",
+      "references": [
+        "WSTG-APIT-01"
+      ],
+      "description": "Maintain accurate OpenAPI inventory",
+      "remediation_guidance": "Keep OpenAPI synchronized with production routes."
+    },
+    "api.openapi_auth_enforcement": {
+      "id": "api.openapi_auth_enforcement",
+      "title": "Enforce declared API authentication",
+      "probe_ids": [
+        "api.openapi_auth_enforcement"
+      ],
+      "checklist_ids": [
+        34,
+        5
+      ],
+      "wstg_ids": [
+        "WSTG-APIT-05"
+      ],
+      "why": "Spec security must match runtime.",
+      "impact": "Anonymous access to protected APIs.",
+      "secure_pattern": "Require auth middleware for secured operations.",
+      "frameworks": {},
+      "verify": "Anonymous GET denied on secured ops.",
+      "references": [
+        "WSTG-APIT-05"
+      ],
+      "description": "Enforce declared API authentication",
+      "remediation_guidance": "Bind OpenAPI security schemes to real auth middleware."
+    },
+    "api.openapi_bola": {
+      "id": "api.openapi_bola",
+      "title": "Enforce object-level API authorization",
+      "probe_ids": [
+        "api.openapi_bola"
+      ],
+      "checklist_ids": [
+        5,
+        6
+      ],
+      "wstg_ids": [
+        "WSTG-APIT-02",
+        "WSTG-ATHZ-04"
+      ],
+      "why": "IDOR/BOLA on object paths.",
+      "impact": "Cross-user data disclosure.",
+      "secure_pattern": "Authorize by ownership server-side.",
+      "frameworks": {},
+      "verify": "Role A cannot read Role B synthetic object.",
+      "references": [
+        "WSTG-APIT-02"
+      ],
+      "description": "Enforce object-level API authorization",
+      "remediation_guidance": "Check resource ownership on every object ID access."
+    },
+    "api.openapi_bfla": {
+      "id": "api.openapi_bfla",
+      "title": "Enforce function-level API authorization",
+      "probe_ids": [
+        "api.openapi_bfla"
+      ],
+      "checklist_ids": [
+        9
+      ],
+      "wstg_ids": [
+        "WSTG-APIT-04",
+        "WSTG-ATHZ-03"
+      ],
+      "why": "Missing role checks on admin ops.",
+      "impact": "Privilege escalation.",
+      "secure_pattern": "Role-gate privileged operations.",
+      "frameworks": {},
+      "verify": "Low role denied on admin ops.",
+      "references": [
+        "WSTG-APIT-04"
+      ],
+      "description": "Enforce function-level API authorization",
+      "remediation_guidance": "Authorize each privileged operation by role."
+    },
+    "api.openapi_excess_exposure": {
+      "id": "api.openapi_excess_exposure",
+      "title": "Minimize API response fields",
+      "probe_ids": [
+        "api.openapi_excess_exposure"
+      ],
+      "checklist_ids": [
+        34
+      ],
+      "wstg_ids": [
+        "WSTG-APIT-03"
+      ],
+      "why": "Oversharing sensitive fields.",
+      "impact": "Secret/PII leakage.",
+      "secure_pattern": "DTO allow-lists; strip secrets.",
+      "frameworks": {},
+      "verify": "No secret-named fields in samples.",
+      "references": [
+        "WSTG-APIT-03"
+      ],
+      "description": "Minimize API response fields",
+      "remediation_guidance": "Return only authorized documented fields."
+    },
+    "api.openapi_schema_input": {
+      "id": "api.openapi_schema_input",
+      "title": "Validate request schemas",
+      "probe_ids": [
+        "api.openapi_schema_input"
+      ],
+      "checklist_ids": [
+        34
+      ],
+      "wstg_ids": [
+        "WSTG-APIT-01"
+      ],
+      "why": "Missing required-field validation.",
+      "impact": "Invalid state / bypasses.",
+      "secure_pattern": "Reject incomplete bodies with 400/422.",
+      "frameworks": {},
+      "verify": "Omit required field → 400/422.",
+      "references": [
+        "WSTG-APIT-01"
+      ],
+      "description": "Validate request schemas",
+      "remediation_guidance": "Enforce OpenAPI required properties server-side."
+    },
+    "api.openapi_safe_write": {
+      "id": "api.openapi_safe_write",
+      "title": "Authorize synthetic write operations",
+      "probe_ids": [
+        "api.openapi_safe_write"
+      ],
+      "checklist_ids": [
+        34,
+        9
+      ],
+      "wstg_ids": [
+        "WSTG-APIT-04"
+      ],
+      "why": "Unauthorized mutations.",
+      "impact": "State corruption / privilege abuse.",
+      "secure_pattern": "Role+ownership checks; isolated test writes only.",
+      "frameworks": {},
+      "verify": "Low role denied; cleanup succeeds.",
+      "references": [
+        "WSTG-APIT-04"
+      ],
+      "description": "Authorize synthetic write operations",
+      "remediation_guidance": "Authorize writes; never run destructive tests against production data."
+    },
+    "inj.input_discovery": {
+      "id": "inj.input_discovery",
+      "title": "Maintain an accurate API input inventory",
+      "why": "Unknown inputs cannot be validated.",
+      "impact": "Blind spots for injection and business-logic testing.",
+      "secure_pattern": "Keep OpenAPI/parameters complete; mark auth and write operations.",
+      "verify": "security-coach inject discover --openapi spec.json",
+      "probe_ids": [
+        "inj.input_discovery"
+      ],
+      "checklist_ids": [
+        16
+      ],
+      "wstg_ids": [
+        "WSTG-INJT-04"
+      ],
+      "frameworks": {},
+      "references": [],
+      "description": "Maintain an accurate API input inventory",
+      "remediation_guidance": "Document all inputs; discovery is not a vulnerability by itself."
+    },
+    "inj.sql_indicator": {
+      "id": "inj.sql_indicator",
+      "title": "Use parameterized queries; suppress DB error disclosure",
+      "why": "Untrusted input in SQL strings enables injection and info leak.",
+      "impact": "Data breach / auth bypass risk.",
+      "secure_pattern": "Bound parameters / ORM; generic client errors.",
+      "verify": "Re-run inj.sql_indicator — no SQL signatures on quote probe.",
+      "probe_ids": [
+        "inj.sql_indicator"
+      ],
+      "checklist_ids": [
+        17
+      ],
+      "wstg_ids": [
+        "WSTG-INJT-04"
+      ],
+      "frameworks": {},
+      "references": [
+        "WSTG-INJT-04"
+      ],
+      "description": "Parameterized queries",
+      "remediation_guidance": "Never concatenate untrusted input into SQL."
+    },
+    "inj.nosql_indicator": {
+      "id": "inj.nosql_indicator",
+      "title": "Validate JSON query shapes; reject operator injection",
+      "why": "Operator-like properties can alter query semantics.",
+      "impact": "Unauthorized data access.",
+      "secure_pattern": "Allowlist fields; cast types; disable operator objects in user input.",
+      "verify": "Operator property rejected or ignored without authz impact.",
+      "probe_ids": [
+        "inj.nosql_indicator"
+      ],
+      "checklist_ids": [
+        18
+      ],
+      "wstg_ids": [],
+      "frameworks": {},
+      "references": [],
+      "description": "Validate JSON query shapes",
+      "remediation_guidance": "Do not pass user objects directly into query filters."
+    },
+    "inj.path_traversal_safe": {
+      "id": "inj.path_traversal_safe",
+      "title": "Contain file paths to an allowlisted root",
+      "why": "User filenames can escape intended directories.",
+      "impact": "Sensitive file disclosure.",
+      "secure_pattern": "Resolve + contain under fixture/root; reject .. and absolute paths.",
+      "verify": "Synthetic allow works; traversal-shaped name denied.",
+      "probe_ids": [
+        "inj.path_traversal_safe"
+      ],
+      "checklist_ids": [
+        22
+      ],
+      "wstg_ids": [
+        "WSTG-ATHZ-01"
+      ],
+      "frameworks": {},
+      "references": [],
+      "description": "Path containment",
+      "remediation_guidance": "Never open user paths without normalization and root checks."
+    },
+    "busl.workflow_transition": {
+      "id": "busl.workflow_transition",
+      "title": "Enforce server-side workflow transitions",
+      "why": "Clients must not skip required states.",
+      "impact": "Unauthorized approvals / process bypass.",
+      "secure_pattern": "Server state machine with role checks.",
+      "verify": "Denied transitions rejected under configured policy.",
+      "probe_ids": [
+        "busl.workflow_transition"
+      ],
+      "checklist_ids": [
+        57
+      ],
+      "wstg_ids": [
+        "WSTG-BUSL-01",
+        "WSTG-BUSL-06"
+      ],
+      "frameworks": {},
+      "references": [],
+      "description": "Enforce workflow transitions",
+      "remediation_guidance": "Encode allowed transitions server-side; test with synthetic resources."
+    },
+    "busl.transaction_integrity": {
+      "id": "busl.transaction_integrity",
+      "title": "Recalculate price/quantity server-side",
+      "why": "Client totals/prices are untrusted.",
+      "impact": "Financial integrity loss.",
+      "secure_pattern": "Server authoritative pricing; reject negative quantities.",
+      "verify": "Synthetic negative quantity / price override tests pass policy.",
+      "probe_ids": [
+        "busl.transaction_integrity"
+      ],
+      "checklist_ids": [
+        57
+      ],
+      "wstg_ids": [
+        "WSTG-BUSL-03"
+      ],
+      "frameworks": {},
+      "references": [],
+      "description": "Transaction integrity",
+      "remediation_guidance": "Never trust client price/total; no real payment tests in Coach."
+    },
+    "busl.replay_idempotency": {
+      "id": "busl.replay_idempotency",
+      "title": "Honor idempotency keys for mutating operations",
+      "why": "Duplicate submits can create duplicate side effects.",
+      "impact": "Duplicate orders / inventory drain.",
+      "secure_pattern": "Idempotency-Key store; return same resource or reject duplicate.",
+      "verify": "Two synthetic posts with same key yield policy-compliant result.",
+      "probe_ids": [
+        "busl.replay_idempotency"
+      ],
+      "checklist_ids": [
+        57
+      ],
+      "wstg_ids": [
+        "WSTG-BUSL-05"
+      ],
+      "frameworks": {},
+      "references": [],
+      "description": "Idempotency",
+      "remediation_guidance": "Missing idempotency is not always a vuln — assess impact with policy."
+    },
+    "busl.multistep_ownership": {
+      "id": "busl.multistep_ownership",
+      "title": "Preserve ownership across multi-step workflows",
+      "why": "Step N may be invoked by another principal.",
+      "impact": "Horizontal privilege escalation.",
+      "secure_pattern": "Re-check owner/tenant/role on every step; SoD where required.",
+      "verify": "Cross-owner modify denied on synthetic resource.",
+      "probe_ids": [
+        "busl.multistep_ownership"
+      ],
+      "checklist_ids": [
+        57
+      ],
+      "wstg_ids": [
+        "WSTG-BUSL-01",
+        "WSTG-BUSL-02"
+      ],
+      "frameworks": {},
+      "references": [],
+      "description": "Multi-step ownership",
+      "remediation_guidance": "Authorize each step; clean up synthetic test resources."
+    },
+    "browser.discovery": {
+      "id": "browser.discovery",
+      "title": "Bounded HTML discovery of links/forms/scripts — not full crawl.",
+      "why": "Client-side weakness.",
+      "impact": "Browser-context compromise / info exposure.",
+      "secure_pattern": "Encode untrusted HTML; validate origins; avoid sensitive storage keys.",
+      "verify": "Re-run browser.discovery with --allow-browser on synthetic fixture.",
+      "probe_ids": [
+        "browser.discovery"
+      ],
+      "checklist_ids": [
+        19
+      ],
+      "wstg_ids": [
+        "WSTG-CLNT-01"
+      ],
+      "frameworks": {},
+      "references": [
+        "WSTG-CLNT-01"
+      ],
+      "description": "browser.discovery",
+      "remediation_guidance": "Fix unsafe sinks / encode output; do not store secrets in web storage."
+    },
+    "browser.dom_xss_marker": {
+      "id": "browser.dom_xss_marker",
+      "title": "Inert marker HTML context + optional source/sink co-occurrence.",
+      "why": "Client-side weakness.",
+      "impact": "Browser-context compromise / info exposure.",
+      "secure_pattern": "Encode untrusted HTML; validate origins; avoid sensitive storage keys.",
+      "verify": "Re-run browser.dom_xss_marker with --allow-browser on synthetic fixture.",
+      "probe_ids": [
+        "browser.dom_xss_marker"
+      ],
+      "checklist_ids": [
+        19
+      ],
+      "wstg_ids": [
+        "WSTG-CLNT-01"
+      ],
+      "frameworks": {},
+      "references": [
+        "WSTG-CLNT-01"
+      ],
+      "description": "browser.dom_xss_marker",
+      "remediation_guidance": "Fix unsafe sinks / encode output; do not store secrets in web storage."
+    },
+    "browser.html_injection": {
+      "id": "browser.html_injection",
+      "title": "Angle-bracket inert marker encoding vs raw reflection.",
+      "why": "Client-side weakness.",
+      "impact": "Browser-context compromise / info exposure.",
+      "secure_pattern": "Encode untrusted HTML; validate origins; avoid sensitive storage keys.",
+      "verify": "Re-run browser.html_injection with --allow-browser on synthetic fixture.",
+      "probe_ids": [
+        "browser.html_injection"
+      ],
+      "checklist_ids": [
+        19
+      ],
+      "wstg_ids": [
+        "WSTG-CLNT-03"
+      ],
+      "frameworks": {},
+      "references": [
+        "WSTG-CLNT-03"
+      ],
+      "description": "browser.html_injection",
+      "remediation_guidance": "Fix unsafe sinks / encode output; do not store secrets in web storage."
+    },
+    "browser.storage_keys": {
+      "id": "browser.storage_keys",
+      "title": "Storage key names only (script heuristics and/or Playwright keys).",
+      "why": "Client-side weakness.",
+      "impact": "Browser-context compromise / info exposure.",
+      "secure_pattern": "Encode untrusted HTML; validate origins; avoid sensitive storage keys.",
+      "verify": "Re-run browser.storage_keys with --allow-browser on synthetic fixture.",
+      "probe_ids": [
+        "browser.storage_keys"
+      ],
+      "checklist_ids": [
+        68
+      ],
+      "wstg_ids": [
+        "WSTG-CLNT-11"
+      ],
+      "frameworks": {},
+      "references": [
+        "WSTG-CLNT-11"
+      ],
+      "description": "browser.storage_keys",
+      "remediation_guidance": "Fix unsafe sinks / encode output; do not store secrets in web storage."
+    },
+    "browser.postmessage": {
+      "id": "browser.postmessage",
+      "title": "Inline message listeners + origin-check / wildcard heuristics.",
+      "why": "Client-side weakness.",
+      "impact": "Browser-context compromise / info exposure.",
+      "secure_pattern": "Encode untrusted HTML; validate origins; avoid sensitive storage keys.",
+      "verify": "Re-run browser.postmessage with --allow-browser on synthetic fixture.",
+      "probe_ids": [
+        "browser.postmessage"
+      ],
+      "checklist_ids": [],
+      "wstg_ids": [
+        "WSTG-CLNT-10"
+      ],
+      "frameworks": {},
+      "references": [
+        "WSTG-CLNT-10"
+      ],
+      "description": "browser.postmessage",
+      "remediation_guidance": "Fix unsafe sinks / encode output; do not store secrets in web storage."
+    },
+    "browser.csp_effective": {
+      "id": "browser.csp_effective",
+      "title": "CSP header/meta presence correlation — not bypass proof.",
+      "why": "Client-side weakness.",
+      "impact": "Browser-context compromise / info exposure.",
+      "secure_pattern": "Encode untrusted HTML; validate origins; avoid sensitive storage keys.",
+      "verify": "Re-run browser.csp_effective with --allow-browser on synthetic fixture.",
+      "probe_ids": [
+        "browser.csp_effective"
+      ],
+      "checklist_ids": [],
+      "wstg_ids": [
+        "WSTG-CONF-10"
+      ],
+      "frameworks": {},
+      "references": [
+        "WSTG-CONF-10"
+      ],
+      "description": "browser.csp_effective",
+      "remediation_guidance": "Fix unsafe sinks / encode output; do not store secrets in web storage."
+    },
+    "browser.sourcemap_exposure": {
+      "id": "browser.sourcemap_exposure",
+      "title": "sourceMappingURL references in inline scripts.",
+      "why": "Client-side weakness.",
+      "impact": "Browser-context compromise / info exposure.",
+      "secure_pattern": "Encode untrusted HTML; validate origins; avoid sensitive storage keys.",
+      "verify": "Re-run browser.sourcemap_exposure with --allow-browser on synthetic fixture.",
+      "probe_ids": [
+        "browser.sourcemap_exposure"
+      ],
+      "checklist_ids": [],
+      "wstg_ids": [
+        "WSTG-INFO-05"
+      ],
+      "frameworks": {},
+      "references": [
+        "WSTG-INFO-05"
+      ],
+      "description": "browser.sourcemap_exposure",
+      "remediation_guidance": "Fix unsafe sinks / encode output; do not store secrets in web storage."
+    },
+    "browser.open_redirect": {
+      "id": "browser.open_redirect",
+      "title": "location.* sources and optional redirect param reflection.",
+      "why": "Client-side weakness.",
+      "impact": "Browser-context compromise / info exposure.",
+      "secure_pattern": "Encode untrusted HTML; validate origins; avoid sensitive storage keys.",
+      "verify": "Re-run browser.open_redirect with --allow-browser on synthetic fixture.",
+      "probe_ids": [
+        "browser.open_redirect"
+      ],
+      "checklist_ids": [],
+      "wstg_ids": [
+        "WSTG-CLNT-04"
+      ],
+      "frameworks": {},
+      "references": [
+        "WSTG-CLNT-04"
+      ],
+      "description": "browser.open_redirect",
+      "remediation_guidance": "Fix unsafe sinks / encode output; do not store secrets in web storage."
+    },
+    "browser.websocket": {
+      "id": "browser.websocket",
+      "title": "WebSocket URL/scheme discovery; cleartext ws FAIL.",
+      "why": "Client-side weakness.",
+      "impact": "Browser-context compromise / info exposure.",
+      "secure_pattern": "Prefer wss://; validate WebSocket origins; scope Service Workers tightly; do not embed secrets in WASM.",
+      "verify": "Re-run browser.websocket with --allow-browser on synthetic fixture.",
+      "probe_ids": [
+        "browser.websocket"
+      ],
+      "checklist_ids": [],
+      "wstg_ids": [
+        "WSTG-CLNT-09"
+      ],
+      "frameworks": {},
+      "references": [
+        "WSTG-CLNT-09"
+      ],
+      "description": "browser.websocket",
+      "remediation_guidance": "Review discovered client artifacts; do not treat discovery as full assurance."
+    },
+    "browser.service_worker": {
+      "id": "browser.service_worker",
+      "title": "Service Worker register/scope/cache indicators.",
+      "why": "Client-side weakness.",
+      "impact": "Browser-context compromise / info exposure.",
+      "secure_pattern": "Prefer wss://; validate WebSocket origins; scope Service Workers tightly; do not embed secrets in WASM.",
+      "verify": "Re-run browser.service_worker with --allow-browser on synthetic fixture.",
+      "probe_ids": [
+        "browser.service_worker"
+      ],
+      "checklist_ids": [],
+      "wstg_ids": [
+        "WSTG-CLNT-18"
+      ],
+      "frameworks": {},
+      "references": [
+        "WSTG-CLNT-18"
+      ],
+      "description": "browser.service_worker",
+      "remediation_guidance": "Review discovered client artifacts; do not treat discovery as full assurance."
+    },
+    "browser.wasm_recon": {
+      "id": "browser.wasm_recon",
+      "title": "WASM URL/API discovery without execution.",
+      "why": "Client-side weakness.",
+      "impact": "Browser-context compromise / info exposure.",
+      "secure_pattern": "Prefer wss://; validate WebSocket origins; scope Service Workers tightly; do not embed secrets in WASM.",
+      "verify": "Re-run browser.wasm_recon with --allow-browser on synthetic fixture.",
+      "probe_ids": [
+        "browser.wasm_recon"
+      ],
+      "checklist_ids": [],
+      "wstg_ids": [
+        "WSTG-WASM-01"
+      ],
+      "frameworks": {},
+      "references": [
+        "WSTG-WASM-01"
+      ],
+      "description": "browser.wasm_recon",
+      "remediation_guidance": "Review discovered client artifacts; do not treat discovery as full assurance."
     }
   },
   "note": "Remediation catalog: every probe should have an entry. Pass requires evidence."

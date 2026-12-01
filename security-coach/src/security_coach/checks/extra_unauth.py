@@ -9,6 +9,7 @@ from ..models import ExecutionMode, Finding, Severity, Status
 from ..probes.http import probe_url, scoped_request
 from ._meta import map_for
 from .base import CheckContext, CheckSpec, register
+from .eval_policy import evaluate_cache_control
 
 
 def _enrich(finding: Finding) -> Finding:
@@ -51,23 +52,31 @@ class CacheControlCheck:
                     affected=ctx.target_url,
                 )
             )
-        cc = ((probe.get("security_headers") or {}).get("cache-control") or "").lower()
-        pragma = ((probe.get("security_headers") or {}).get("pragma") or "").lower()
-        if "no-store" in cc or "no-cache" in cc or pragma == "no-cache":
-            status, detail = Status.PASS, "Cache-Control/Pragma discourages storing sensitive responses"
-        elif cc:
-            status, detail = Status.PASS, f"Cache-Control present ({cc[:80]})"
+        cc = (probe.get("security_headers") or {}).get("cache-control")
+        pragma = (probe.get("security_headers") or {}).get("pragma")
+        result = evaluate_cache_control(cc, pragma=pragma)
+        verdict = result.get("verdict")
+        if verdict == "na":
+            status, sev = Status.NA, Severity.INFO
+        elif verdict == "weak":
+            # Public-sample cacheability is informational Fail (not auth-session proof)
+            status, sev = Status.FAIL, Severity.LOW
         else:
-            # Absence on public marketing pages is N/A, not Fail
-            status, detail = Status.NA, "No Cache-Control on public document (informational)"
+            status, sev = Status.PASS, Severity.INFO
         return _enrich(
             Finding(
                 check_id=self.check_id,
                 title=self.title,
                 status=status,
-                severity=Severity.INFO,
-                detail=detail,
-                evidence={"cache-control": cc or None, "pragma": pragma or None},
+                severity=sev,
+                detail="; ".join(result.get("notes") or [str(verdict)]),
+                evidence={
+                    "verdict": verdict,
+                    "cache-control": cc,
+                    "pragma": pragma,
+                    "directives": result.get("directives"),
+                    "limitation": result.get("limitation"),
+                },
                 affected=probe.get("final_url") or ctx.target_url,
                 remediation=self.spec.remediation,
                 verification=self.spec.verification,
@@ -238,10 +247,19 @@ class StackTraceLeakCheck:
                 "at com.",
                 "exception in thread",
                 "django.core.exceptions",
+                "werkzeug.debug",
                 "werkzeug",
                 "sqlalchemy.exc",
                 "ora-",
                 "pg::",
+                "mysql error",
+                "odbc sql server driver",
+                "system.nullreferenceexception",
+                "fatal error:",
+                "x-debug-token",
+                "/var/www/",
+                "/home/",
+                "c:\\users\\",
             )
             if m in body
         ]

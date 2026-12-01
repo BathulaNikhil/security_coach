@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass
 from typing import Any, Callable
 
 RuleFn = Callable[..., list[Any]]
@@ -148,13 +148,14 @@ def _ensure_builtin_rules() -> None:
     )
     # Python
     for rid, name, cat, cwe, controls in (
-        ("static.python.sql_injection", "Python SQL injection (string-built queries)", "injection", "CWE-89", ("checklist.16", "wstg.WSTG-INJT-05")),
-        ("static.python.command_injection", "Python command injection", "injection", "CWE-78", ("checklist.17", "wstg.WSTG-INJT-12")),
-        ("static.python.unsafe_deserialize", "Python unsafe deserialization", "deserialization", "CWE-502", ("checklist.52",)),
-        ("static.python.path_traversal", "Python path traversal", "file_handling", "CWE-22", ("checklist.18",)),
+        ("static.python.sql_injection", "Python SQL injection (string-built queries)", "injection", "CWE-89", ("checklist.17", "wstg.WSTG-INJT-04")),
+        ("static.python.command_injection", "Python command injection", "injection", "CWE-78", ("checklist.52", "wstg.WSTG-INJT-11")),
+        ("static.python.unsafe_deserialize", "Python unsafe deserialization", "deserialization", "CWE-502", ("checklist.53",)),
+        ("static.python.path_traversal", "Python path traversal", "file_handling", "CWE-22", ("checklist.22",)),
+        ("static.python.ssti", "Python server-side template injection", "injection", "CWE-1336", ("checklist.16", "wstg.WSTG-INJT-17")),
         ("static.python.weak_hash", "Python weak password hashing", "cryptography", "CWE-328", ("checklist.4",)),
         ("static.python.debug_true", "Django/Flask debug enabled", "configuration", "CWE-489", ("checklist.46",)),
-        ("static.python.ssrf_urlopen", "Python SSRF-prone URL open", "ssrf", "CWE-918", ("wstg.WSTG-INJT-19",)),
+        ("static.python.ssrf_urlopen", "Python SSRF-prone URL open", "ssrf", "CWE-918", ("wstg.WSTG-INJT-18",)),
     ):
         register_rule(
             StaticRule(
@@ -176,12 +177,12 @@ def _ensure_builtin_rules() -> None:
         )
     # JavaScript / TypeScript
     for rid, name, cat, cwe, controls in (
-        ("static.js.sql_injection", "JS SQL string concatenation", "injection", "CWE-89", ("checklist.16",)),
-        ("static.js.command_injection", "JS child_process injection", "injection", "CWE-78", ("checklist.17",)),
+        ("static.js.sql_injection", "JS SQL string concatenation", "injection", "CWE-89", ("checklist.17", "wstg.WSTG-INJT-04")),
+        ("static.js.command_injection", "JS child_process injection", "injection", "CWE-78", ("checklist.52", "wstg.WSTG-INJT-11")),
         ("static.js.xss_innerhtml", "Unsafe innerHTML / document.write", "injection", "CWE-79", ("checklist.19", "wstg.WSTG-CLNT-01")),
         ("static.js.eval", "Use of eval / new Function", "injection", "CWE-95", ("checklist.19",)),
         ("static.js.jwt_none", "JWT algorithm none / missing verify", "authentication", "CWE-347", ("checklist.5",)),
-        ("static.js.path_traversal", "JS path traversal via user path", "file_handling", "CWE-22", ("checklist.18",)),
+        ("static.js.path_traversal", "JS path traversal via user path", "file_handling", "CWE-22", ("checklist.22",)),
     ):
         register_rule(
             StaticRule(

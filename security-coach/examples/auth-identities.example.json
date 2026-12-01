@@ -1,0 +1,38 @@
+{
+  "authorized_test_accounts": true,
+  "login_url": "/api/login",
+  "logout_url": "/api/logout",
+  "protected_url": "/api/me",
+  "admin_url": "/admin",
+  "object_url_template": "/api/object/{id}",
+  "tenant_object_url_template": "/api/tenants/{tenant_id}/objects/{id}",
+  "object_id_b": "synthetic-object-b",
+  "tenant_id_a": "tenant-a",
+  "tenant_id_b": "tenant-b",
+  "auth": {
+    "username": "REPLACE_WITH_TEST_USER",
+    "password": "REPLACE_VIA_ENV_SECURITY_COACH_AUTH_PASS"
+  },
+  "identities": {
+    "a": {
+      "identity_id": "test-user-a",
+      "role": "standard",
+      "tenant_id": "tenant-a",
+      "token": "REPLACE_ROLE_A_TOKEN",
+      "capabilities": ["read_own"],
+      "test_environment": true
+    },
+    "b": {
+      "identity_id": "test-user-b",
+      "role": "standard",
+      "tenant_id": "tenant-b",
+      "object_id": "synthetic-object-b",
+      "token": "REPLACE_ROLE_B_TOKEN",
+      "test_environment": true
+    }
+  },
+  "tenants": {
+    "tenant-a": { "label": "Synthetic tenant A" },
+    "tenant-b": { "label": "Synthetic tenant B" }
+  }
+}

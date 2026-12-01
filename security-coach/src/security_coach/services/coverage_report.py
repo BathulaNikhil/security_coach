@@ -173,9 +173,77 @@ def build_coverage_report(
             "by_result": evaluated.get("by_result"),
         }
 
+    # Distinct honesty axes — never collapse into one coverage %
+    theoretical_feasibility = {
+        "axis": "theoretical_feasibility",
+        "definition": (
+            "What could be automated in principle (feasibility registry / design intent). "
+            "Not proof that a probe exists or that an assessment validated the control."
+        ),
+        "source": "automation_feasibility registry when present",
+        "note": "Do not equate feasibility with implemented probes or validated assessment coverage.",
+    }
+    try:
+        from security_coach.automation_feasibility import validate_automation_feasibility
+        from security_coach.catalog import load_automation_feasibility
+
+        raw_feas = load_automation_feasibility()
+        feas_val = validate_automation_feasibility(raw_feas)
+        theoretical_feasibility["feasibility_counts"] = feas_val.get("feasibility_counts") or (
+            raw_feas.get("feasibility_counts") if isinstance(raw_feas, dict) else {}
+        )
+        theoretical_feasibility["control_rows"] = feas_val.get("control_count")
+        theoretical_feasibility["registry_ok"] = bool(feas_val.get("ok"))
+    except Exception as exc:  # pragma: no cover - optional registry
+        theoretical_feasibility["load_error"] = str(exc)[:160]
+
+    implemented_probes = {
+        "axis": "implemented_probes",
+        "definition": (
+            "Concrete dynamic check_ids / static rule_ids wired into engines and mapped to controls."
+        ),
+        "controls_with_dynamic_refs": dyn_any,
+        "controls_with_static_refs": static_any,
+        "probe_mappings": validation.get("check_map_entries"),
+        "note": "Implemented ≠ every run validates those controls for a given target.",
+    }
+
+    automation_classification = {
+        "axis": "automation_classification",
+        "definition": (
+            "Catalog honesty labels AUTOMATED/PARTIAL/MANUAL/UNSUPPORTED on control intelligence rows."
+        ),
+        "AUTOMATED": auto_levels.get(AUTOMATION_AUTOMATED, 0),
+        "PARTIAL": auto_levels.get(AUTOMATION_PARTIAL, 0),
+        "MANUAL": auto_levels.get(AUTOMATION_MANUAL, 0),
+        "UNSUPPORTED": unsupported,
+        "note": "Classification is registry metadata — not a measured pass rate from a lab run.",
+    }
+
+    validated_assessment_coverage = {
+        "axis": "validated_assessment_coverage",
+        "definition": (
+            "Per-assessment evaluator outcomes when assessment_id is supplied "
+            "(PASS/FAIL/NA/MANUAL with evidence rules). Absent assessment_id ⇒ not measured."
+        ),
+        "assessment_id": assessment_id,
+        "measured": assessment_block is not None,
+        "results": assessment_block,
+        "note": "Never invent validated coverage from catalog percentages alone.",
+    }
+
     report: dict[str, Any] = {
         "ok": True,
+        "schema_note": "Phase 25 metric axes — theoretical_feasibility ≠ implemented_probes ≠ "
+        "automation_classification ≠ validated_assessment_coverage",
+        "metric_axes": {
+            "theoretical_feasibility": theoretical_feasibility,
+            "implemented_probes": implemented_probes,
+            "automation_classification": automation_classification,
+            "validated_assessment_coverage": validated_assessment_coverage,
+        },
         "total_controls": total,
+        # Back-compat key (same counts as automation_classification axis)
         "automation_classification": {
             "AUTOMATED": auto_levels.get(AUTOMATION_AUTOMATED, 0),
             "PARTIAL": auto_levels.get(AUTOMATION_PARTIAL, 0),
@@ -201,6 +269,8 @@ def build_coverage_report(
         "limitations": [
             "206 catalog entries ≠ 206 automated controls",
             "Separate metric axes must not be collapsed into one coverage %",
+            "theoretical_feasibility ≠ implemented_probes ≠ automation_classification ≠ validated coverage",
+            "Workspace isolation remains directory_copy unless OS sandbox tooling is explicitly enabled",
         ],
     }
 

@@ -27,10 +27,13 @@ def _enrich(finding: Finding) -> Finding:
     return finding
 
 
-# Bounded, non-destructive candidate paths (GET only).
+# Bounded, non-destructive candidate paths (GET only). No recursive crawling.
 _SENSITIVE_PATHS = (
     "/.git/HEAD",
+    "/.git/config",
     "/.svn/entries",
+    "/.env",
+    "/.DS_Store",
     "/backup.zip",
     "/backup.tar.gz",
     "/db.sql",
@@ -45,6 +48,10 @@ _SENSITIVE_PATHS = (
     "/wp-admin/",
     "/config.json",
     "/web.config",
+    "/swagger.json",
+    "/openapi.json",
+    "/api-docs",
+    "/graphql",
 )
 
 
@@ -88,20 +95,43 @@ class TechFingerprintCheck:
             "server": headers.get("server"),
             "x-powered-by": headers.get("x-powered-by"),
         }
-        # Lightweight body markers (informational only)
-        markers = [
-            name
-            for name, token in (
-                ("wordpress", "wp-content"),
-                ("django", "csrfmiddlewaretoken"),
-                ("rails", "rails"),
-                ("next", "__next"),
-                ("angular", "ng-version"),
-                ("react", "data-reactroot"),
+        # Lightweight body markers with confidence (informational only)
+        marker_hits: list[dict] = []
+        for name, token, confidence in (
+            ("wordpress", "wp-content", "medium"),
+            ("django", "csrfmiddlewaretoken", "high"),
+            ("rails", "data-turbo", "medium"),
+            ("next", "__next", "medium"),
+            ("angular", "ng-version", "high"),
+            ("react", "data-reactroot", "medium"),
+        ):
+            if token in body:
+                marker_hits.append({"name": name, "token": token, "confidence": confidence})
+        versioned_banner = bool(
+            signals.get("server") and re.search(r"\d+\.\d+", str(signals.get("server") or ""))
+        )
+        fingerprints = []
+        if signals.get("server"):
+            fingerprints.append(
+                {
+                    "kind": "server_header",
+                    "value": signals["server"],
+                    "confidence": "high" if versioned_banner else "low",
+                    "note": "Banner alone is not a framework version claim"
+                    if not versioned_banner
+                    else "Versioned Server banner increases fingerprint risk",
+                }
             )
-            if token in body
-        ]
-        exposed = bool(signals.get("server")) or bool(markers)
+        for m in marker_hits:
+            fingerprints.append(
+                {
+                    "kind": "body_marker",
+                    "name": m["name"],
+                    "confidence": m["confidence"],
+                    "evidence_token": m["token"],
+                }
+            )
+        exposed = bool(fingerprints)
         return _enrich(
             Finding(
                 check_id=self.check_id,
@@ -113,7 +143,13 @@ class TechFingerprintCheck:
                     if exposed
                     else "No obvious server/framework fingerprint in sampled response"
                 ),
-                evidence={"signals": signals, "body_markers": markers, "status": root.get("status")},
+                evidence={
+                    "signals": signals,
+                    "body_markers": [m["name"] for m in marker_hits],
+                    "fingerprints": fingerprints,
+                    "status": root.get("status"),
+                    "limitation": "Weak banner hints do not claim a specific framework version",
+                },
                 checklist_ids=[65],
                 wstg_ids=["WSTG-INFO-02", "WSTG-INFO-08"],
                 execution_mode=ExecutionMode.AUTOMATED.value,

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "security-coach"
-version = "0.8.0"
+version = "0.8.1"
 description = "206-point website security assessment toolkit (70 checklist + 136 OWASP WSTG) — CLI and Cursor MCP."
 readme = "README.md"
 license = "MIT"
@@ -39,6 +39,9 @@ dev = [
   "pytest>=8.0",
   "ruff>=0.6",
   "build>=1.2",
+]
+browser = [
+  "playwright>=1.40,<2",
 ]
 
 # Populate Homepage / Repository / Issues with the public forge URL before PyPI publish.

@@ -78,6 +78,11 @@ def load_remediation() -> Any:
     return load_json_cached("remediation.json")
 
 
+def load_automation_feasibility() -> Any:
+    """Phase 12 feasibility registry (theoretical automation capacity; not live honesty)."""
+    return load_json_cached("automation-feasibility.json")
+
+
 def clear_catalog_cache() -> None:
     load_json_cached.cache_clear()
 

@@ -54,8 +54,6 @@ def compare_risk_snapshots(
                     }
                 )
 
-    old_corr = {c.get("correlation_id") for c in (old_snap.get("correlations") or []) if c.get("correlation_id")}
-    new_corr = {c.get("correlation_id") for c in (new_snap.get("correlations") or []) if c.get("correlation_id")}
     # Correlation ids are UUIDs per run — compare by relationship signature instead
     def sig(c: dict[str, Any]) -> str:
         ids = tuple(sorted(c.get("finding_ids") or []))

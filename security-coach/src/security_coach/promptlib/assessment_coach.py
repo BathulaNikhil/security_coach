@@ -52,11 +52,11 @@ def build_run_206_assessment(target_url: str) -> str:
     ctx = PromptContext(target_url=target_url)
     body = f"""
 ## Goal
-Harden `{target_url}` toward badge Secured (all applicable controls Pass or justified N/A).
+Harden `{ctx.target_url}` toward badge Secured (all applicable controls Pass or justified N/A).
 Secured is computed only by Security Coach status services — never invent it.
 
 ## Loop
-1. `security_coach_assess_url(target_url=..., authorization_confirmed=true, profile='comprehensive')`
+1. `security_coach_assess_url(target_url=..., authorization_confirmed=true, profile='comprehensive')` — must pass authorization_confirmed=true (omit does not grant permission)
    (or assess_repo / assess_project when appropriate)
 2. `security_coach_get_status` + `security_coach_get_fix_queue` + `security_coach_get_remediation_priorities`
 3. For each priority item: remediation tools → apply fix → `security_coach_verify_finding` /

@@ -31,6 +31,7 @@ _STANDARD_EXTRA: frozenset[str] = frozenset(
     {
         "headers.coop",
         "headers.corp",
+        "headers.coep",
         "headers.cors_wildcard",
         "config.cors_preflight",
         "config.http_methods",

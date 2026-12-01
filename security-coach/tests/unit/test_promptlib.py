@@ -78,6 +78,9 @@ def test_canonical_tools_match_mcp_phase_lists():
         + mcp_server.list_phase5_tool_names()
         + mcp_server.list_phase6_tool_names()
         + mcp_server.list_phase7_tool_names()
+        + mcp_server.list_phase18_tool_names()
+        + mcp_server.list_phase19_tool_names()
+        + mcp_server.list_phase20_tool_names()
     )
     assert set(ALL_CANONICAL) == live
 
@@ -145,6 +148,6 @@ def test_no_fabricated_cve_instruction():
 
 def test_mcp_server_still_imports():
     # Ensure FastMCP app constructs after promptlib wiring
-    assert mcp_server.VERSION == "0.8.0"
+    assert mcp_server.VERSION == "0.8.1"
     assert callable(mcp_server.harden_finding)
     assert "security_coach_" in mcp_server.harden_finding("f1", "node")

@@ -7,6 +7,7 @@ from urllib.parse import urlparse
 from ..models import Finding, Severity, Status
 from ..probes.http import probe_url
 from .base import CheckContext, register
+from .eval_policy import evaluate_hsts
 from ._meta import map_for
 
 
@@ -120,42 +121,38 @@ class HstsCheck:
                 )
             )
         hsts = (probe.get("security_headers") or {}).get("strict-transport-security")
-        if hsts:
-            import re
-
-            m = re.search(r"max-age\s*=\s*(\d+)", hsts, re.I)
-            max_age = int(m.group(1)) if m else 0
-            if max_age < 1:
-                return _enrich(
-                    Finding(
-                        check_id=self.check_id,
-                        title=self.title,
-                        status=Status.FAIL,
-                        severity=Severity.MEDIUM,
-                        detail="HSTS present but max-age missing or zero",
-                        evidence={"strict-transport-security": hsts, "max_age": max_age},
-                        affected=probe.get("final_url") or ctx.target_url,
-                    )
-                )
-            return _enrich(
-                Finding(
-                    check_id=self.check_id,
-                    title=self.title,
-                    status=Status.PASS,
-                    severity=Severity.INFO,
-                    detail=f"HSTS present (max-age={max_age})",
-                    evidence={"strict-transport-security": hsts, "max_age": max_age},
-                    affected=probe.get("final_url") or ctx.target_url,
-                )
-            )
+        result = evaluate_hsts(hsts)
+        verdict = result.get("verdict")
+        if verdict == "pass":
+            status, sev = Status.PASS, Severity.INFO
+            detail = "; ".join(result.get("notes") or ["HSTS purposeful"])
+        elif verdict in ("weak", "malformed", "missing"):
+            status, sev = Status.FAIL, Severity.MEDIUM
+            detail = "; ".join(result.get("notes") or [str(verdict)])
+        else:
+            status, sev = Status.FAIL, Severity.MEDIUM
+            detail = "; ".join(result.get("notes") or ["HSTS evaluation failed"])
         return _enrich(
             Finding(
                 check_id=self.check_id,
                 title=self.title,
-                status=Status.FAIL,
-                severity=Severity.MEDIUM,
-                detail="Missing Strict-Transport-Security on HTTPS response",
-                evidence={"status": probe.get("status")},
+                status=status,
+                severity=sev,
+                detail=detail,
+                evidence={
+                    "verdict": verdict,
+                    "max_age": result.get("max_age"),
+                    "include_subdomains": result.get("include_subdomains"),
+                    "preload": result.get("preload"),
+                    "notes": result.get("notes"),
+                    "limitation": result.get("limitation"),
+                    "status": probe.get("status"),
+                },
                 affected=probe.get("final_url") or ctx.target_url,
+                remediation=(
+                    "Set Strict-Transport-Security with max-age>=15552000 and "
+                    "includeSubDomains once HTTPS is universal."
+                ),
+                verification="Confirm HSTS directives on the HTTPS document response.",
             )
         )

@@ -6,7 +6,7 @@ from datetime import datetime, timezone
 from typing import Any
 from uuid import uuid4
 
-from security_coach.models import Assessment, Finding
+from security_coach.models import Assessment
 from security_coach.risk.attack_path_intel import build_attack_paths
 from security_coach.risk.confidence import evaluate_confidence
 from security_coach.risk.correlation import correlate_findings

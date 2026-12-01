@@ -70,13 +70,13 @@ def _allow_private() -> bool:
 @contextmanager
 def private_targets_allowed(enabled: bool = False) -> Iterator[None]:
     """
-    When enabled=True, force-allow private/loopback for this call.
-    When enabled=False, leave default policy (private allowed unless DENY_PRIVATE).
+    Force private/loopback policy for this call stack.
+
+    enabled=True  → allow private/loopback even if SECURITY_COACH_DENY_PRIVATE=1
+    enabled=False → deny private/loopback for this call (honors --no-allow-private /
+                    allow_private=False), regardless of ambient default-allow
     """
-    if not enabled:
-        yield
-        return
-    token = _allow_private_override.set(True)
+    token = _allow_private_override.set(bool(enabled))
     try:
         yield
     finally:

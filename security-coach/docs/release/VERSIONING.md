@@ -8,7 +8,9 @@
   - **MINOR** — new tools/commands, schema migrations with upgrade, new probes or static rules (behavior additions).
   - **PATCH** — bug fixes, docs, performance; no breaking contract changes.
 
-**Current line:** `0.8.0` Beta (Phase 8 RC) in `pyproject.toml`. First PyPI publish remains a **manual** orchestrator action — see `RELEASE_CHECKLIST.md`.
+**Current line:** `0.8.1` Beta in `pyproject.toml`. First PyPI publish remains a **manual** orchestrator action — see `RELEASE_CHECKLIST.md`.
+
+**Release candidate (Phase 26):** keep package version **`0.8.1`** (Beta classifier). Proposed git tag on approval only: **`v0.8.1-rc1`**. Do **not** apply PEP 440 `0.8.1rc1` unless explicitly approved for TestPyPI.
 
 Consumers should pin `security-coach==<version>` in automation; do not assume `main` is stable.
 
@@ -24,7 +26,7 @@ Consumers should pin `security-coach==<version>` in automation; do not assume `m
 |-------|----------|---------|
 | `ENGINE_VERSION` | `core/lifecycle.py` | Assessment engine generation |
 | `CATALOG_VERSION` | `core/lifecycle.py` | Bundled 206 catalog bundle id |
-| `SCHEMA_VERSION` | `storage/migrations.py` | SQLite schema (currently **4**) |
+| `SCHEMA_VERSION` | `storage/migrations.py` | SQLite schema (currently **10**) |
 | `SCORING_MODEL_VERSION` | `risk/scoring.py` | Risk model id (`risk-v1`) |
 
 Bump these only when behavior or storage changes; document in `CHANGELOG.md`.

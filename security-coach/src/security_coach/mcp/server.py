@@ -82,7 +82,7 @@ mcp = FastMCP(
     transport_security=_http_transport_security(),
 )
 
-VERSION = "0.8.0"
+VERSION = "0.8.1"
 
 
 def _lookup_procedure(catalog_ref: str) -> dict[str, Any] | None:
@@ -127,7 +127,7 @@ def _lookup_procedure(catalog_ref: str) -> dict[str, Any] | None:
 def security_coach_assess_url(
     target_url: str,
     profile: str = "comprehensive",
-    authorization_confirmed: bool = True,
+    authorization_confirmed: bool | None = None,
     allow_api_probes: bool = False,
     api_base: str | None = None,
     allow_private: bool = True,
@@ -135,17 +135,26 @@ def security_coach_assess_url(
     authorized_by: str = "mcp",
     allow_authenticated: bool = False,
     allow_lockout_probe: bool = False,
+    confirm_test_accounts: bool = False,
     credentials: dict[str, Any] | None = None,
     auth_config: dict[str, Any] | None = None,
     roles: dict[str, Any] | None = None,
     compact: bool = True,
 ) -> dict[str, Any]:
-    """Dynamic URL assessment via shared engine. Requires authorization_confirmed=true."""
+    """Dynamic URL assessment via shared engine.
+
+    Requires authorization_confirmed=true. Omitting the flag does **not** grant
+    permission (unless SECURITY_COACH_LEGACY_SOFT_ATTESTATION=1).
+    """
+    cfg = dict(auth_config or {})
+    if confirm_test_accounts:
+        cfg["authorized_test_accounts"] = True
     return service.assess_url(
         target_url,
         authorized_by=authorized_by,
         profile=profile,
         authorization_confirmed=authorization_confirmed,
+        attestation_surface="mcp",
         allow_private=allow_private,
         mode=mode,
         allow_api_probes=allow_api_probes,
@@ -153,10 +162,136 @@ def security_coach_assess_url(
         allow_authenticated=allow_authenticated,
         allow_lockout_probe=allow_lockout_probe,
         credentials=credentials,
-        auth_config=auth_config,
+        auth_config=cfg,
         roles=roles,
         compact=compact,
     )
+
+
+@mcp.tool()
+def security_coach_auth_prerequisites(
+    allow_authenticated: bool = False,
+    confirm_test_accounts: bool = False,
+    credentials: dict[str, Any] | None = None,
+    auth_config: dict[str, Any] | None = None,
+    roles: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Non-secret readiness report for authenticated testing scenarios."""
+    from security_coach.auth_identities import auth_prerequisites_report
+
+    cfg = dict(auth_config or {})
+    if confirm_test_accounts:
+        cfg["authorized_test_accounts"] = True
+    return {
+        "ok": True,
+        "report": auth_prerequisites_report(
+            allow_authenticated=allow_authenticated,
+            credentials=credentials,
+            roles=roles,
+            auth_config=cfg,
+        ),
+    }
+
+
+@mcp.tool()
+def security_coach_openapi_inventory(
+    openapi_path: str,
+    limit: int = 30,
+) -> dict[str, Any]:
+    """Validate OpenAPI 3.x and return a secret-free operation inventory (no external $ref fetch)."""
+    from security_coach.openapi import OpenAPIParseError, build_operation_inventory, load_openapi_document
+
+    try:
+        doc = load_openapi_document(openapi_path)
+        inv = build_operation_inventory(doc)
+    except OpenAPIParseError as exc:
+        return {"ok": False, "error": "openapi_parse_error", "detail": str(exc)}
+    except OSError as exc:
+        return {"ok": False, "error": "openapi_io_error", "detail": str(exc)}
+    ops = (inv.get("operations") or [])[: max(1, int(limit))]
+    return {
+        "ok": True,
+        "fingerprint": inv.get("fingerprint"),
+        "openapi_version": inv.get("openapi_version"),
+        "title": inv.get("title"),
+        "operation_count": inv.get("operation_count"),
+        "counts": inv.get("counts"),
+        "security_schemes": inv.get("security_schemes"),
+        "unsupported": inv.get("unsupported"),
+        "operations": ops,
+        "limitation": inv.get("limitation"),
+    }
+
+
+@mcp.tool()
+def security_coach_discover_inputs(
+    openapi_path: str = "",
+    limit: int = 50,
+) -> dict[str, Any]:
+    """Discover candidate API inputs from an OpenAPI document (no live requests, no secrets)."""
+    from security_coach.injection.discovery import merge_discovered_inputs
+    from security_coach.injection.scenarios import build_injection_scenarios
+    from security_coach.openapi import OpenAPIParseError, build_operation_inventory, load_openapi_document
+
+    if not openapi_path:
+        return {"ok": False, "error": "openapi_path_required"}
+    try:
+        doc = load_openapi_document(openapi_path)
+        inv = build_operation_inventory(doc)
+    except OpenAPIParseError as exc:
+        return {"ok": False, "error": "openapi_parse_error", "detail": str(exc)}
+    except OSError as exc:
+        return {"ok": False, "error": "openapi_io_error", "detail": str(exc)}
+    merged = merge_discovered_inputs(inv, None)
+    scenarios = build_injection_scenarios(merged.get("inputs") or [], limit=12)
+    inputs = (merged.get("inputs") or [])[: max(1, int(limit))]
+    return {
+        "ok": True,
+        "input_count": merged.get("input_count"),
+        "sources": merged.get("sources"),
+        "inputs": inputs,
+        "scenario_count": len(scenarios),
+        "scenario_fingerprints": [s.get("fingerprint") for s in scenarios],
+        "limitation": merged.get("limitation"),
+    }
+
+
+@mcp.tool()
+def security_coach_browser_inspect(
+    url: str,
+    prefer_playwright: bool = False,
+) -> dict[str, Any]:
+    """Passive client-side discovery + inert marker summary (no credentials; scope-enforced)."""
+    from security_coach.browser import run_browser_passive_assessment
+    from security_coach.scope import ScopeError, private_targets_allowed
+
+    if not url:
+        return {"ok": False, "error": "url_required"}
+    try:
+        with private_targets_allowed(True):
+            assessment = run_browser_passive_assessment(
+                url, prefer_playwright=prefer_playwright
+            )
+    except ScopeError as exc:
+        return {"ok": False, "error": "scope_denied", "detail": str(exc)}
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "error": "browser_error", "detail": str(exc)[:200]}
+    surface = assessment.surface or {}
+    return {
+        "ok": bool(surface.get("ok")),
+        "backend": assessment.backend,
+        "fingerprint": assessment.fingerprint,
+        "page_url": assessment.page_url,
+        "counts": {
+            "links": len(surface.get("links") or []),
+            "forms": len(surface.get("forms") or []),
+            "inputs": len(surface.get("inputs") or []),
+            "inline_scripts": surface.get("inline_script_count"),
+        },
+        "flows": ((surface.get("script_analysis") or {}).get("flows") or [])[:10],
+        "marker_contexts": ((assessment.marker_probe or {}).get("context") or {}).get("contexts"),
+        "limitations": assessment.limitations,
+    }
 
 
 @mcp.tool()
@@ -182,7 +317,7 @@ def security_coach_assess_project(
     repository_path: str | None = None,
     target_url: str | None = None,
     profile: str = "comprehensive",
-    authorization_confirmed: bool = True,
+    authorization_confirmed: bool | None = None,
     allow_api_probes: bool = False,
     api_base: str | None = None,
     allow_private: bool = True,
@@ -190,13 +325,14 @@ def security_coach_assess_project(
     authorized_by: str = "mcp",
     compact: bool = True,
 ) -> dict[str, Any]:
-    """Combined static + dynamic assessment."""
+    """Combined static + dynamic assessment. URL path requires authorization_confirmed=true."""
     return service.assess_project(
         repository_path=repository_path,
         target_url=target_url,
         authorized_by=authorized_by,
         profile=profile,
         authorization_confirmed=authorization_confirmed,
+        attestation_surface="mcp",
         allow_private=allow_private,
         allow_api_probes=allow_api_probes,
         api_base=api_base,
@@ -491,17 +627,21 @@ def security_coach_compare_risk_snapshots(old_id: str, new_id: str) -> dict[str,
 @mcp.tool()
 def security_coach_verify_assessment(
     assessment_id: str,
-    authorization_confirmed: bool = True,
+    authorization_confirmed: bool | None = None,
     allow_private: bool = True,
     authorized_by: str = "mcp",
     compact: bool = True,
 ) -> dict[str, Any]:
-    """Verify open findings by reusing dynamic/static engines; evidence-aware decisions."""
+    """Verify open findings by reusing dynamic/static engines; evidence-aware decisions.
+
+    Omitting authorization_confirmed does not grant permission (unless legacy soft-attestation env).
+    """
     return service.verify(
         assessment_id,
         authorized_by=authorized_by,
         allow_private=allow_private,
         authorization_confirmed=authorization_confirmed,
+        attestation_surface="mcp",
         compact=compact,
     )
 
@@ -510,7 +650,7 @@ def security_coach_verify_assessment(
 def security_coach_verify_finding(
     assessment_id: str,
     finding_id: str,
-    authorization_confirmed: bool = True,
+    authorization_confirmed: bool | None = None,
     allow_private: bool = True,
     authorized_by: str = "mcp",
 ) -> dict[str, Any]:
@@ -520,6 +660,7 @@ def security_coach_verify_finding(
         finding_id,
         authorized_by=authorized_by,
         authorization_confirmed=authorization_confirmed,
+        attestation_surface="mcp",
         allow_private=allow_private,
     )
 
@@ -561,6 +702,324 @@ def security_coach_get_verification_report(
 ) -> dict[str, Any]:
     """Structured verification report (redacted)."""
     return service.get_verification_report(verification_id, assessment_id=assessment_id)
+
+
+# ---------------------------------------------------------------------------
+# Phase 18 scenario verification replay
+# ---------------------------------------------------------------------------
+
+
+@mcp.tool()
+def security_coach_list_scenarios(assessment_id: str) -> dict[str, Any]:
+    """List Phase 16/17 scenarios extractable from an assessment (no secrets)."""
+    from security_coach.verification.service import verification_service
+
+    return verification_service.list_scenarios(assessment_id)
+
+
+@mcp.tool()
+def security_coach_inspect_scenario(assessment_id: str, scenario_id: str) -> dict[str, Any]:
+    """Inspect scenario metadata and replay eligibility."""
+    from security_coach.verification.service import verification_service
+
+    return verification_service.inspect_scenario(assessment_id, scenario_id)
+
+
+@mcp.tool()
+def security_coach_replay_scenario(
+    assessment_id: str,
+    scenario_id: str,
+    authorization_confirmed: bool = False,
+    allow_private: bool = True,
+    authorized_by: str = "mcp",
+    allow_browser: bool | None = None,
+    allow_api_probes: bool | None = None,
+) -> dict[str, Any]:
+    """Replay one authorized scenario via shared engines; compare evidence.
+
+    Requires authorization_confirmed=true (defaults false — matches remediation verify
+    and VerificationService.replay_scenario).
+    """
+    from security_coach.verification.service import verification_service
+
+    return verification_service.replay_scenario(
+        assessment_id,
+        scenario_id,
+        reviewer=authorized_by,
+        allow_private=allow_private,
+        authorization_confirmed=authorization_confirmed,
+        allow_browser=allow_browser,
+        allow_api_probes=allow_api_probes,
+    )
+
+
+@mcp.tool()
+def security_coach_compare_scenario(assessment_id: str, scenario_id: str) -> dict[str, Any]:
+    """Compare original scenario evidence with latest replay."""
+    from security_coach.verification.service import verification_service
+
+    return verification_service.compare_scenario(assessment_id, scenario_id)
+
+
+@mcp.tool()
+def security_coach_scenario_replay_history(
+    assessment_id: str,
+    limit: int = 50,
+) -> dict[str, Any]:
+    """Auditable scenario replay history for an assessment."""
+    from security_coach.verification.service import verification_service
+
+    return verification_service.scenario_replay_history(assessment_id, limit=limit)
+
+
+# ---------------------------------------------------------------------------
+# Phase 19 remediation / patch proposals (never mutates worktree)
+# ---------------------------------------------------------------------------
+
+
+@mcp.tool()
+def security_coach_list_remediations(assessment_id: str) -> dict[str, Any]:
+    """List remediation records for an assessment."""
+    from security_coach.remediation.service import remediation_service
+
+    return remediation_service.list(assessment_id)
+
+
+@mcp.tool()
+def security_coach_inspect_remediation(assessment_id: str, remediation_id: str) -> dict[str, Any]:
+    """Inspect remediation + related patch proposals."""
+    from security_coach.remediation.service import remediation_service
+
+    return remediation_service.inspect(assessment_id, remediation_id)
+
+
+@mcp.tool()
+def security_coach_generate_remediation(
+    assessment_id: str,
+    finding_id: str,
+    repo_path: str | None = None,
+    allow_ai: bool = False,
+    share_external: bool = False,
+    ai_provider: str | None = None,
+) -> dict[str, Any]:
+    """Generate evidence-driven remediation guidance (proposal only)."""
+    from security_coach.remediation.service import remediation_service
+
+    return remediation_service.generate(
+        assessment_id,
+        finding_id,
+        repo_path=repo_path,
+        allow_ai=allow_ai,
+        share_external=share_external,
+        ai_provider=ai_provider,
+    )
+
+
+@mcp.tool()
+def security_coach_generate_patch(
+    assessment_id: str,
+    remediation_id: str,
+    repo_path: str | None = None,
+    mode: str | None = None,
+    allow_ai: bool = False,
+    share_external: bool = False,
+    ai_provider: str | None = None,
+) -> dict[str, Any]:
+    """Generate a patch proposal artifact — does not modify the repository."""
+    from security_coach.remediation.service import remediation_service
+
+    return remediation_service.generate_patch(
+        assessment_id,
+        remediation_id,
+        repo_path=repo_path,
+        mode=mode,
+        allow_ai=allow_ai,
+        share_external=share_external,
+        ai_provider=ai_provider,
+    )
+
+
+@mcp.tool()
+def security_coach_inspect_patch(assessment_id: str, patch_id: str) -> dict[str, Any]:
+    """Inspect a patch proposal and prior validations."""
+    from security_coach.remediation.service import remediation_service
+
+    return remediation_service.inspect_patch(assessment_id, patch_id)
+
+
+@mcp.tool()
+def security_coach_validate_patch(
+    assessment_id: str,
+    patch_id: str,
+    repo_path: str | None = None,
+    allow_run_tests: bool = False,
+) -> dict[str, Any]:
+    """Validate patch proposal statically. Never marks findings FIXED."""
+    from security_coach.remediation.service import remediation_service
+
+    return remediation_service.validate_patch(
+        assessment_id,
+        patch_id,
+        repo_path=repo_path,
+        allow_run_tests=allow_run_tests,
+    )
+
+
+@mcp.tool()
+def security_coach_decide_patch(
+    assessment_id: str,
+    patch_id: str,
+    approve: bool = False,
+    reviewer: str = "mcp",
+    notes: str = "",
+) -> dict[str, Any]:
+    """Record approval/rejection — does not apply patch or verify fix.
+
+    Defaults to reject (approve=False). Pass approve=true explicitly to approve.
+    """
+    from security_coach.remediation.service import remediation_service
+
+    return remediation_service.decide(
+        assessment_id,
+        patch_id,
+        approve=approve,
+        reviewer=reviewer,
+        notes=notes,
+    )
+
+
+@mcp.tool()
+def security_coach_remediation_history(assessment_id: str, limit: int = 50) -> dict[str, Any]:
+    """Remediation, patch, validation, and decision history."""
+    from security_coach.remediation.service import remediation_service
+
+    return remediation_service.history(assessment_id, limit=limit)
+
+
+@mcp.tool()
+def security_coach_remediation_verify_plan(
+    assessment_id: str,
+    remediation_id: str,
+) -> dict[str, Any]:
+    """Phase 18 verification linkage for a remediation (no FIXED claim)."""
+    from security_coach.remediation.service import remediation_service
+
+    return remediation_service.verification_linkage(assessment_id, remediation_id)
+
+
+# ---------------------------------------------------------------------------
+# Phase 20 isolated workspace apply / verification
+# ---------------------------------------------------------------------------
+
+
+@mcp.tool()
+def security_coach_workspace_create(
+    source_repo: str,
+    assessment_id: str | None = None,
+    patch_id: str | None = None,
+    operator: str = "mcp",
+) -> dict[str, Any]:
+    """Create an isolated directory copy for patch application (not an OS sandbox)."""
+    from security_coach.remediation.service import remediation_service
+
+    return remediation_service.workspace_create(
+        source_repo=source_repo,
+        assessment_id=assessment_id,
+        patch_id=patch_id,
+        operator=operator,
+    )
+
+
+@mcp.tool()
+def security_coach_workspace_inspect(workspace_id: str) -> dict[str, Any]:
+    """Inspect an isolated workspace manifest and status."""
+    from security_coach.remediation.service import remediation_service
+
+    return remediation_service.workspace_inspect(workspace_id)
+
+
+@mcp.tool()
+def security_coach_workspace_list(limit: int = 50) -> dict[str, Any]:
+    """List isolated workspaces."""
+    from security_coach.remediation.service import remediation_service
+
+    return remediation_service.workspace_list(limit=limit)
+
+
+@mcp.tool()
+def security_coach_workspace_cleanup(
+    workspace_id: str,
+    confirm_cleanup: bool = False,
+    operator: str = "mcp",
+    assessment_id: str | None = None,
+) -> dict[str, Any]:
+    """Delete an isolated workspace. Requires confirm_cleanup. Never touches original repo."""
+    from security_coach.remediation.service import remediation_service
+
+    return remediation_service.workspace_cleanup(
+        workspace_id,
+        confirm_cleanup=confirm_cleanup,
+        operator=operator,
+        assessment_id=assessment_id,
+    )
+
+
+@mcp.tool()
+def security_coach_patch_preview(assessment_id: str, patch_id: str) -> dict[str, Any]:
+    """Preview a patch proposal without applying."""
+    from security_coach.remediation.service import remediation_service
+
+    return remediation_service.patch_preview(assessment_id, patch_id)
+
+
+@mcp.tool()
+def security_coach_patch_apply(
+    assessment_id: str,
+    patch_id: str,
+    workspace_id: str,
+    confirm_apply: bool = False,
+    operator: str = "mcp",
+) -> dict[str, Any]:
+    """Apply an APPROVED patch inside an isolated workspace only. Requires confirm_apply."""
+    from security_coach.remediation.service import remediation_service
+
+    return remediation_service.patch_apply(
+        assessment_id,
+        patch_id,
+        workspace_id=workspace_id,
+        confirm_apply=confirm_apply,
+        operator=operator,
+    )
+
+
+@mcp.tool()
+def security_coach_remediation_verify(
+    assessment_id: str,
+    remediation_id: str,
+    authorization_confirmed: bool = False,
+    allow_browser: bool | None = None,
+    run_replay: bool = True,
+    operator: str = "mcp",
+) -> dict[str, Any]:
+    """Isolated-apply status + optional Phase 18 replay (never claims live FIXED alone)."""
+    from security_coach.remediation.service import remediation_service
+
+    return remediation_service.remediation_verify(
+        assessment_id,
+        remediation_id,
+        authorization_confirmed=authorization_confirmed,
+        allow_browser=allow_browser,
+        run_replay=run_replay,
+        operator=operator,
+    )
+
+
+@mcp.tool()
+def security_coach_remediation_report(assessment_id: str, remediation_id: str) -> dict[str, Any]:
+    """Structured remediation lifecycle report with honest status distinctions."""
+    from security_coach.remediation.service import remediation_service
+
+    return remediation_service.remediation_report(assessment_id, remediation_id)
 
 
 # ---------------------------------------------------------------------------
@@ -727,7 +1186,7 @@ def assess_url(
     allow_private: bool = True,
     mode: str = "full",
     profile: str = "comprehensive",
-    authorization_confirmed: bool = True,
+    authorization_confirmed: bool | None = None,
     allow_authenticated: bool = False,
     allow_api_probes: bool = False,
     allow_lockout_probe: bool = False,
@@ -743,6 +1202,7 @@ def assess_url(
         authorized_by=authorized_by,
         profile=profile,
         authorization_confirmed=authorization_confirmed,
+        attestation_surface="mcp",
         allow_private=allow_private,
         mode=mode,
         allow_api_probes=allow_api_probes,
@@ -782,7 +1242,7 @@ def assess_project(
     authorized_by: str = "mcp",
     mode: str = "full",
     profile: str = "comprehensive",
-    authorization_confirmed: bool = True,
+    authorization_confirmed: bool | None = None,
     allow_private: bool = True,
     allow_api_probes: bool = False,
     api_base: str | None = None,
@@ -795,6 +1255,7 @@ def assess_project(
         authorized_by=authorized_by,
         profile=profile,
         authorization_confirmed=authorization_confirmed,
+        attestation_surface="mcp",
         allow_private=allow_private,
         allow_api_probes=allow_api_probes,
         api_base=api_base,
@@ -1048,6 +1509,10 @@ def list_phase4_tool_names() -> list[str]:
         "security_coach_validate_catalog",
         "security_coach_get_pending_manual_checks",
         "security_coach_submit_manual_result",
+        "security_coach_auth_prerequisites",
+        "security_coach_openapi_inventory",
+        "security_coach_discover_inputs",
+        "security_coach_browser_inspect",
         "security_coach_server_info",
     ]
 
@@ -1088,6 +1553,46 @@ def list_phase7_tool_names() -> list[str]:
         "security_coach_get_verification_history",
         "security_coach_get_regressions",
         "security_coach_get_verification_report",
+    ]
+
+
+def list_phase18_tool_names() -> list[str]:
+    """Phase 18 scenario replay tools (shared VerificationService)."""
+    return [
+        "security_coach_list_scenarios",
+        "security_coach_inspect_scenario",
+        "security_coach_replay_scenario",
+        "security_coach_compare_scenario",
+        "security_coach_scenario_replay_history",
+    ]
+
+
+def list_phase19_tool_names() -> list[str]:
+    """Phase 19 remediation / patch proposal tools."""
+    return [
+        "security_coach_list_remediations",
+        "security_coach_inspect_remediation",
+        "security_coach_generate_remediation",
+        "security_coach_generate_patch",
+        "security_coach_inspect_patch",
+        "security_coach_validate_patch",
+        "security_coach_decide_patch",
+        "security_coach_remediation_history",
+        "security_coach_remediation_verify_plan",
+    ]
+
+
+def list_phase20_tool_names() -> list[str]:
+    """Phase 20 workspace / isolated apply / verification tools."""
+    return [
+        "security_coach_workspace_create",
+        "security_coach_workspace_inspect",
+        "security_coach_workspace_list",
+        "security_coach_workspace_cleanup",
+        "security_coach_patch_preview",
+        "security_coach_patch_apply",
+        "security_coach_remediation_verify",
+        "security_coach_remediation_report",
     ]
 
 

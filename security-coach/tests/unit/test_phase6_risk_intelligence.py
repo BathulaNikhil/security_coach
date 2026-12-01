@@ -16,7 +16,6 @@ from security_coach.risk.attack_path_intel import (
 from security_coach.risk.confidence import (
     CONF_HIGH,
     CONF_INSUFFICIENT,
-    CONF_MEDIUM,
     evaluate_confidence,
 )
 from security_coach.risk.correlation import correlate_findings
@@ -217,7 +216,7 @@ def test_migration_v3_idempotent():
 
 
 def test_mcp_phase6_tools_registered():
-    assert len(list_phase4_tool_names()) == 21
+    assert len(list_phase4_tool_names()) == 25
     p6 = list_phase6_tool_names()
     assert len(p6) == 9
     assert VERSION.startswith("0.6") or VERSION.startswith("0.")

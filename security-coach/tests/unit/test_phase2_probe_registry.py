@@ -8,9 +8,9 @@ from security_coach.dynamic.registry import (
 )
 
 
-def test_build_probe_registry_has_40_probes():
+def test_build_probe_registry_has_71_probes():
     reg = build_probe_registry(refresh=True)
-    assert len(reg) == 40
+    assert len(reg) == 71
     assert len(reg) == len(build_probe_registry())
 
 
@@ -30,4 +30,4 @@ def test_list_probes_deterministic():
     b = [p.probe_id for p in list_probes()]
     assert a == b
     assert a == sorted(a)
-    assert len(a) == 40
+    assert len(a) == 71

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from urllib.parse import urljoin
 
+from ..auth_identities import ownership_evidence, sanitize_identity
 from ..models import ExecutionMode, Finding, Severity, Status
 from ..probes.http import probe_url, scoped_request
 from ._meta import map_for
@@ -86,6 +87,9 @@ class AuthzUnauthProtectedCheck:
     )
 
     def run(self, ctx: CheckContext) -> Finding:
+        from ..auth_identities import test_accounts_confirmed
+
+        # Unauthenticated probe: needs auth testing enabled + confirm, not credentials.
         if not ctx.allow_authenticated:
             return _enrich(
                 Finding(
@@ -94,6 +98,19 @@ class AuthzUnauthProtectedCheck:
                     status=Status.BLOCKED,
                     severity=Severity.INFO,
                     detail="Requires --allow-authenticated and --authz-protected-url",
+                    evidence={"gate": "allow_authenticated"},
+                    affected=ctx.target_url,
+                )
+            )
+        if not test_accounts_confirmed(ctx.auth_config, ctx.roles):
+            return _enrich(
+                Finding(
+                    check_id=self.check_id,
+                    title=self.title,
+                    status=Status.BLOCKED,
+                    severity=Severity.INFO,
+                    detail="Confirm authorized test environment (--confirm-test-accounts)",
+                    evidence={"gate": "authorized_test_accounts"},
                     affected=ctx.target_url,
                 )
             )
@@ -169,17 +186,9 @@ class AuthzHorizontalIdorCheck:
     )
 
     def run(self, ctx: CheckContext) -> Finding:
-        if not ctx.allow_authenticated:
-            return _enrich(
-                Finding(
-                    check_id=self.check_id,
-                    title=self.title,
-                    status=Status.BLOCKED,
-                    severity=Severity.INFO,
-                    detail="Requires --allow-authenticated and dual role credentials",
-                    affected=ctx.target_url,
-                )
-            )
+        blocked = ctx.auth_gate_blocked(self.check_id, self.title)
+        if blocked:
+            return _enrich(blocked)
         role_a = ctx.roles.get("a") or {}
         role_b = ctx.roles.get("b") or {}
         template = ctx.auth_config.get("object_url_template") or ctx.roles.get("object_url_template")
@@ -216,11 +225,33 @@ class AuthzHorizontalIdorCheck:
             content_type=resp.get("content_type"),
             baseline_fps=baseline,
         )
+        markers = [
+            m
+            for m in (
+                role_b.get("identity_id"),
+                role_b.get("username"),
+                role_b.get("object_id"),
+                id_b,
+                role_b.get("tenant_id"),
+            )
+            if m
+        ]
+        own = ownership_evidence(resp.get("body_snip"), expected_markers=[str(m) for m in markers])
         st, detail, sev = _verdict_from_access(
             classified["class"],
             fail_detail="Role A could read Role B object (possible IDOR)",
             pass_detail=f"Role A denied Role B object ({code})",
         )
+        if classified["class"] == "granted" and own.get("confirmed_foreign_resource"):
+            detail = "Role A retrieved Role B object with matching ownership markers"
+            st, sev = Status.FAIL, Severity.CRITICAL
+        elif classified["class"] == "granted" and not own.get("confirmed_foreign_resource"):
+            # Still FAIL on granted non-HTML access, but note ownership ambiguity
+            detail = (
+                "Role A received granted access to Role B object URL "
+                "(ownership markers not confirmed — treat as IDOR indicator)"
+            )
+            st, sev = Status.FAIL, Severity.CRITICAL
         if st == Status.FAIL:
             sev = Severity.CRITICAL
         return _enrich(
@@ -231,10 +262,17 @@ class AuthzHorizontalIdorCheck:
                 severity=sev,
                 detail=detail,
                 evidence={
+                    "scenario_id": "authz.horizontal_idor",
                     "status": code,
                     "access_class": classified["class"],
                     "template": template,
                     "fp": classified.get("fp"),
+                    "identity_a": sanitize_identity(role_a, default_id="a"),
+                    "identity_b": sanitize_identity(role_b, default_id="b"),
+                    "ownership": own,
+                    "expected_decision": "deny",
+                    "actual_decision": classified["class"],
+                    "limitation": "Single configured object — not full BOLA coverage; 403 alone ≠ complete authz",
                 },
                 affected=url,
                 remediation="Enforce object-level authorization for every ID.",
@@ -255,17 +293,9 @@ class AuthzVerticalAdminCheck:
     )
 
     def run(self, ctx: CheckContext) -> Finding:
-        if not ctx.allow_authenticated:
-            return _enrich(
-                Finding(
-                    check_id=self.check_id,
-                    title=self.title,
-                    status=Status.BLOCKED,
-                    severity=Severity.INFO,
-                    detail="Requires --allow-authenticated, low-priv role, and admin_url",
-                    affected=ctx.target_url,
-                )
-            )
+        blocked = ctx.auth_gate_blocked(self.check_id, self.title)
+        if blocked:
+            return _enrich(blocked)
         role_a = ctx.roles.get("a") or ctx.roles.get("low") or {}
         admin_url = ctx.auth_config.get("admin_url") or ctx.roles.get("admin_url")
         if not (role_a and admin_url):
@@ -315,13 +345,157 @@ class AuthzVerticalAdminCheck:
                 severity=sev,
                 detail=detail,
                 evidence={
+                    "scenario_id": "authz.vertical_admin",
                     "status": code,
                     "access_class": classified["class"],
                     "fp": classified.get("fp"),
                     "spa_baseline_fps": sorted(baseline),
+                    "identity": sanitize_identity(role_a, default_id="low"),
+                    "expected_decision": "deny",
+                    "actual_decision": classified["class"],
+                    "limitation": "Single admin_url — not full privileged-function enumeration",
                 },
                 affected=url,
                 remediation="Enforce role checks on admin routes server-side.",
                 verification="Low-priv token must get 401/403 on admin_url (not SPA HTML 200/404).",
+            )
+        )
+
+
+@register
+class AuthzTenantIsolationCheck:
+    check_id = "authz.tenant_isolation"
+    title = "Cross-tenant object access denied"
+    spec = CheckSpec(
+        check_id="authz.tenant_isolation",
+        title="Cross-tenant object access denied",
+        category="ATHZ",
+        permissions=["allow_authenticated"],
+    )
+
+    def run(self, ctx: CheckContext) -> Finding:
+        blocked = ctx.auth_gate_blocked(self.check_id, self.title)
+        if blocked:
+            return _enrich(blocked)
+        role_a = ctx.roles.get("a") or {}
+        role_b = ctx.roles.get("b") or {}
+        template = (
+            ctx.auth_config.get("tenant_object_url_template")
+            or ctx.roles.get("tenant_object_url_template")
+            or ctx.auth_config.get("object_url_template")
+        )
+        tenant_a = ctx.auth_config.get("tenant_id_a") or role_a.get("tenant_id")
+        tenant_b = ctx.auth_config.get("tenant_id_b") or role_b.get("tenant_id")
+        id_b = ctx.auth_config.get("object_id_b") or role_b.get("object_id")
+        tenants_cfg = ctx.auth_config.get("tenants") if isinstance(ctx.auth_config.get("tenants"), dict) else {}
+        if tenants_cfg and not tenant_a:
+            keys = list(tenants_cfg.keys())
+            if len(keys) >= 1:
+                tenant_a = keys[0]
+        if tenants_cfg and not tenant_b:
+            keys = list(tenants_cfg.keys())
+            if len(keys) >= 2:
+                tenant_b = keys[1]
+        if not (role_a and template and tenant_a and tenant_b and id_b):
+            return _enrich(
+                Finding(
+                    check_id=self.check_id,
+                    title=self.title,
+                    status=Status.BLOCKED,
+                    severity=Severity.INFO,
+                    detail=(
+                        "Need dual tenant identities, tenant_object_url_template "
+                        "(with {tenant_id}/{id}), and object_id_b"
+                    ),
+                    evidence={
+                        "scenario_id": "authz.tenant_isolation",
+                        "missing": [
+                            k
+                            for k, ok in (
+                                ("role_a", bool(role_a)),
+                                ("template", bool(template)),
+                                ("tenant_a", bool(tenant_a)),
+                                ("tenant_b", bool(tenant_b)),
+                                ("object_id_b", bool(id_b)),
+                            )
+                            if not ok
+                        ],
+                    },
+                    affected=ctx.target_url,
+                )
+            )
+        if str(tenant_a) == str(tenant_b):
+            return _enrich(
+                Finding(
+                    check_id=self.check_id,
+                    title=self.title,
+                    status=Status.BLOCKED,
+                    severity=Severity.INFO,
+                    detail="tenant_id_a and tenant_id_b must differ for isolation testing",
+                    affected=ctx.target_url,
+                )
+            )
+        url = _abs(
+            ctx,
+            str(template)
+            .replace("{tenant_id}", str(tenant_b))
+            .replace("{id}", str(id_b)),
+        )
+        resp = _get(ctx, url, _role_headers(role_a))
+        if not resp.get("ok"):
+            return _enrich(
+                Finding(
+                    check_id=self.check_id,
+                    title=self.title,
+                    status=Status.ERROR,
+                    severity=Severity.MEDIUM,
+                    detail=str(resp.get("detail") or resp.get("error")),
+                    affected=url,
+                )
+            )
+        code = int(resp.get("status") or 0)
+        baseline = _spa_baseline_fps(ctx)
+        classified = classify_access_response(
+            code,
+            body_snip=resp.get("body_snip"),
+            content_type=resp.get("content_type"),
+            baseline_fps=baseline,
+        )
+        own = ownership_evidence(
+            resp.get("body_snip"),
+            expected_markers=[str(tenant_b), str(id_b), str(role_b.get("identity_id") or "")],
+        )
+        st, detail, sev = _verdict_from_access(
+            classified["class"],
+            fail_detail="Tenant A identity accessed Tenant B object (isolation failure)",
+            pass_detail=f"Cross-tenant access denied ({code})",
+        )
+        if st == Status.FAIL:
+            sev = Severity.CRITICAL
+            if own.get("confirmed_foreign_resource"):
+                detail = "Cross-tenant access returned foreign tenant/object markers"
+        return _enrich(
+            Finding(
+                check_id=self.check_id,
+                title=self.title,
+                status=st,
+                severity=sev,
+                detail=detail,
+                evidence={
+                    "scenario_id": "authz.tenant_isolation",
+                    "status": code,
+                    "access_class": classified["class"],
+                    "tenant_a": str(tenant_a)[:80],
+                    "tenant_b": str(tenant_b)[:80],
+                    "identity_a": sanitize_identity(role_a, default_id="a"),
+                    "identity_b": sanitize_identity(role_b, default_id="b"),
+                    "ownership": own,
+                    "expected_decision": "deny",
+                    "actual_decision": classified["class"],
+                    "limitation": "Configured synthetic tenants only — not proof of all tenant surfaces",
+                },
+                affected=url,
+                remediation="Enforce tenant-scoped authorization on every object access path.",
+                verification="Tenant A credentials must not read Tenant B synthetic objects.",
             )
         )

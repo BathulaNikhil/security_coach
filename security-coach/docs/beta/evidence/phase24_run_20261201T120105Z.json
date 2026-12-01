@@ -1,0 +1,222 @@
+{
+  "phase": 24,
+  "package": "0.8.0",
+  "runner": "scripts/phase24_validation_run.py",
+  "environment": {
+    "tmp_db": "C:\\Users\\Nikhil\\AppData\\Local\\Temp\\sc-p24-i1q_bv_d",
+    "authorized_live_lab": false,
+    "note": "No external or unauthorized targets contacted"
+  },
+  "results": [
+    {
+      "scenario": "S1",
+      "status": "PASS",
+      "at": "2026-12-01T12:01:04.618772+00:00",
+      "summary": "doctor_rc=0 catalog_ok=True probes=71 schema=10",
+      "evidence": {
+        "catalog_totals": {
+          "checklist_70": 70,
+          "wstg_136": 136,
+          "total_206": 206,
+          "probes": 71
+        }
+      }
+    },
+    {
+      "scenario": "S2",
+      "status": "PASS",
+      "at": "2026-12-01T12:01:05.154444+00:00",
+      "summary": "static_vuln_fail=2 static_safe_fail=0 sql_vuln_fail=0 sql_secure_fail=0",
+      "evidence": {
+        "histograms": {
+          "sql_vuln": {
+            "summary": {
+              "pass": 2,
+              "fail": 0,
+              "na": 1,
+              "manual": 0,
+              "blocked": 0,
+              "error": 0,
+              "total": 3
+            },
+            "hist": {
+              "Pass": 2,
+              "N/A": 1
+            },
+            "id": "05e7aa27-c567-45c6-a0c7-9106250848ff"
+          },
+          "sql_secure": {
+            "summary": {
+              "pass": 2,
+              "fail": 0,
+              "na": 1,
+              "manual": 0,
+              "blocked": 0,
+              "error": 0,
+              "total": 3
+            },
+            "hist": {
+              "Pass": 2,
+              "N/A": 1
+            },
+            "id": "19faaabd-4621-4b20-8431-fcfba04c17e9"
+          },
+          "static_vuln": {
+            "summary": {
+              "pass": 1,
+              "fail": 2,
+              "na": 0,
+              "manual": 2,
+              "blocked": 0,
+              "error": 0,
+              "total": 5
+            },
+            "hist": {
+              "Fail": 2,
+              "Pass": 1,
+              "Manual": 2
+            },
+            "id": "65352965-88bf-452d-b43f-10c6bbc04773"
+          },
+          "static_safe": {
+            "summary": {
+              "pass": 3,
+              "fail": 0,
+              "na": 0,
+              "manual": 1,
+              "blocked": 0,
+              "error": 0,
+              "total": 4
+            },
+            "hist": {
+              "Pass": 3,
+              "Manual": 1
+            },
+            "id": "992d1719-c15c-412f-bef6-131b1a12b42d"
+          }
+        },
+        "fp_fn_notes": []
+      }
+    },
+    {
+      "scenario": "S3",
+      "status": "PARTIAL",
+      "at": "2026-12-01T12:01:05.165347+00:00",
+      "summary": "SSRF+auth gates verified; full live URL assessment SKIPPED (no authorized lab port provided)",
+      "evidence": {
+        "ssrf_blocked": true,
+        "mcp_omit_denied": true,
+        "live_assess": "NOT_RUN_NO_AUTHORIZED_LAB"
+      },
+      "limitations": [
+        "Live URL assess requires operator-owned lab + explicit authorization"
+      ]
+    },
+    {
+      "scenario": "S4",
+      "status": "PARTIAL",
+      "at": "2026-12-01T12:01:05.223426+00:00",
+      "summary": "auth-prereq rc=1; full authenticated assess NOT_RUN (no synthetic lab accounts authorized in this run)",
+      "evidence": {
+        "auth_assess": "NOT_RUN_NO_AUTHORIZED_TEST_ACCOUNTS"
+      },
+      "limitations": [
+        "Authenticated modules need confirm_test_accounts + synthetic identities"
+      ]
+    },
+    {
+      "scenario": "S5",
+      "status": "PASS",
+      "at": "2026-12-01T12:01:05.246139+00:00",
+      "summary": "openapi validate rc=0",
+      "evidence": {
+        "fixture": "tests\\fixtures\\openapi_lab.json"
+      }
+    },
+    {
+      "scenario": "S6",
+      "status": "SKIP",
+      "at": "2026-12-01T12:01:05.266991+00:00",
+      "summary": "help exit=0; live browser NOT_RUN"
+    },
+    {
+      "scenario": "S7",
+      "status": "PASS",
+      "at": "2026-12-01T12:01:05.467087+00:00",
+      "summary": "isolated_applied=True fixed=False live_verified=False original_untouched=True",
+      "evidence": {
+        "distinctions": {
+          "detected": true,
+          "analyzed": true,
+          "proposed": true,
+          "validated": true,
+          "approved": true,
+          "isolated_applied": true,
+          "applied_in_isolation": true,
+          "validated_in_isolation": true,
+          "security_replay_completed": false,
+          "fixed": false,
+          "fix_verified": false,
+          "deployed": false,
+          "live_verified": false
+        },
+        "application_ok": true
+      }
+    },
+    {
+      "scenario": "S8",
+      "status": "PASS",
+      "at": "2026-12-01T12:01:05.533306+00:00",
+      "summary": "backup_ok=True integrity=ok",
+      "evidence": {
+        "backup": "backup.db"
+      }
+    },
+    {
+      "scenario": "S9",
+      "status": "PASS",
+      "at": "2026-12-01T12:01:05.533306+00:00",
+      "summary": "mcp_tools=94 canonical_missing=0",
+      "evidence": {
+        "missing_canonical_sample": []
+      }
+    },
+    {
+      "scenario": "S10",
+      "status": "PASS",
+      "at": "2026-12-01T12:01:05.638176+00:00",
+      "summary": "feedback=True bundle=True redacted=True",
+      "evidence": {
+        "feedback_id": "4fba09a3-9d4a-44d2-8dec-5809ebbf9cac",
+        "bundle_id": "8c5976f7-fbf8-45fd-b221-ae1282e726ce"
+      }
+    },
+    {
+      "scenario": "X-honesty",
+      "status": "PASS",
+      "at": "2026-12-01T12:01:05.638176+00:00",
+      "summary": "BLOCKED/ERROR\u2260pass; absence\u2260resolved",
+      "evidence": {
+        "absent_not_resolved": 1
+      }
+    },
+    {
+      "scenario": "X-cli-help",
+      "status": "PASS",
+      "at": "2026-12-01T12:01:05.672425+00:00",
+      "summary": "assess help exposes authorization optional bool"
+    }
+  ],
+  "counts": {
+    "PASS": 9,
+    "FAIL": 0,
+    "PARTIAL": 2,
+    "SKIP": 1
+  },
+  "human_signoff": {
+    "pilot_lead": null,
+    "date": null,
+    "decision": null,
+    "note": "Must be filled by human pilot lead \u2014 do not assume approval"
+  }
+}

@@ -34,6 +34,19 @@ def test_deny_private_blocks_loopback_unless_override(monkeypatch):
         assert decision.ok
 
 
+def test_allow_private_false_denies_loopback_without_env(monkeypatch):
+    """allow_private=False must force-deny; must not no-op to default-allow."""
+    monkeypatch.delenv("SECURITY_COACH_DENY_PRIVATE", raising=False)
+    monkeypatch.delenv("SECURITY_COACH_ALLOW_PRIVATE", raising=False)
+    # Ambient default allows private
+    assert assert_in_scope("http://127.0.0.1/").ok
+    with private_targets_allowed(False):
+        with pytest.raises(ScopeError):
+            assert_in_scope("http://127.0.0.1/")
+    # Policy restores after context
+    assert assert_in_scope("http://127.0.0.1/").ok
+
+
 def test_probe_url_rejects_post():
     out = probe_url("http://127.0.0.1/", method="POST")
     assert out.get("ok") is False

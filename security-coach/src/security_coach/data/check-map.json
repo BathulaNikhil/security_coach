@@ -20,13 +20,12 @@
         46
       ],
       "wstg_ids": [
-        "WSTG-CONF-06",
-        "WSTG-CRYP-01"
+        "WSTG-CONF-06"
       ],
-      "confidence": "PARTIAL",
-      "evidence_required": "HSTS header observation \u2014 supports CONF-06 more directly than full CRYP-01.",
+      "confidence": "DIRECT",
+      "evidence_required": "HSTS directive parse (max-age>=15552000, includeSubDomains/preload flags). Preload-list membership not verified.",
       "strategy": "AUTOMATED_DYNAMIC",
-      "pass_eligibility": "requires_manual_confirmation"
+      "pass_eligibility": "automatic"
     },
     "transport.tls_cert": {
       "checklist_ids": [
@@ -37,7 +36,7 @@
         "WSTG-CRYP-01"
       ],
       "confidence": "DIRECT",
-      "evidence_required": "Certificate trust/expiry observation for the origin.",
+      "evidence_required": "Certificate validity/hostname via default trust store plus negotiated TLS version/cipher. Does not enumerate all offered protocols/ciphers.",
       "strategy": "AUTOMATED_DYNAMIC",
       "pass_eligibility": "automatic"
     },
@@ -110,7 +109,7 @@
         "WSTG-CLNT-16"
       ],
       "confidence": "INDIRECT",
-      "evidence_required": "COOP header presence \u2014 not full WSTG-CLNT-16 XS-Leaks suite.",
+      "evidence_required": "COOP directive value parse — not full WSTG-CLNT-16 XS-Leaks suite.",
       "strategy": "AUTOMATED_DYNAMIC",
       "pass_eligibility": "requires_manual_confirmation"
     },
@@ -122,9 +121,19 @@
         "WSTG-CLNT-16"
       ],
       "confidence": "INDIRECT",
-      "evidence_required": "CORP header presence \u2014 not full WSTG-CLNT-16 XS-Leaks suite.",
+      "evidence_required": "CORP directive value parse — not full WSTG-CLNT-16 XS-Leaks suite.",
       "strategy": "AUTOMATED_DYNAMIC",
       "pass_eligibility": "requires_manual_confirmation"
+    },
+    "headers.coep": {
+      "checklist_ids": [
+        46
+      ],
+      "wstg_ids": [],
+      "confidence": "DIRECT",
+      "evidence_required": "COEP optional header value when present; missing is N/A not critical.",
+      "strategy": "AUTOMATED_DYNAMIC",
+      "pass_eligibility": "automatic"
     },
     "headers.cors_wildcard": {
       "checklist_ids": [
@@ -146,7 +155,7 @@
         "WSTG-ATHN-05"
       ],
       "confidence": "INDIRECT",
-      "evidence_required": "Cache-Control on public sample \u2014 not full WSTG-ATHN-05 browser-cache testing.",
+      "evidence_required": "Cache-Control on public sample — not full WSTG-ATHN-05 browser-cache testing.",
       "strategy": "AUTOMATED_DYNAMIC",
       "pass_eligibility": "requires_manual_confirmation"
     },
@@ -181,7 +190,7 @@
         "WSTG-INFO-03"
       ],
       "confidence": "PARTIAL",
-      "evidence_required": "X-Robots-Tag / robots signals \u2014 indexing control is broader.",
+      "evidence_required": "X-Robots-Tag / robots signals — indexing control is broader.",
       "strategy": "AUTOMATED_DYNAMIC",
       "pass_eligibility": "requires_manual_confirmation"
     },
@@ -202,7 +211,7 @@
         "WSTG-INFO-08"
       ],
       "confidence": "PARTIAL",
-      "evidence_required": "Header/HTML fingerprint signals \u2014 INFO-08 tech enum is broader.",
+      "evidence_required": "Header/HTML fingerprint signals — INFO-08 tech enum is broader.",
       "strategy": "AUTOMATED_DYNAMIC",
       "pass_eligibility": "requires_manual_confirmation"
     },
@@ -226,7 +235,7 @@
         "WSTG-INFO-03"
       ],
       "confidence": "PARTIAL",
-      "evidence_required": "robots/sitemap content review \u2014 not full site cartography.",
+      "evidence_required": "robots/sitemap content review — not full site cartography.",
       "strategy": "AUTOMATED_DYNAMIC",
       "pass_eligibility": "requires_manual_confirmation"
     },
@@ -236,7 +245,7 @@
         "WSTG-ATHN-13"
       ],
       "confidence": "UNSUPPORTED",
-      "evidence_required": "OIDC discovery document presence only \u2014 not full WSTG-ATHN-13 RP testing.",
+      "evidence_required": "OIDC discovery document presence only — not full WSTG-ATHN-13 RP testing.",
       "strategy": "AUTOMATED_DYNAMIC",
       "pass_eligibility": "requires_manual_confirmation"
     },
@@ -258,7 +267,7 @@
         "WSTG-INFO-02"
       ],
       "confidence": "UNSUPPORTED",
-      "evidence_required": "security.txt presence only \u2014 does not establish WSTG-INFO-02 fingerprinting coverage.",
+      "evidence_required": "security.txt presence only — does not establish WSTG-INFO-02 fingerprinting coverage.",
       "strategy": "AUTOMATED_DYNAMIC",
       "pass_eligibility": "requires_manual_confirmation"
     },
@@ -294,7 +303,7 @@
         "WSTG-CRYP-03"
       ],
       "confidence": "PARTIAL",
-      "evidence_required": "HTML hint for http:// assets on HTTPS pages \u2014 not full browser mixed-content engine.",
+      "evidence_required": "HTML hint for http:// assets on HTTPS pages — not full browser mixed-content engine.",
       "strategy": "AUTOMATED_DYNAMIC",
       "pass_eligibility": "requires_manual_confirmation"
     },
@@ -306,7 +315,7 @@
         "WSTG-ATHN-06"
       ],
       "confidence": "UNSUPPORTED",
-      "evidence_required": "Confirms test login works for gated modules \u2014 not WSTG-ATHN-06 browser auth strength testing.",
+      "evidence_required": "Confirms test login works for gated modules — not WSTG-ATHN-06 browser auth strength testing.",
       "strategy": "AUTOMATED_DYNAMIC",
       "pass_eligibility": "requires_manual_confirmation"
     },
@@ -341,7 +350,7 @@
         "WSTG-ATHN-05"
       ],
       "confidence": "PARTIAL",
-      "evidence_required": "Cache-Control on authed responses \u2014 partial ATHN-05 browser-cache coverage.",
+      "evidence_required": "Cache-Control on authed responses — partial ATHN-05 browser-cache coverage.",
       "strategy": "AUTOMATED_DYNAMIC",
       "pass_eligibility": "requires_manual_confirmation"
     },
@@ -353,7 +362,7 @@
         "WSTG-ATHN-02"
       ],
       "confidence": "INDIRECT",
-      "evidence_required": "Bounded failed-login probe on test account \u2014 not full WSTG-ATHN-02 lockout policy.",
+      "evidence_required": "Bounded failed-login probe on test account — not full WSTG-ATHN-02 lockout policy.",
       "strategy": "AUTOMATED_DYNAMIC",
       "pass_eligibility": "requires_manual_confirmation"
     },
@@ -405,7 +414,7 @@
         "WSTG-CRYP-03"
       ],
       "confidence": "INDIRECT",
-      "evidence_required": "API base scheme check \u2014 partial transport signal, not full APIT-01 case.",
+      "evidence_required": "API base scheme check — partial transport signal, not full APIT-01 case.",
       "strategy": "AUTOMATED_DYNAMIC",
       "pass_eligibility": "requires_manual_confirmation"
     },
@@ -443,7 +452,7 @@
         "WSTG-APIT-06"
       ],
       "confidence": "PARTIAL",
-      "evidence_required": "Few GETs looking for 429 \u2014 not a complete APIT-06 rate-limit proof.",
+      "evidence_required": "Few GETs looking for 429 — not a complete APIT-06 rate-limit proof.",
       "strategy": "AUTOMATED_DYNAMIC",
       "pass_eligibility": "requires_manual_confirmation"
     },
@@ -455,7 +464,7 @@
         "WSTG-APIT-01"
       ],
       "confidence": "INDIRECT",
-      "evidence_required": "Content-Type enforcement on a sample POST path \u2014 not full WSTG-APIT-01 API config.",
+      "evidence_required": "Content-Type enforcement on a sample POST path — not full WSTG-APIT-01 API config.",
       "strategy": "AUTOMATED_DYNAMIC",
       "pass_eligibility": "requires_manual_confirmation"
     },
@@ -467,7 +476,7 @@
         "WSTG-APIT-07"
       ],
       "confidence": "PARTIAL",
-      "evidence_required": "Privileged field echo/ignore hint \u2014 full mass-assignment suite is Manual.",
+      "evidence_required": "Privileged field echo/ignore hint — full mass-assignment suite is Manual.",
       "strategy": "AUTOMATED_DYNAMIC",
       "pass_eligibility": "requires_manual_confirmation"
     },
@@ -479,7 +488,359 @@
         "WSTG-SESS-10"
       ],
       "confidence": "PARTIAL",
-      "evidence_required": "JWT alg observation/hint \u2014 not full SESS-10 JWT attack suite.",
+      "evidence_required": "JWT alg observation/hint — not full SESS-10 JWT attack suite.",
+      "strategy": "AUTOMATED_DYNAMIC",
+      "pass_eligibility": "requires_manual_confirmation"
+    },
+    "auth.failed_login_once": {
+      "checklist_ids": [
+        4
+      ],
+      "wstg_ids": [
+        "WSTG-ATHN-01"
+      ],
+      "confidence": "PARTIAL",
+      "evidence_required": "Single wrong-password attempt against authorized test account — not full credentials transport suite.",
+      "strategy": "AUTOMATED_DYNAMIC",
+      "pass_eligibility": "requires_manual_confirmation"
+    },
+    "auth.error_disclosure": {
+      "checklist_ids": [
+        12
+      ],
+      "wstg_ids": [
+        "WSTG-ATHN-04"
+      ],
+      "confidence": "PARTIAL",
+      "evidence_required": "Sanitized markers on one failed-login response — not all auth error surfaces / user enumeration policy.",
+      "strategy": "AUTOMATED_DYNAMIC",
+      "pass_eligibility": "requires_manual_confirmation"
+    },
+    "sess.session_rotation": {
+      "checklist_ids": [
+        47
+      ],
+      "wstg_ids": [
+        "WSTG-SESS-01"
+      ],
+      "confidence": "PARTIAL",
+      "evidence_required": "Pre/post login cookie fingerprint comparison — not full session fixation suite.",
+      "strategy": "AUTOMATED_DYNAMIC",
+      "pass_eligibility": "requires_manual_confirmation"
+    },
+    "authz.tenant_isolation": {
+      "checklist_ids": [
+        5,
+        6
+      ],
+      "wstg_ids": [
+        "WSTG-ATHZ-04"
+      ],
+      "confidence": "PARTIAL",
+      "evidence_required": "Cross-tenant synthetic object access with dual tenant identities — not all tenant surfaces.",
+      "strategy": "AUTOMATED_DYNAMIC",
+      "pass_eligibility": "requires_manual_confirmation"
+    },
+    "api.openapi_inventory": {
+      "checklist_ids": [
+        34
+      ],
+      "wstg_ids": [
+        "WSTG-APIT-01"
+      ],
+      "confidence": "PARTIAL",
+      "evidence_required": "Normalized OpenAPI operation inventory — specification observation only.",
+      "strategy": "AUTOMATED_DYNAMIC",
+      "pass_eligibility": "requires_manual_confirmation"
+    },
+    "api.openapi_auth_enforcement": {
+      "checklist_ids": [
+        34,
+        5
+      ],
+      "wstg_ids": [
+        "WSTG-APIT-05"
+      ],
+      "confidence": "PARTIAL",
+      "evidence_required": "Anonymous probe of OpenAPI-declared secured GET vs live access class.",
+      "strategy": "AUTOMATED_DYNAMIC",
+      "pass_eligibility": "requires_manual_confirmation"
+    },
+    "api.openapi_bola": {
+      "checklist_ids": [
+        5,
+        6
+      ],
+      "wstg_ids": [
+        "WSTG-APIT-02",
+        "WSTG-ATHZ-04"
+      ],
+      "confidence": "PARTIAL",
+      "evidence_required": "Role A vs Role B synthetic object using OpenAPI/path template — not full BOLA suite.",
+      "strategy": "AUTOMATED_DYNAMIC",
+      "pass_eligibility": "requires_manual_confirmation"
+    },
+    "api.openapi_bfla": {
+      "checklist_ids": [
+        9
+      ],
+      "wstg_ids": [
+        "WSTG-APIT-04",
+        "WSTG-ATHZ-03"
+      ],
+      "confidence": "PARTIAL",
+      "evidence_required": "Low role vs admin-looking OpenAPI operation or configured admin_url.",
+      "strategy": "AUTOMATED_DYNAMIC",
+      "pass_eligibility": "requires_manual_confirmation"
+    },
+    "api.openapi_excess_exposure": {
+      "checklist_ids": [
+        34
+      ],
+      "wstg_ids": [
+        "WSTG-APIT-03"
+      ],
+      "confidence": "PARTIAL",
+      "evidence_required": "Field-name comparison vs OpenAPI response schema; values never stored.",
+      "strategy": "AUTOMATED_DYNAMIC",
+      "pass_eligibility": "requires_manual_confirmation"
+    },
+    "api.openapi_schema_input": {
+      "checklist_ids": [
+        34
+      ],
+      "wstg_ids": [
+        "WSTG-APIT-01"
+      ],
+      "confidence": "PARTIAL",
+      "evidence_required": "Single POST omitting a required schema property — not injection testing.",
+      "strategy": "AUTOMATED_DYNAMIC",
+      "pass_eligibility": "requires_manual_confirmation"
+    },
+    "api.openapi_safe_write": {
+      "checklist_ids": [
+        34,
+        9
+      ],
+      "wstg_ids": [
+        "WSTG-APIT-04"
+      ],
+      "confidence": "PARTIAL",
+      "evidence_required": "Gated synthetic write with cleanup; requires allow_api_write_tests + test_environment.",
+      "strategy": "AUTOMATED_DYNAMIC",
+      "pass_eligibility": "requires_manual_confirmation"
+    },
+    "inj.input_discovery": {
+      "checklist_ids": [
+        16
+      ],
+      "wstg_ids": [
+        "WSTG-INJT-04"
+      ],
+      "confidence": "PARTIAL",
+      "evidence_required": "Normalized input inventory from OpenAPI/config — not proof of injection.",
+      "strategy": "AUTOMATED_DYNAMIC",
+      "pass_eligibility": "requires_manual_confirmation"
+    },
+    "inj.sql_indicator": {
+      "checklist_ids": [
+        17
+      ],
+      "wstg_ids": [
+        "WSTG-INJT-04"
+      ],
+      "confidence": "PARTIAL",
+      "evidence_required": "Harmless quote probe + SQL error signature or safe rejection; no exploit payloads.",
+      "strategy": "AUTOMATED_DYNAMIC",
+      "pass_eligibility": "requires_manual_confirmation"
+    },
+    "inj.nosql_indicator": {
+      "checklist_ids": [
+        18
+      ],
+      "wstg_ids": [],
+      "confidence": "PARTIAL",
+      "evidence_required": "Operator-like JSON property handling; acceptance alone is MANUAL.",
+      "strategy": "AUTOMATED_DYNAMIC",
+      "pass_eligibility": "requires_manual_confirmation"
+    },
+    "inj.path_traversal_safe": {
+      "checklist_ids": [
+        22
+      ],
+      "wstg_ids": [
+        "WSTG-ATHZ-01"
+      ],
+      "confidence": "PARTIAL",
+      "evidence_required": "Synthetic fixture allow vs deny; never arbitrary system file reads.",
+      "strategy": "AUTOMATED_DYNAMIC",
+      "pass_eligibility": "requires_manual_confirmation"
+    },
+    "busl.workflow_transition": {
+      "checklist_ids": [
+        57
+      ],
+      "wstg_ids": [
+        "WSTG-BUSL-01",
+        "WSTG-BUSL-06"
+      ],
+      "confidence": "PARTIAL",
+      "evidence_required": "Configured allowed/denied transitions on synthetic resources.",
+      "strategy": "AUTOMATED_DYNAMIC",
+      "pass_eligibility": "requires_manual_confirmation"
+    },
+    "busl.transaction_integrity": {
+      "checklist_ids": [
+        57
+      ],
+      "wstg_ids": [
+        "WSTG-BUSL-03"
+      ],
+      "confidence": "PARTIAL",
+      "evidence_required": "Configured price/quantity policy vs synthetic submit — no real payments.",
+      "strategy": "AUTOMATED_DYNAMIC",
+      "pass_eligibility": "requires_manual_confirmation"
+    },
+    "busl.replay_idempotency": {
+      "checklist_ids": [
+        57
+      ],
+      "wstg_ids": [
+        "WSTG-BUSL-05"
+      ],
+      "confidence": "PARTIAL",
+      "evidence_required": "Two bounded synthetic submits under idempotency policy.",
+      "strategy": "AUTOMATED_DYNAMIC",
+      "pass_eligibility": "requires_manual_confirmation"
+    },
+    "busl.multistep_ownership": {
+      "checklist_ids": [
+        57
+      ],
+      "wstg_ids": [
+        "WSTG-BUSL-01",
+        "WSTG-BUSL-02"
+      ],
+      "confidence": "PARTIAL",
+      "evidence_required": "Creator vs modifier synthetic ownership boundary.",
+      "strategy": "AUTOMATED_DYNAMIC",
+      "pass_eligibility": "requires_manual_confirmation"
+    },
+    "browser.discovery": {
+      "checklist_ids": [
+        19
+      ],
+      "wstg_ids": [
+        "WSTG-CLNT-01"
+      ],
+      "confidence": "PARTIAL",
+      "evidence_required": "Bounded HTML discovery of links/forms/scripts — not full crawl.",
+      "strategy": "AUTOMATED_DYNAMIC",
+      "pass_eligibility": "requires_manual_confirmation"
+    },
+    "browser.dom_xss_marker": {
+      "checklist_ids": [
+        19
+      ],
+      "wstg_ids": [
+        "WSTG-CLNT-01"
+      ],
+      "confidence": "PARTIAL",
+      "evidence_required": "Inert marker HTML context + optional source/sink co-occurrence.",
+      "strategy": "AUTOMATED_DYNAMIC",
+      "pass_eligibility": "requires_manual_confirmation"
+    },
+    "browser.html_injection": {
+      "checklist_ids": [
+        19
+      ],
+      "wstg_ids": [
+        "WSTG-CLNT-03"
+      ],
+      "confidence": "PARTIAL",
+      "evidence_required": "Angle-bracket inert marker encoding vs raw reflection.",
+      "strategy": "AUTOMATED_DYNAMIC",
+      "pass_eligibility": "requires_manual_confirmation"
+    },
+    "browser.storage_keys": {
+      "checklist_ids": [
+        68
+      ],
+      "wstg_ids": [
+        "WSTG-CLNT-11"
+      ],
+      "confidence": "PARTIAL",
+      "evidence_required": "Storage key names only (script heuristics and/or Playwright keys).",
+      "strategy": "AUTOMATED_DYNAMIC",
+      "pass_eligibility": "requires_manual_confirmation"
+    },
+    "browser.postmessage": {
+      "checklist_ids": [],
+      "wstg_ids": [
+        "WSTG-CLNT-10"
+      ],
+      "confidence": "PARTIAL",
+      "evidence_required": "Inline message listeners + origin-check / wildcard heuristics.",
+      "strategy": "AUTOMATED_DYNAMIC",
+      "pass_eligibility": "requires_manual_confirmation"
+    },
+    "browser.csp_effective": {
+      "checklist_ids": [],
+      "wstg_ids": [
+        "WSTG-CONF-10"
+      ],
+      "confidence": "PARTIAL",
+      "evidence_required": "CSP header/meta presence correlation — not bypass proof.",
+      "strategy": "AUTOMATED_DYNAMIC",
+      "pass_eligibility": "requires_manual_confirmation"
+    },
+    "browser.sourcemap_exposure": {
+      "checklist_ids": [],
+      "wstg_ids": [
+        "WSTG-INFO-05"
+      ],
+      "confidence": "PARTIAL",
+      "evidence_required": "sourceMappingURL references in inline scripts.",
+      "strategy": "AUTOMATED_DYNAMIC",
+      "pass_eligibility": "requires_manual_confirmation"
+    },
+    "browser.open_redirect": {
+      "checklist_ids": [],
+      "wstg_ids": [
+        "WSTG-CLNT-04"
+      ],
+      "confidence": "PARTIAL",
+      "evidence_required": "location.* sources and optional redirect param reflection.",
+      "strategy": "AUTOMATED_DYNAMIC",
+      "pass_eligibility": "requires_manual_confirmation"
+    },
+    "browser.websocket": {
+      "checklist_ids": [],
+      "wstg_ids": [
+        "WSTG-CLNT-09"
+      ],
+      "confidence": "PARTIAL",
+      "evidence_required": "WebSocket URL/scheme discovery; cleartext ws FAIL; auth/origin remain MANUAL.",
+      "strategy": "AUTOMATED_DYNAMIC",
+      "pass_eligibility": "requires_manual_confirmation"
+    },
+    "browser.service_worker": {
+      "checklist_ids": [],
+      "wstg_ids": [
+        "WSTG-CLNT-18"
+      ],
+      "confidence": "PARTIAL",
+      "evidence_required": "Service Worker register/scope/cache indicators — registration != vulnerability.",
+      "strategy": "AUTOMATED_DYNAMIC",
+      "pass_eligibility": "requires_manual_confirmation"
+    },
+    "browser.wasm_recon": {
+      "checklist_ids": [],
+      "wstg_ids": [
+        "WSTG-WASM-01"
+      ],
+      "confidence": "PARTIAL",
+      "evidence_required": "WASM URL/API discovery + optional in-scope metadata peek; no execution.",
       "strategy": "AUTOMATED_DYNAMIC",
       "pass_eligibility": "requires_manual_confirmation"
     }

@@ -75,6 +75,10 @@ def build_auth_config(
     api_post_path: str | None = None,
     api_cors_path: str | None = None,
     api_rate_path: str | None = None,
+    tenant_object_url_template: str | None = None,
+    tenant_id_a: str | None = None,
+    tenant_id_b: str | None = None,
+    authorized_test_accounts: bool = False,
     extra: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     cfg: dict[str, Any] = dict(extra or {})
@@ -91,7 +95,12 @@ def build_auth_config(
         ("api_post_path", api_post_path),
         ("api_cors_path", api_cors_path),
         ("api_rate_path", api_rate_path),
+        ("tenant_object_url_template", tenant_object_url_template),
+        ("tenant_id_a", tenant_id_a),
+        ("tenant_id_b", tenant_id_b),
     ):
         if val:
             cfg[key] = val
+    if authorized_test_accounts:
+        cfg["authorized_test_accounts"] = True
     return cfg

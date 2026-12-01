@@ -41,6 +41,191 @@ def evaluate_csp(policy: str | None) -> dict[str, Any]:
     return {"verdict": "pass", "reason": "meaningful", "notes": notes or ["CSP directives look purposeful"], "policy": raw[:500]}
 
 
+# Minimum max-age for a purposeful long-lived HSTS policy (180 days).
+_HSTS_MIN_MAX_AGE = 15552000
+
+
+def evaluate_hsts(header: str | None) -> dict[str, Any]:
+    """Parse HSTS directives — missing ≠ weak ≠ purposeful."""
+    if header is None or not str(header).strip():
+        return {
+            "verdict": "missing",
+            "reason": "absent",
+            "notes": ["Strict-Transport-Security absent"],
+        }
+    raw = str(header).strip()
+    lower = raw.lower()
+    notes: list[str] = []
+    m = re.search(r"max-age\s*=\s*(\d+)", lower)
+    if not m:
+        return {
+            "verdict": "malformed",
+            "reason": "max_age_missing",
+            "notes": ["HSTS present but max-age missing"],
+            "raw": raw[:300],
+        }
+    max_age = int(m.group(1))
+    include_sub = "includesubdomains" in lower
+    preload = "preload" in lower
+    if max_age < 1:
+        return {
+            "verdict": "weak",
+            "reason": "max_age_zero",
+            "max_age": max_age,
+            "include_subdomains": include_sub,
+            "preload": preload,
+            "notes": ["max-age is zero"],
+            "raw": raw[:300],
+        }
+    if max_age < _HSTS_MIN_MAX_AGE:
+        notes.append(f"max-age={max_age} below {_HSTS_MIN_MAX_AGE} (180d) threshold")
+        return {
+            "verdict": "weak",
+            "reason": "max_age_short",
+            "max_age": max_age,
+            "include_subdomains": include_sub,
+            "preload": preload,
+            "notes": notes,
+            "raw": raw[:300],
+            "limitation": "Does not verify browser preload-list membership",
+        }
+    if not include_sub:
+        notes.append("includeSubDomains not set (optional but recommended)")
+    if preload and not include_sub:
+        notes.append("preload without includeSubDomains is invalid for preload lists")
+        return {
+            "verdict": "weak",
+            "reason": "preload_without_includesubdomains",
+            "max_age": max_age,
+            "include_subdomains": include_sub,
+            "preload": preload,
+            "notes": notes,
+            "raw": raw[:300],
+        }
+    notes.append(f"purposeful HSTS max-age={max_age}")
+    return {
+        "verdict": "pass",
+        "reason": "purposeful",
+        "max_age": max_age,
+        "include_subdomains": include_sub,
+        "preload": preload,
+        "notes": notes,
+        "raw": raw[:300],
+        "limitation": "Does not verify browser preload-list membership",
+    }
+
+
+_SAFE_REFERRER = {
+    "no-referrer",
+    "same-origin",
+    "strict-origin",
+    "strict-origin-when-cross-origin",
+    "no-referrer-when-downgrade",
+    "origin",
+    "origin-when-cross-origin",
+}
+
+
+def evaluate_referrer_policy(header: str | None) -> dict[str, Any]:
+    if header is None or not str(header).strip():
+        return {"verdict": "missing", "notes": ["Referrer-Policy absent"]}
+    raw = str(header).strip()
+    # Multiple policies may be comma-separated; take tokens
+    tokens = [t.strip().lower() for t in raw.split(",") if t.strip()]
+    if not tokens:
+        return {"verdict": "malformed", "notes": ["Referrer-Policy empty"], "raw": raw[:200]}
+    unsafe = [t for t in tokens if t == "unsafe-url"]
+    if unsafe:
+        return {
+            "verdict": "weak",
+            "notes": ["unsafe-url leaks full URLs"],
+            "tokens": tokens,
+            "raw": raw[:200],
+        }
+    known = [t for t in tokens if t in _SAFE_REFERRER]
+    if not known:
+        return {
+            "verdict": "weak",
+            "notes": ["No recognized restrictive Referrer-Policy token"],
+            "tokens": tokens,
+            "raw": raw[:200],
+        }
+    return {
+        "verdict": "pass",
+        "notes": [f"Recognized policy token(s): {', '.join(known)}"],
+        "tokens": tokens,
+        "raw": raw[:200],
+    }
+
+
+def evaluate_permissions_policy(header: str | None) -> dict[str, Any]:
+    if header is None or not str(header).strip():
+        return {"verdict": "missing", "notes": ["Permissions-Policy absent"]}
+    raw = str(header).strip()
+    if "=" not in raw and "(" not in raw:
+        return {
+            "verdict": "malformed",
+            "notes": ["Permissions-Policy present but no feature directives parsed"],
+            "raw": raw[:300],
+        }
+    # Extremely permissive: feature=*
+    if re.search(r"=\s*\*", raw):
+        return {
+            "verdict": "weak",
+            "notes": ["At least one feature allows *"],
+            "raw": raw[:300],
+        }
+    return {
+        "verdict": "pass",
+        "notes": ["Permissions-Policy has feature directives"],
+        "raw": raw[:300],
+        "limitation": "Does not prove browser enforcement of every feature",
+    }
+
+
+def evaluate_coop(header: str | None) -> dict[str, Any]:
+    if header is None or not str(header).strip():
+        return {"verdict": "missing", "notes": ["Cross-Origin-Opener-Policy absent"]}
+    raw = str(header).strip().lower()
+    if raw in {"same-origin", "same-origin-allow-popups", "unsafe-none"}:
+        if raw == "unsafe-none":
+            return {"verdict": "weak", "notes": ["COOP is unsafe-none"], "raw": raw}
+        return {"verdict": "pass", "notes": [f"COOP={raw}"], "raw": raw}
+    return {
+        "verdict": "weak",
+        "notes": ["COOP present but unrecognized value"],
+        "raw": raw[:200],
+    }
+
+
+def evaluate_corp(header: str | None) -> dict[str, Any]:
+    if header is None or not str(header).strip():
+        return {"verdict": "missing", "notes": ["Cross-Origin-Resource-Policy absent"]}
+    raw = str(header).strip().lower()
+    if raw in {"same-origin", "same-site", "cross-origin"}:
+        return {"verdict": "pass", "notes": [f"CORP={raw}"], "raw": raw}
+    return {
+        "verdict": "weak",
+        "notes": ["CORP present but unrecognized value"],
+        "raw": raw[:200],
+    }
+
+
+def evaluate_coep(header: str | None) -> dict[str, Any]:
+    if header is None or not str(header).strip():
+        return {"verdict": "missing", "notes": ["Cross-Origin-Embedder-Policy absent"]}
+    raw = str(header).strip().lower()
+    if raw in {"require-corp", "credentialless", "unsafe-none"}:
+        if raw == "unsafe-none":
+            return {"verdict": "weak", "notes": ["COEP is unsafe-none"], "raw": raw}
+        return {"verdict": "pass", "notes": [f"COEP={raw}"], "raw": raw}
+    return {
+        "verdict": "weak",
+        "notes": ["COEP present but unrecognized value"],
+        "raw": raw[:200],
+    }
+
+
 def clickjacking_defense(headers: dict[str, str]) -> dict[str, Any]:
     """XFO and CSP frame-ancestors evaluated together."""
     xfo = (headers.get("x-frame-options") or "").strip()
@@ -110,8 +295,14 @@ _SESSIONISH = re.compile(
 )
 
 
+_PREFERENCEISH = re.compile(r"(theme|lang|locale|cookieconsent|prefs|ui_)", re.I)
+
+
 def evaluate_set_cookie(raw: str, *, https: bool) -> dict[str, Any]:
-    """Evaluate cookie flags by cookie context (session-like vs others)."""
+    """Evaluate cookie flags by cookie context (session-like vs preference vs unknown).
+
+    Never returns cookie values — names and attributes only.
+    """
     # Multiple cookies may be joined; split on comma only when it looks like a new cookie.
     parts: list[str] = []
     buf = ""
@@ -127,22 +318,56 @@ def evaluate_set_cookie(raw: str, *, https: bool) -> dict[str, Any]:
 
     issues: list[dict[str, Any]] = []
     reviewed = 0
+    summaries: list[dict[str, Any]] = []
     for cookie in parts:
         if "=" not in cookie:
             continue
-        name = cookie.split("=", 1)[0].strip()
+        name = cookie.split("=", 1)[0].strip()[:80]
+        attr_parts = [p.strip() for p in cookie.split(";")[1:]]
         attrs = cookie.lower()
         reviewed += 1
         sessionish = bool(_SESSIONISH.search(name))
+        preference = bool(_PREFERENCEISH.search(name))
+        purpose = "session_or_auth" if sessionish else ("preference" if preference else "unknown")
         has_http = "httponly" in attrs
         has_secure = "secure" in attrs
-        has_samesite = "samesite=" in attrs
+        samesite = None
+        m_ss = re.search(r"samesite\s*=\s*([^\s;]+)", attrs)
+        if m_ss:
+            samesite = m_ss.group(1)
+        domain = next((p.split("=", 1)[1].strip()[:80] for p in attr_parts if p.lower().startswith("domain=")), None)
+        path = next((p.split("=", 1)[1].strip()[:80] for p in attr_parts if p.lower().startswith("path=")), None)
+        max_age = next((p.split("=", 1)[1].strip() for p in attr_parts if p.lower().startswith("max-age=")), None)
+        prefix = "__Host-" if name.startswith("__Host-") else ("__Secure-" if name.startswith("__Secure-") else None)
+        summaries.append(
+            {
+                "name": name,
+                "purpose": purpose,
+                "secure": has_secure,
+                "httponly": has_http,
+                "samesite": samesite,
+                "domain": domain,
+                "path": path,
+                "max_age": max_age,
+                "prefix": prefix,
+            }
+        )
+        if prefix == "__Host-":
+            if not has_secure or domain is not None or (path not in (None, "/")):
+                issues.append({"name": name, "missing": "__Host-requirements", "kind": "prefix"})
+        if prefix == "__Secure-" and not has_secure:
+            issues.append({"name": name, "missing": "Secure", "kind": "prefix"})
         if sessionish and not has_http:
             issues.append({"name": name, "missing": "HttpOnly", "kind": "sessionish"})
-        if https and not has_secure:
+        if sessionish and https and not has_secure:
+            issues.append({"name": name, "missing": "Secure", "kind": "sessionish"})
+        if not sessionish and https and not has_secure and purpose != "preference":
+            # Unknown cookies on HTTPS still benefit from Secure; preference soft-check
             issues.append({"name": name, "missing": "Secure", "kind": "https"})
-        if sessionish and not has_samesite:
+        if sessionish and not samesite:
             issues.append({"name": name, "missing": "SameSite", "kind": "sessionish"})
+        if samesite and samesite.lower() == "none" and not has_secure:
+            issues.append({"name": name, "missing": "Secure_for_SameSite_None", "kind": "samesite"})
 
     if reviewed == 0:
         return {"verdict": "na", "detail": "No parseable Set-Cookie"}
@@ -151,9 +376,63 @@ def evaluate_set_cookie(raw: str, *, https: bool) -> dict[str, Any]:
             "verdict": "fail",
             "detail": f"{len(issues)} cookie flag issue(s)",
             "issues": issues[:10],
+            "cookies": summaries[:10],
             "reviewed": reviewed,
+            "limitation": "Preference cookies are not held to full session-cookie requirements",
         }
-    return {"verdict": "pass", "detail": "Cookie flags OK for reviewed cookies", "reviewed": reviewed}
+    return {
+        "verdict": "pass",
+        "detail": "Cookie flags OK for reviewed cookies",
+        "cookies": summaries[:10],
+        "reviewed": reviewed,
+        "limitation": "Preference cookies are not held to full session-cookie requirements",
+    }
+
+
+def evaluate_cache_control(header: str | None, *, pragma: str | None = None) -> dict[str, Any]:
+    """Distinguish missing / caching-allowed / no-store style policies on a sample response."""
+    cc = (header or "").strip()
+    pr = (pragma or "").strip().lower()
+    if not cc and pr != "no-cache":
+        return {
+            "verdict": "na",
+            "notes": ["No Cache-Control on this public sample"],
+            "limitation": "Unauthenticated document sample — not full browser-cache auth testing",
+        }
+    lower = cc.lower()
+    directives = [d.strip() for d in lower.split(",") if d.strip()]
+    if "no-store" in directives or any(d.startswith("no-store") for d in directives):
+        return {
+            "verdict": "pass",
+            "notes": ["no-store present"],
+            "directives": directives,
+            "limitation": "Does not prove authenticated responses share this policy",
+        }
+    if "no-cache" in directives or pr == "no-cache":
+        return {
+            "verdict": "pass",
+            "notes": ["no-cache / Pragma discourages storing"],
+            "directives": directives,
+            "limitation": "no-cache is weaker than no-store for sensitive responses",
+        }
+    if "private" in directives:
+        return {
+            "verdict": "weak",
+            "notes": ["private without no-store — shared caches restricted but local store allowed"],
+            "directives": directives,
+        }
+    if "public" in directives or any(d.startswith("max-age=") for d in directives):
+        return {
+            "verdict": "weak",
+            "notes": ["Response appears cacheable (public/max-age)"],
+            "directives": directives,
+            "limitation": "Acceptable for static public assets; sensitive docs should use no-store",
+        }
+    return {
+        "verdict": "pass",
+        "notes": ["Cache-Control present"],
+        "directives": directives,
+    }
 
 
 def server_banner_risk(server: str | None) -> dict[str, Any]:

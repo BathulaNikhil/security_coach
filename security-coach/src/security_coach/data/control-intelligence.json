@@ -2,18 +2,18 @@
   "version": 1,
   "total_controls": 206,
   "automation_breakdown": {
-    "MANUAL": 154,
-    "AUTOMATED": 24,
-    "PARTIAL": 26,
+    "AUTOMATED": 25,
+    "PARTIAL": 42,
+    "MANUAL": 137,
     "UNSUPPORTED": 2
   },
   "mapping_confidence_breakdown": {
-    "UNSUPPORTED": 156,
-    "DIRECT": 24,
-    "PARTIAL": 23,
-    "INDIRECT": 3
+    "UNSUPPORTED": 150,
+    "DIRECT": 25,
+    "PARTIAL": 29,
+    "INDIRECT": 2
   },
-  "note": "Extension metadata — source checklist-70 / wstg-136 unchanged. AUTOMATED ≠ fully covered; counts are honesty metrics, not marketing.",
+  "note": "Phase 17 browser/client-side. Honesty {'AUTOMATED': 25, 'PARTIAL': 42, 'MANUAL': 137, 'UNSUPPORTED': 2}.",
   "controls": {
     "checklist.1": {
       "control_id": "checklist.1",
@@ -250,6 +250,7 @@
         "unknown_until_stack_detected"
       ],
       "dynamic_check_references": [
+        "auth.failed_login_once",
         "auth.lockout_policy_safe",
         "auth.login_success",
         "sess.logout_invalidates"
@@ -330,7 +331,10 @@
       ],
       "dynamic_check_references": [
         "api.auth_required",
+        "api.openapi_auth_enforcement",
+        "api.openapi_bola",
         "authz.horizontal_idor",
+        "authz.tenant_isolation",
         "authz.unauth_protected"
       ],
       "static_rule_references": [
@@ -407,7 +411,9 @@
         "unknown_until_stack_detected"
       ],
       "dynamic_check_references": [
-        "authz.horizontal_idor"
+        "api.openapi_bola",
+        "authz.horizontal_idor",
+        "authz.tenant_isolation"
       ],
       "static_rule_references": [],
       "manual_procedure_reference": "checklist.6",
@@ -621,6 +627,8 @@
         "unknown_until_stack_detected"
       ],
       "dynamic_check_references": [
+        "api.openapi_bfla",
+        "api.openapi_safe_write",
         "authz.unauth_protected",
         "authz.vertical_admin",
         "recon.sensitive_paths"
@@ -841,6 +849,7 @@
         "unknown_until_stack_detected"
       ],
       "dynamic_check_references": [
+        "auth.error_disclosure",
         "errh.stack_trace_leak"
       ],
       "static_rule_references": [],
@@ -1128,7 +1137,9 @@
       "applicability_conditions": [
         "unknown_until_stack_detected"
       ],
-      "dynamic_check_references": [],
+      "dynamic_check_references": [
+        "inj.input_discovery"
+      ],
       "static_rule_references": [
         "static.js.sql_injection",
         "static.python.sql_injection"
@@ -1203,7 +1214,9 @@
       "applicability_conditions": [
         "unknown_until_stack_detected"
       ],
-      "dynamic_check_references": [],
+      "dynamic_check_references": [
+        "inj.sql_indicator"
+      ],
       "static_rule_references": [
         "static.js.command_injection",
         "static.python.command_injection"
@@ -1278,7 +1291,9 @@
       "applicability_conditions": [
         "unknown_until_stack_detected"
       ],
-      "dynamic_check_references": [],
+      "dynamic_check_references": [
+        "inj.nosql_indicator"
+      ],
       "static_rule_references": [
         "static.js.path_traversal",
         "static.python.path_traversal"
@@ -1353,7 +1368,10 @@
       "applicability_conditions": [
         "unknown_until_stack_detected"
       ],
-      "dynamic_check_references": [],
+      "dynamic_check_references": [
+        "browser.dom_xss_marker",
+        "browser.html_injection"
+      ],
       "static_rule_references": [
         "static.js.eval",
         "static.js.xss_innerhtml"
@@ -1568,8 +1586,12 @@
       "applicability_conditions": [
         "unknown_until_stack_detected"
       ],
-      "dynamic_check_references": [],
-      "static_rule_references": [],
+      "dynamic_check_references": [
+        "inj.path_traversal_safe"
+      ],
+      "static_rule_references": [
+        "static.python.path_traversal"
+      ],
       "manual_procedure_reference": "checklist.22",
       "evidence_requirements": {
         "pass_requires": [
@@ -1588,8 +1610,8 @@
         "partial_cannot_pass_alone": true,
         "missing_evidence_is_not_pass": true,
         "stale_evidence_is_not_current_pass": true,
-        "automation_level": "MANUAL",
-        "mapping_confidence": "UNSUPPORTED",
+        "automation_level": "PARTIAL",
+        "mapping_confidence": "PARTIAL",
         "acceptable_sources": {
           "PASS": [
             "manual_note"
@@ -1619,10 +1641,11 @@
         "Re-check after remediation with fresh evidence",
         "Do not treat stale evidence as current Pass"
       ],
-      "automation_level": "MANUAL",
-      "mapping_confidence": "UNSUPPORTED",
+      "automation_level": "PARTIAL",
+      "mapping_confidence": "PARTIAL",
       "limitations": [
-        "No validated automated assessment; use guided manual procedure."
+        "No validated automated assessment; use guided manual procedure.",
+        "Phase 16 partial automation — configured/synthetic scenarios only; not full WSTG case coverage."
       ],
       "version": "1"
     },
@@ -2420,6 +2443,11 @@
         "api.cors_credentialed",
         "api.https_only",
         "api.mass_assignment_safe",
+        "api.openapi_auth_enforcement",
+        "api.openapi_excess_exposure",
+        "api.openapi_inventory",
+        "api.openapi_safe_write",
+        "api.openapi_schema_input",
         "api.rate_limit_hint"
       ],
       "static_rule_references": [],
@@ -3267,6 +3295,7 @@
       "dynamic_check_references": [
         "config.http_methods",
         "headers.cache_control",
+        "headers.coep",
         "headers.coop",
         "headers.corp",
         "headers.csp",
@@ -3355,7 +3384,8 @@
       "dynamic_check_references": [
         "cookies.flags",
         "sess.cookie_flags_authed",
-        "sess.jwt_alg_hint"
+        "sess.jwt_alg_hint",
+        "sess.session_rotation"
       ],
       "static_rule_references": [],
       "manual_procedure_reference": "checklist.47",
@@ -4070,7 +4100,12 @@
       "applicability_conditions": [
         "unknown_until_stack_detected"
       ],
-      "dynamic_check_references": [],
+      "dynamic_check_references": [
+        "busl.workflow_transition",
+        "busl.transaction_integrity",
+        "busl.replay_idempotency",
+        "busl.multistep_ownership"
+      ],
       "static_rule_references": [],
       "manual_procedure_reference": "checklist.57",
       "evidence_requirements": {
@@ -4090,8 +4125,8 @@
         "partial_cannot_pass_alone": true,
         "missing_evidence_is_not_pass": true,
         "stale_evidence_is_not_current_pass": true,
-        "automation_level": "MANUAL",
-        "mapping_confidence": "UNSUPPORTED",
+        "automation_level": "PARTIAL",
+        "mapping_confidence": "PARTIAL",
         "acceptable_sources": {
           "PASS": [
             "manual_note"
@@ -4121,10 +4156,11 @@
         "Re-check after remediation with fresh evidence",
         "Do not treat stale evidence as current Pass"
       ],
-      "automation_level": "MANUAL",
-      "mapping_confidence": "UNSUPPORTED",
+      "automation_level": "PARTIAL",
+      "mapping_confidence": "PARTIAL",
       "limitations": [
-        "No validated automated assessment; use guided manual procedure."
+        "No validated automated assessment; use guided manual procedure.",
+        "Phase 16 partial automation — configured/synthetic scenarios only; not full WSTG case coverage."
       ],
       "version": "1"
     },
@@ -5045,8 +5081,8 @@
     },
     "wstg.WSTG-INFO-01": {
       "control_id": "wstg.WSTG-INFO-01",
-      "title": "Search engine recon",
-      "description": "Search engine recon",
+      "title": "Conduct Search Engine Reconnaissance for Information Leakage",
+      "description": "Conduct Search Engine Reconnaissance for Information Leakage",
       "source_catalog": "wstg-136",
       "source_reference": "WSTG-INFO-01",
       "category": "INFO",
@@ -5115,8 +5151,8 @@
     },
     "wstg.WSTG-INFO-02": {
       "control_id": "wstg.WSTG-INFO-02",
-      "title": "Fingerprint web server",
-      "description": "Fingerprint web server",
+      "title": "Fingerprint Web Server",
+      "description": "Fingerprint Web Server",
       "source_catalog": "wstg-136",
       "source_reference": "WSTG-INFO-02",
       "category": "INFO",
@@ -5191,8 +5227,8 @@
     },
     "wstg.WSTG-INFO-03": {
       "control_id": "wstg.WSTG-INFO-03",
-      "title": "Metafiles leakage",
-      "description": "Metafiles leakage",
+      "title": "Review Webserver Metafiles for Information Leakage",
+      "description": "Review Webserver Metafiles for Information Leakage",
       "source_catalog": "wstg-136",
       "source_reference": "WSTG-INFO-03",
       "category": "INFO",
@@ -5266,8 +5302,8 @@
     },
     "wstg.WSTG-INFO-04": {
       "control_id": "wstg.WSTG-INFO-04",
-      "title": "Attack surface ID",
-      "description": "Attack surface ID",
+      "title": "Attack Surface Identification",
+      "description": "Attack Surface Identification",
       "source_catalog": "wstg-136",
       "source_reference": "WSTG-INFO-04",
       "category": "INFO",
@@ -5336,8 +5372,8 @@
     },
     "wstg.WSTG-INFO-05": {
       "control_id": "wstg.WSTG-INFO-05",
-      "title": "Page content leakage",
-      "description": "Page content leakage",
+      "title": "Review Web Page Content for Information Leakage",
+      "description": "Review Web Page Content for Information Leakage",
       "source_catalog": "wstg-136",
       "source_reference": "WSTG-INFO-05",
       "category": "INFO",
@@ -5406,8 +5442,8 @@
     },
     "wstg.WSTG-INFO-06": {
       "control_id": "wstg.WSTG-INFO-06",
-      "title": "Entry points",
-      "description": "Entry points",
+      "title": "Identify Application Entry Points",
+      "description": "Identify Application Entry Points",
       "source_catalog": "wstg-136",
       "source_reference": "WSTG-INFO-06",
       "category": "INFO",
@@ -5476,8 +5512,8 @@
     },
     "wstg.WSTG-INFO-07": {
       "control_id": "wstg.WSTG-INFO-07",
-      "title": "Map execution paths",
-      "description": "Map execution paths",
+      "title": "Map Execution Paths Through Application",
+      "description": "Map Execution Paths Through Application",
       "source_catalog": "wstg-136",
       "source_reference": "WSTG-INFO-07",
       "category": "INFO",
@@ -5546,8 +5582,8 @@
     },
     "wstg.WSTG-INFO-08": {
       "control_id": "wstg.WSTG-INFO-08",
-      "title": "Fingerprint framework",
-      "description": "Fingerprint framework",
+      "title": "Fingerprint Web Application Framework",
+      "description": "Fingerprint Web Application Framework",
       "source_catalog": "wstg-136",
       "source_reference": "WSTG-INFO-08",
       "category": "INFO",
@@ -5620,8 +5656,8 @@
     },
     "wstg.WSTG-INFO-09": {
       "control_id": "wstg.WSTG-INFO-09",
-      "title": "Map architecture",
-      "description": "Map architecture",
+      "title": "Map Application Architecture",
+      "description": "Map Application Architecture",
       "source_catalog": "wstg-136",
       "source_reference": "WSTG-INFO-09",
       "category": "INFO",
@@ -5690,8 +5726,8 @@
     },
     "wstg.WSTG-CONF-01": {
       "control_id": "wstg.WSTG-CONF-01",
-      "title": "Network infra config",
-      "description": "Network infra config",
+      "title": "Network Infrastructure Configuration",
+      "description": "Network Infrastructure Configuration",
       "source_catalog": "wstg-136",
       "source_reference": "WSTG-CONF-01",
       "category": "CONF",
@@ -5760,8 +5796,8 @@
     },
     "wstg.WSTG-CONF-02": {
       "control_id": "wstg.WSTG-CONF-02",
-      "title": "App platform config",
-      "description": "App platform config",
+      "title": "Application Platform Configuration",
+      "description": "Application Platform Configuration",
       "source_catalog": "wstg-136",
       "source_reference": "WSTG-CONF-02",
       "category": "CONF",
@@ -5830,8 +5866,8 @@
     },
     "wstg.WSTG-CONF-03": {
       "control_id": "wstg.WSTG-CONF-03",
-      "title": "Backup/unreferenced files",
-      "description": "Backup/unreferenced files",
+      "title": "Review Old Backup and Unreferenced Files for Sensitive Information",
+      "description": "Review Old Backup and Unreferenced Files for Sensitive Information",
       "source_catalog": "wstg-136",
       "source_reference": "WSTG-CONF-03",
       "category": "CONF",
@@ -5905,8 +5941,8 @@
     },
     "wstg.WSTG-CONF-04": {
       "control_id": "wstg.WSTG-CONF-04",
-      "title": "Admin interfaces",
-      "description": "Admin interfaces",
+      "title": "Enumerate Infrastructure and Application Admin Interfaces",
+      "description": "Enumerate Infrastructure and Application Admin Interfaces",
       "source_catalog": "wstg-136",
       "source_reference": "WSTG-CONF-04",
       "category": "CONF",
@@ -5975,8 +6011,8 @@
     },
     "wstg.WSTG-CONF-05": {
       "control_id": "wstg.WSTG-CONF-05",
-      "title": "HTTP methods",
-      "description": "HTTP methods",
+      "title": "HTTP Methods",
+      "description": "HTTP Methods",
       "source_catalog": "wstg-136",
       "source_reference": "WSTG-CONF-05",
       "category": "CONF",
@@ -6049,8 +6085,8 @@
     },
     "wstg.WSTG-CONF-06": {
       "control_id": "wstg.WSTG-CONF-06",
-      "title": "HSTS",
-      "description": "HSTS",
+      "title": "HTTP Strict Transport Security",
+      "description": "HTTP Strict Transport Security",
       "source_catalog": "wstg-136",
       "source_reference": "WSTG-CONF-06",
       "category": "CONF",
@@ -6078,11 +6114,11 @@
         ],
         "blocked_distinct_from_error": true,
         "indirect_cannot_pass": true,
-        "partial_cannot_pass_alone": true,
+        "partial_cannot_pass_alone": false,
         "missing_evidence_is_not_pass": true,
         "stale_evidence_is_not_current_pass": true,
-        "automation_level": "PARTIAL",
-        "mapping_confidence": "PARTIAL",
+        "automation_level": "AUTOMATED",
+        "mapping_confidence": "DIRECT",
         "acceptable_sources": {
           "PASS": [
             "dynamic_probe",
@@ -6114,17 +6150,17 @@
         "Re-test WSTG focus area after remediation",
         "Keep engine-specific evidence; do not overwrite provenance"
       ],
-      "automation_level": "PARTIAL",
-      "mapping_confidence": "PARTIAL",
+      "automation_level": "AUTOMATED",
+      "mapping_confidence": "DIRECT",
       "limitations": [
-        "Partial automation only; complete WSTG case requires manual review."
+        "OWASP WSTG cases are broad; DIRECT automation covers a slice, not the full case."
       ],
       "version": "1"
     },
     "wstg.WSTG-CONF-07": {
       "control_id": "wstg.WSTG-CONF-07",
-      "title": "File permissions",
-      "description": "File permissions",
+      "title": "File Permissions",
+      "description": "File Permissions",
       "source_catalog": "wstg-136",
       "source_reference": "WSTG-CONF-07",
       "category": "CONF",
@@ -6193,8 +6229,8 @@
     },
     "wstg.WSTG-CONF-08": {
       "control_id": "wstg.WSTG-CONF-08",
-      "title": "Subdomain takeover",
-      "description": "Subdomain takeover",
+      "title": "Subdomain Takeover",
+      "description": "Subdomain Takeover",
       "source_catalog": "wstg-136",
       "source_reference": "WSTG-CONF-08",
       "category": "CONF",
@@ -6263,8 +6299,8 @@
     },
     "wstg.WSTG-CONF-09": {
       "control_id": "wstg.WSTG-CONF-09",
-      "title": "Cloud storage",
-      "description": "Cloud storage",
+      "title": "Cloud Storage",
+      "description": "Cloud Storage",
       "source_catalog": "wstg-136",
       "source_reference": "WSTG-CONF-09",
       "category": "CONF",
@@ -6333,8 +6369,8 @@
     },
     "wstg.WSTG-CONF-10": {
       "control_id": "wstg.WSTG-CONF-10",
-      "title": "CSP",
-      "description": "CSP",
+      "title": "Content Security Policy",
+      "description": "Content Security Policy",
       "source_catalog": "wstg-136",
       "source_reference": "WSTG-CONF-10",
       "category": "CONF",
@@ -6407,8 +6443,8 @@
     },
     "wstg.WSTG-CONF-11": {
       "control_id": "wstg.WSTG-CONF-11",
-      "title": "Path confusion",
-      "description": "Path confusion",
+      "title": "Path Confusion",
+      "description": "Path Confusion",
       "source_catalog": "wstg-136",
       "source_reference": "WSTG-CONF-11",
       "category": "CONF",
@@ -6477,8 +6513,8 @@
     },
     "wstg.WSTG-CONF-12": {
       "control_id": "wstg.WSTG-CONF-12",
-      "title": "Browser security controls",
-      "description": "Browser security controls",
+      "title": "Additional Browser Security Controls",
+      "description": "Additional Browser Security Controls",
       "source_catalog": "wstg-136",
       "source_reference": "WSTG-CONF-12",
       "category": "CONF",
@@ -6554,8 +6590,8 @@
     },
     "wstg.WSTG-CONF-13": {
       "control_id": "wstg.WSTG-CONF-13",
-      "title": "Feature flag bypass",
-      "description": "Feature flag bypass",
+      "title": "Feature Flag Security Bypass",
+      "description": "Feature Flag Security Bypass",
       "source_catalog": "wstg-136",
       "source_reference": "WSTG-CONF-13",
       "category": "CONF",
@@ -6624,8 +6660,8 @@
     },
     "wstg.WSTG-CONF-14": {
       "control_id": "wstg.WSTG-CONF-14",
-      "title": "Web cache poisoning",
-      "description": "Web cache poisoning",
+      "title": "Web Cache Poisoning",
+      "description": "Web Cache Poisoning",
       "source_catalog": "wstg-136",
       "source_reference": "WSTG-CONF-14",
       "category": "CONF",
@@ -6694,8 +6730,8 @@
     },
     "wstg.WSTG-IDNT-01": {
       "control_id": "wstg.WSTG-IDNT-01",
-      "title": "Role definitions",
-      "description": "Role definitions",
+      "title": "Role Definitions",
+      "description": "Role Definitions",
       "source_catalog": "wstg-136",
       "source_reference": "WSTG-IDNT-01",
       "category": "IDNT",
@@ -6764,8 +6800,8 @@
     },
     "wstg.WSTG-IDNT-02": {
       "control_id": "wstg.WSTG-IDNT-02",
-      "title": "Registration",
-      "description": "Registration",
+      "title": "User Registration Process",
+      "description": "User Registration Process",
       "source_catalog": "wstg-136",
       "source_reference": "WSTG-IDNT-02",
       "category": "IDNT",
@@ -6834,8 +6870,8 @@
     },
     "wstg.WSTG-IDNT-03": {
       "control_id": "wstg.WSTG-IDNT-03",
-      "title": "Account provisioning",
-      "description": "Account provisioning",
+      "title": "Account Provisioning Process",
+      "description": "Account Provisioning Process",
       "source_catalog": "wstg-136",
       "source_reference": "WSTG-IDNT-03",
       "category": "IDNT",
@@ -6904,8 +6940,8 @@
     },
     "wstg.WSTG-IDNT-04": {
       "control_id": "wstg.WSTG-IDNT-04",
-      "title": "Account enumeration",
-      "description": "Account enumeration",
+      "title": "Account Enumeration and Guessable User Account",
+      "description": "Account Enumeration and Guessable User Account",
       "source_catalog": "wstg-136",
       "source_reference": "WSTG-IDNT-04",
       "category": "IDNT",
@@ -6974,8 +7010,8 @@
     },
     "wstg.WSTG-IDNT-05": {
       "control_id": "wstg.WSTG-IDNT-05",
-      "title": "Email verification",
-      "description": "Email verification",
+      "title": "Email Address Verification",
+      "description": "Email Address Verification",
       "source_catalog": "wstg-136",
       "source_reference": "WSTG-IDNT-05",
       "category": "IDNT",
@@ -7044,8 +7080,8 @@
     },
     "wstg.WSTG-ATHN-01": {
       "control_id": "wstg.WSTG-ATHN-01",
-      "title": "Default credentials",
-      "description": "Default credentials",
+      "title": "Default Credentials",
+      "description": "Default Credentials",
       "source_catalog": "wstg-136",
       "source_reference": "WSTG-ATHN-01",
       "category": "ATHN",
@@ -7054,7 +7090,9 @@
       "applicability_conditions": [
         "unknown_until_stack_detected"
       ],
-      "dynamic_check_references": [],
+      "dynamic_check_references": [
+        "auth.failed_login_once"
+      ],
       "static_rule_references": [],
       "manual_procedure_reference": "wstg.WSTG-ATHN-01",
       "evidence_requirements": {
@@ -7074,10 +7112,12 @@
         "partial_cannot_pass_alone": true,
         "missing_evidence_is_not_pass": true,
         "stale_evidence_is_not_current_pass": true,
-        "automation_level": "MANUAL",
-        "mapping_confidence": "UNSUPPORTED",
+        "automation_level": "PARTIAL",
+        "mapping_confidence": "PARTIAL",
         "acceptable_sources": {
           "PASS": [
+            "dynamic_probe",
+            "static_rule",
             "manual_note"
           ],
           "FAIL": [
@@ -7100,22 +7140,22 @@
           ]
         }
       },
-      "remediation_reference": "",
+      "remediation_reference": "auth.failed_login_once",
       "verification_requirements": [
         "Re-test WSTG focus area after remediation",
         "Keep engine-specific evidence; do not overwrite provenance"
       ],
-      "automation_level": "MANUAL",
-      "mapping_confidence": "UNSUPPORTED",
+      "automation_level": "PARTIAL",
+      "mapping_confidence": "PARTIAL",
       "limitations": [
-        "Manual WSTG procedure required; no reliable automation yet."
+        "Partial automation only; complete WSTG case requires manual review."
       ],
       "version": "1"
     },
     "wstg.WSTG-ATHN-02": {
       "control_id": "wstg.WSTG-ATHN-02",
-      "title": "Lockout mechanism",
-      "description": "Lockout mechanism",
+      "title": "Weak Lock Out Mechanism",
+      "description": "Weak Lock Out Mechanism",
       "source_catalog": "wstg-136",
       "source_reference": "WSTG-ATHN-02",
       "category": "ATHN",
@@ -7189,8 +7229,8 @@
     },
     "wstg.WSTG-ATHN-03": {
       "control_id": "wstg.WSTG-ATHN-03",
-      "title": "Bypass authentication",
-      "description": "Bypass authentication",
+      "title": "Bypassing Authentication Schema",
+      "description": "Bypassing Authentication Schema",
       "source_catalog": "wstg-136",
       "source_reference": "WSTG-ATHN-03",
       "category": "ATHN",
@@ -7259,8 +7299,8 @@
     },
     "wstg.WSTG-ATHN-04": {
       "control_id": "wstg.WSTG-ATHN-04",
-      "title": "Remember password",
-      "description": "Remember password",
+      "title": "Vulnerable Remember Password",
+      "description": "Vulnerable Remember Password",
       "source_catalog": "wstg-136",
       "source_reference": "WSTG-ATHN-04",
       "category": "ATHN",
@@ -7269,7 +7309,9 @@
       "applicability_conditions": [
         "unknown_until_stack_detected"
       ],
-      "dynamic_check_references": [],
+      "dynamic_check_references": [
+        "auth.error_disclosure"
+      ],
       "static_rule_references": [],
       "manual_procedure_reference": "wstg.WSTG-ATHN-04",
       "evidence_requirements": {
@@ -7289,10 +7331,12 @@
         "partial_cannot_pass_alone": true,
         "missing_evidence_is_not_pass": true,
         "stale_evidence_is_not_current_pass": true,
-        "automation_level": "MANUAL",
-        "mapping_confidence": "UNSUPPORTED",
+        "automation_level": "PARTIAL",
+        "mapping_confidence": "PARTIAL",
         "acceptable_sources": {
           "PASS": [
+            "dynamic_probe",
+            "static_rule",
             "manual_note"
           ],
           "FAIL": [
@@ -7315,22 +7359,22 @@
           ]
         }
       },
-      "remediation_reference": "",
+      "remediation_reference": "auth.error_disclosure",
       "verification_requirements": [
         "Re-test WSTG focus area after remediation",
         "Keep engine-specific evidence; do not overwrite provenance"
       ],
-      "automation_level": "MANUAL",
-      "mapping_confidence": "UNSUPPORTED",
+      "automation_level": "PARTIAL",
+      "mapping_confidence": "PARTIAL",
       "limitations": [
-        "Manual WSTG procedure required; no reliable automation yet."
+        "Partial automation only; complete WSTG case requires manual review."
       ],
       "version": "1"
     },
     "wstg.WSTG-ATHN-05": {
       "control_id": "wstg.WSTG-ATHN-05",
-      "title": "Browser cache weaknesses",
-      "description": "Browser cache weaknesses",
+      "title": "Browser Cache Weaknesses",
+      "description": "Browser Cache Weaknesses",
       "source_catalog": "wstg-136",
       "source_reference": "WSTG-ATHN-05",
       "category": "ATHN",
@@ -7405,8 +7449,8 @@
     },
     "wstg.WSTG-ATHN-06": {
       "control_id": "wstg.WSTG-ATHN-06",
-      "title": "Weak auth methods",
-      "description": "Weak auth methods",
+      "title": "Weak Authentication Methods",
+      "description": "Weak Authentication Methods",
       "source_catalog": "wstg-136",
       "source_reference": "WSTG-ATHN-06",
       "category": "ATHN",
@@ -7479,8 +7523,8 @@
     },
     "wstg.WSTG-ATHN-07": {
       "control_id": "wstg.WSTG-ATHN-07",
-      "title": "Security questions",
-      "description": "Security questions",
+      "title": "Weak Security Question Answer",
+      "description": "Weak Security Question Answer",
       "source_catalog": "wstg-136",
       "source_reference": "WSTG-ATHN-07",
       "category": "ATHN",
@@ -7549,8 +7593,8 @@
     },
     "wstg.WSTG-ATHN-08": {
       "control_id": "wstg.WSTG-ATHN-08",
-      "title": "Password reset",
-      "description": "Password reset",
+      "title": "Weak Password Change or Reset Functionalities",
+      "description": "Weak Password Change or Reset Functionalities",
       "source_catalog": "wstg-136",
       "source_reference": "WSTG-ATHN-08",
       "category": "ATHN",
@@ -7619,8 +7663,8 @@
     },
     "wstg.WSTG-ATHN-09": {
       "control_id": "wstg.WSTG-ATHN-09",
-      "title": "Alt channel weaker auth",
-      "description": "Alt channel weaker auth",
+      "title": "Weaker Authentication in Alternative Channel",
+      "description": "Weaker Authentication in Alternative Channel",
       "source_catalog": "wstg-136",
       "source_reference": "WSTG-ATHN-09",
       "category": "ATHN",
@@ -7689,8 +7733,8 @@
     },
     "wstg.WSTG-ATHN-10": {
       "control_id": "wstg.WSTG-ATHN-10",
-      "title": "MFA",
-      "description": "MFA",
+      "title": "Multi-Factor Authentication (MFA)",
+      "description": "Multi-Factor Authentication (MFA)",
       "source_catalog": "wstg-136",
       "source_reference": "WSTG-ATHN-10",
       "category": "ATHN",
@@ -7759,8 +7803,8 @@
     },
     "wstg.WSTG-ATHN-11": {
       "control_id": "wstg.WSTG-ATHN-11",
-      "title": "SAML",
-      "description": "SAML",
+      "title": "SAML Authentication",
+      "description": "SAML Authentication",
       "source_catalog": "wstg-136",
       "source_reference": "WSTG-ATHN-11",
       "category": "ATHN",
@@ -7829,8 +7873,8 @@
     },
     "wstg.WSTG-ATHN-12": {
       "control_id": "wstg.WSTG-ATHN-12",
-      "title": "Passkeys/WebAuthn",
-      "description": "Passkeys/WebAuthn",
+      "title": "Passkeys and WebAuthn",
+      "description": "Passkeys and WebAuthn",
       "source_catalog": "wstg-136",
       "source_reference": "WSTG-ATHN-12",
       "category": "ATHN",
@@ -7899,8 +7943,8 @@
     },
     "wstg.WSTG-ATHN-13": {
       "control_id": "wstg.WSTG-ATHN-13",
-      "title": "OIDC RP",
-      "description": "OIDC RP",
+      "title": "OpenID Connect Relying Party",
+      "description": "OpenID Connect Relying Party",
       "source_catalog": "wstg-136",
       "source_reference": "WSTG-ATHN-13",
       "category": "ATHN",
@@ -7973,8 +8017,8 @@
     },
     "wstg.WSTG-ATHZ-01": {
       "control_id": "wstg.WSTG-ATHZ-01",
-      "title": "Path traversal",
-      "description": "Path traversal",
+      "title": "Directory Traversal and File Include",
+      "description": "Directory Traversal and File Include",
       "source_catalog": "wstg-136",
       "source_reference": "WSTG-ATHZ-01",
       "category": "ATHZ",
@@ -8043,8 +8087,8 @@
     },
     "wstg.WSTG-ATHZ-02": {
       "control_id": "wstg.WSTG-ATHZ-02",
-      "title": "Bypass authz schema",
-      "description": "Bypass authz schema",
+      "title": "Bypassing Authorization Schema",
+      "description": "Bypassing Authorization Schema",
       "source_catalog": "wstg-136",
       "source_reference": "WSTG-ATHZ-02",
       "category": "ATHZ",
@@ -8117,8 +8161,8 @@
     },
     "wstg.WSTG-ATHZ-03": {
       "control_id": "wstg.WSTG-ATHZ-03",
-      "title": "Privilege escalation",
-      "description": "Privilege escalation",
+      "title": "Privilege Escalation",
+      "description": "Privilege Escalation",
       "source_catalog": "wstg-136",
       "source_reference": "WSTG-ATHZ-03",
       "category": "ATHZ",
@@ -8128,6 +8172,7 @@
         "unknown_until_stack_detected"
       ],
       "dynamic_check_references": [
+        "api.openapi_bfla",
         "authz.vertical_admin"
       ],
       "static_rule_references": [],
@@ -8191,8 +8236,8 @@
     },
     "wstg.WSTG-ATHZ-04": {
       "control_id": "wstg.WSTG-ATHZ-04",
-      "title": "IDOR",
-      "description": "IDOR",
+      "title": "Insecure Direct Object References",
+      "description": "Insecure Direct Object References",
       "source_catalog": "wstg-136",
       "source_reference": "WSTG-ATHZ-04",
       "category": "ATHZ",
@@ -8202,7 +8247,9 @@
         "unknown_until_stack_detected"
       ],
       "dynamic_check_references": [
-        "authz.horizontal_idor"
+        "api.openapi_bola",
+        "authz.horizontal_idor",
+        "authz.tenant_isolation"
       ],
       "static_rule_references": [],
       "manual_procedure_reference": "wstg.WSTG-ATHZ-04",
@@ -8265,8 +8312,8 @@
     },
     "wstg.WSTG-ATHZ-05": {
       "control_id": "wstg.WSTG-ATHZ-05",
-      "title": "OAuth weaknesses",
-      "description": "OAuth weaknesses",
+      "title": "OAuth Weaknesses",
+      "description": "OAuth Weaknesses",
       "source_catalog": "wstg-136",
       "source_reference": "WSTG-ATHZ-05",
       "category": "ATHZ",
@@ -8335,8 +8382,8 @@
     },
     "wstg.WSTG-SESS-01": {
       "control_id": "wstg.WSTG-SESS-01",
-      "title": "Session schema",
-      "description": "Session schema",
+      "title": "Session Management Schema",
+      "description": "Session Management Schema",
       "source_catalog": "wstg-136",
       "source_reference": "WSTG-SESS-01",
       "category": "SESS",
@@ -8345,7 +8392,9 @@
       "applicability_conditions": [
         "unknown_until_stack_detected"
       ],
-      "dynamic_check_references": [],
+      "dynamic_check_references": [
+        "sess.session_rotation"
+      ],
       "static_rule_references": [],
       "manual_procedure_reference": "wstg.WSTG-SESS-01",
       "evidence_requirements": {
@@ -8365,10 +8414,12 @@
         "partial_cannot_pass_alone": true,
         "missing_evidence_is_not_pass": true,
         "stale_evidence_is_not_current_pass": true,
-        "automation_level": "MANUAL",
-        "mapping_confidence": "UNSUPPORTED",
+        "automation_level": "PARTIAL",
+        "mapping_confidence": "PARTIAL",
         "acceptable_sources": {
           "PASS": [
+            "dynamic_probe",
+            "static_rule",
             "manual_note"
           ],
           "FAIL": [
@@ -8391,22 +8442,22 @@
           ]
         }
       },
-      "remediation_reference": "",
+      "remediation_reference": "sess.session_rotation",
       "verification_requirements": [
         "Re-test WSTG focus area after remediation",
         "Keep engine-specific evidence; do not overwrite provenance"
       ],
-      "automation_level": "MANUAL",
-      "mapping_confidence": "UNSUPPORTED",
+      "automation_level": "PARTIAL",
+      "mapping_confidence": "PARTIAL",
       "limitations": [
-        "Manual WSTG procedure required; no reliable automation yet."
+        "Partial automation only; complete WSTG case requires manual review."
       ],
       "version": "1"
     },
     "wstg.WSTG-SESS-02": {
       "control_id": "wstg.WSTG-SESS-02",
-      "title": "Cookie attributes",
-      "description": "Cookie attributes",
+      "title": "Cookies Attributes",
+      "description": "Cookies Attributes",
       "source_catalog": "wstg-136",
       "source_reference": "WSTG-SESS-02",
       "category": "SESS",
@@ -8480,8 +8531,8 @@
     },
     "wstg.WSTG-SESS-03": {
       "control_id": "wstg.WSTG-SESS-03",
-      "title": "Session fixation",
-      "description": "Session fixation",
+      "title": "Session Fixation",
+      "description": "Session Fixation",
       "source_catalog": "wstg-136",
       "source_reference": "WSTG-SESS-03",
       "category": "SESS",
@@ -8550,8 +8601,8 @@
     },
     "wstg.WSTG-SESS-04": {
       "control_id": "wstg.WSTG-SESS-04",
-      "title": "Exposed session vars",
-      "description": "Exposed session vars",
+      "title": "Exposed Session Variables",
+      "description": "Exposed Session Variables",
       "source_catalog": "wstg-136",
       "source_reference": "WSTG-SESS-04",
       "category": "SESS",
@@ -8620,8 +8671,8 @@
     },
     "wstg.WSTG-SESS-05": {
       "control_id": "wstg.WSTG-SESS-05",
-      "title": "CSRF",
-      "description": "CSRF",
+      "title": "Cross Site Request Forgery",
+      "description": "Cross Site Request Forgery",
       "source_catalog": "wstg-136",
       "source_reference": "WSTG-SESS-05",
       "category": "SESS",
@@ -8690,8 +8741,8 @@
     },
     "wstg.WSTG-SESS-06": {
       "control_id": "wstg.WSTG-SESS-06",
-      "title": "Logout",
-      "description": "Logout",
+      "title": "Logout Functionality",
+      "description": "Logout Functionality",
       "source_catalog": "wstg-136",
       "source_reference": "WSTG-SESS-06",
       "category": "SESS",
@@ -8764,8 +8815,8 @@
     },
     "wstg.WSTG-SESS-07": {
       "control_id": "wstg.WSTG-SESS-07",
-      "title": "Session timeout",
-      "description": "Session timeout",
+      "title": "Session Timeout",
+      "description": "Session Timeout",
       "source_catalog": "wstg-136",
       "source_reference": "WSTG-SESS-07",
       "category": "SESS",
@@ -8834,8 +8885,8 @@
     },
     "wstg.WSTG-SESS-08": {
       "control_id": "wstg.WSTG-SESS-08",
-      "title": "Session puzzling",
-      "description": "Session puzzling",
+      "title": "Session Puzzling",
+      "description": "Session Puzzling",
       "source_catalog": "wstg-136",
       "source_reference": "WSTG-SESS-08",
       "category": "SESS",
@@ -8904,8 +8955,8 @@
     },
     "wstg.WSTG-SESS-09": {
       "control_id": "wstg.WSTG-SESS-09",
-      "title": "Session hijacking",
-      "description": "Session hijacking",
+      "title": "Session Hijacking",
+      "description": "Session Hijacking",
       "source_catalog": "wstg-136",
       "source_reference": "WSTG-SESS-09",
       "category": "SESS",
@@ -8974,8 +9025,8 @@
     },
     "wstg.WSTG-SESS-10": {
       "control_id": "wstg.WSTG-SESS-10",
-      "title": "JWT",
-      "description": "JWT",
+      "title": "JSON Web Tokens",
+      "description": "JSON Web Tokens",
       "source_catalog": "wstg-136",
       "source_reference": "WSTG-SESS-10",
       "category": "SESS",
@@ -9048,8 +9099,8 @@
     },
     "wstg.WSTG-SESS-11": {
       "control_id": "wstg.WSTG-SESS-11",
-      "title": "Concurrent sessions",
-      "description": "Concurrent sessions",
+      "title": "Concurrent Sessions",
+      "description": "Concurrent Sessions",
       "source_catalog": "wstg-136",
       "source_reference": "WSTG-SESS-11",
       "category": "SESS",
@@ -9118,8 +9169,8 @@
     },
     "wstg.WSTG-INJT-01": {
       "control_id": "wstg.WSTG-INJT-01",
-      "title": "Reflected XSS",
-      "description": "Reflected XSS",
+      "title": "Reflected Cross Site Scripting",
+      "description": "Reflected Cross Site Scripting",
       "source_catalog": "wstg-136",
       "source_reference": "WSTG-INJT-01",
       "category": "INJT",
@@ -9188,8 +9239,8 @@
     },
     "wstg.WSTG-INJT-02": {
       "control_id": "wstg.WSTG-INJT-02",
-      "title": "Stored XSS",
-      "description": "Stored XSS",
+      "title": "Stored Cross Site Scripting",
+      "description": "Stored Cross Site Scripting",
       "source_catalog": "wstg-136",
       "source_reference": "WSTG-INJT-02",
       "category": "INJT",
@@ -9258,8 +9309,8 @@
     },
     "wstg.WSTG-INJT-03": {
       "control_id": "wstg.WSTG-INJT-03",
-      "title": "HPP",
-      "description": "HPP",
+      "title": "HTTP Parameter Pollution",
+      "description": "HTTP Parameter Pollution",
       "source_catalog": "wstg-136",
       "source_reference": "WSTG-INJT-03",
       "category": "INJT",
@@ -9328,8 +9379,8 @@
     },
     "wstg.WSTG-INJT-04": {
       "control_id": "wstg.WSTG-INJT-04",
-      "title": "SQL injection",
-      "description": "SQL injection",
+      "title": "SQL Injection",
+      "description": "SQL Injection",
       "source_catalog": "wstg-136",
       "source_reference": "WSTG-INJT-04",
       "category": "INJT",
@@ -9338,81 +9389,13 @@
       "applicability_conditions": [
         "unknown_until_stack_detected"
       ],
-      "dynamic_check_references": [],
-      "static_rule_references": [],
-      "manual_procedure_reference": "wstg.WSTG-INJT-04",
-      "evidence_requirements": {
-        "pass_requires": [
-          "sufficient_positive_evidence",
-          "fresh_or_verified"
-        ],
-        "fail_requires": [
-          "sufficient_negative_evidence"
-        ],
-        "na_requires": [
-          "justification",
-          "reviewer_identity"
-        ],
-        "blocked_distinct_from_error": true,
-        "indirect_cannot_pass": true,
-        "partial_cannot_pass_alone": true,
-        "missing_evidence_is_not_pass": true,
-        "stale_evidence_is_not_current_pass": true,
-        "automation_level": "MANUAL",
-        "mapping_confidence": "UNSUPPORTED",
-        "acceptable_sources": {
-          "PASS": [
-            "manual_note"
-          ],
-          "FAIL": [
-            "dynamic_probe",
-            "static_rule",
-            "manual_note"
-          ],
-          "MANUAL": [
-            "manual_note"
-          ],
-          "BLOCKED": [
-            "probe_result",
-            "manual_note"
-          ],
-          "ERROR": [
-            "probe_result"
-          ],
-          "N/A": [
-            "manual_note"
-          ]
-        }
-      },
-      "remediation_reference": "",
-      "verification_requirements": [
-        "Re-test WSTG focus area after remediation",
-        "Keep engine-specific evidence; do not overwrite provenance"
+      "dynamic_check_references": [
+        "inj.sql_indicator"
       ],
-      "automation_level": "MANUAL",
-      "mapping_confidence": "UNSUPPORTED",
-      "limitations": [
-        "Manual WSTG procedure required; no reliable automation yet."
-      ],
-      "version": "1"
-    },
-    "wstg.WSTG-INJT-05": {
-      "control_id": "wstg.WSTG-INJT-05",
-      "title": "LDAP injection",
-      "description": "LDAP injection",
-      "source_catalog": "wstg-136",
-      "source_reference": "WSTG-INJT-05",
-      "category": "INJT",
-      "severity": "medium",
-      "applicable_stacks": [],
-      "applicability_conditions": [
-        "unknown_until_stack_detected"
-      ],
-      "dynamic_check_references": [],
       "static_rule_references": [
         "static.python.sql_injection"
       ],
-      "manual_procedure_reference": "wstg.WSTG-INJT-05",
+      "manual_procedure_reference": "wstg.WSTG-INJT-04",
       "evidence_requirements": {
         "pass_requires": [
           "sufficient_positive_evidence",
@@ -9434,8 +9417,6 @@
         "mapping_confidence": "PARTIAL",
         "acceptable_sources": {
           "PASS": [
-            "dynamic_probe",
-            "static_rule",
             "manual_note"
           ],
           "FAIL": [
@@ -9466,14 +9447,88 @@
       "automation_level": "PARTIAL",
       "mapping_confidence": "PARTIAL",
       "limitations": [
-        "Partial automation only; complete WSTG case requires manual review."
+        "Manual WSTG procedure required; no reliable automation yet.",
+        "Phase 16 partial automation — configured/synthetic scenarios only; not full WSTG case coverage."
+      ],
+      "version": "1"
+    },
+    "wstg.WSTG-INJT-05": {
+      "control_id": "wstg.WSTG-INJT-05",
+      "title": "LDAP Injection",
+      "description": "LDAP Injection",
+      "source_catalog": "wstg-136",
+      "source_reference": "WSTG-INJT-05",
+      "category": "INJT",
+      "severity": "medium",
+      "applicable_stacks": [],
+      "applicability_conditions": [
+        "unknown_until_stack_detected"
+      ],
+      "dynamic_check_references": [],
+      "static_rule_references": [],
+      "manual_procedure_reference": "wstg.WSTG-INJT-05",
+      "evidence_requirements": {
+        "pass_requires": [
+          "sufficient_positive_evidence",
+          "fresh_or_verified"
+        ],
+        "fail_requires": [
+          "sufficient_negative_evidence"
+        ],
+        "na_requires": [
+          "justification",
+          "reviewer_identity"
+        ],
+        "blocked_distinct_from_error": true,
+        "indirect_cannot_pass": true,
+        "partial_cannot_pass_alone": true,
+        "missing_evidence_is_not_pass": true,
+        "stale_evidence_is_not_current_pass": true,
+        "automation_level": "MANUAL",
+        "mapping_confidence": "UNSUPPORTED",
+        "acceptable_sources": {
+          "PASS": [
+            "dynamic_probe",
+            "static_rule",
+            "manual_note"
+          ],
+          "FAIL": [
+            "dynamic_probe",
+            "static_rule",
+            "manual_note"
+          ],
+          "MANUAL": [
+            "manual_note"
+          ],
+          "BLOCKED": [
+            "probe_result",
+            "manual_note"
+          ],
+          "ERROR": [
+            "probe_result"
+          ],
+          "N/A": [
+            "manual_note"
+          ]
+        }
+      },
+      "remediation_reference": "",
+      "verification_requirements": [
+        "Re-test WSTG focus area after remediation",
+        "Keep engine-specific evidence; do not overwrite provenance"
+      ],
+      "automation_level": "MANUAL",
+      "mapping_confidence": "UNSUPPORTED",
+      "limitations": [
+        "Partial automation only; complete WSTG case requires manual review.",
+        "Phase16 mapping correction: was incorrectly tied to SQL static rule"
       ],
       "version": "1"
     },
     "wstg.WSTG-INJT-06": {
       "control_id": "wstg.WSTG-INJT-06",
-      "title": "XML injection",
-      "description": "XML injection",
+      "title": "XML Injection",
+      "description": "XML Injection",
       "source_catalog": "wstg-136",
       "source_reference": "WSTG-INJT-06",
       "category": "INJT",
@@ -9542,8 +9597,8 @@
     },
     "wstg.WSTG-INJT-07": {
       "control_id": "wstg.WSTG-INJT-07",
-      "title": "SSI injection",
-      "description": "SSI injection",
+      "title": "SSI Injection",
+      "description": "SSI Injection",
       "source_catalog": "wstg-136",
       "source_reference": "WSTG-INJT-07",
       "category": "INJT",
@@ -9612,8 +9667,8 @@
     },
     "wstg.WSTG-INJT-08": {
       "control_id": "wstg.WSTG-INJT-08",
-      "title": "XPath injection",
-      "description": "XPath injection",
+      "title": "XPath Injection",
+      "description": "XPath Injection",
       "source_catalog": "wstg-136",
       "source_reference": "WSTG-INJT-08",
       "category": "INJT",
@@ -9682,8 +9737,8 @@
     },
     "wstg.WSTG-INJT-09": {
       "control_id": "wstg.WSTG-INJT-09",
-      "title": "IMAP/SMTP injection",
-      "description": "IMAP/SMTP injection",
+      "title": "IMAP SMTP Injection",
+      "description": "IMAP SMTP Injection",
       "source_catalog": "wstg-136",
       "source_reference": "WSTG-INJT-09",
       "category": "INJT",
@@ -9752,8 +9807,8 @@
     },
     "wstg.WSTG-INJT-10": {
       "control_id": "wstg.WSTG-INJT-10",
-      "title": "Code injection",
-      "description": "Code injection",
+      "title": "Code Injection",
+      "description": "Code Injection",
       "source_catalog": "wstg-136",
       "source_reference": "WSTG-INJT-10",
       "category": "INJT",
@@ -9822,8 +9877,8 @@
     },
     "wstg.WSTG-INJT-11": {
       "control_id": "wstg.WSTG-INJT-11",
-      "title": "Command injection",
-      "description": "Command injection",
+      "title": "Command Injection",
+      "description": "Command Injection",
       "source_catalog": "wstg-136",
       "source_reference": "WSTG-INJT-11",
       "category": "INJT",
@@ -9833,80 +9888,11 @@
         "unknown_until_stack_detected"
       ],
       "dynamic_check_references": [],
-      "static_rule_references": [],
-      "manual_procedure_reference": "wstg.WSTG-INJT-11",
-      "evidence_requirements": {
-        "pass_requires": [
-          "sufficient_positive_evidence",
-          "fresh_or_verified"
-        ],
-        "fail_requires": [
-          "sufficient_negative_evidence"
-        ],
-        "na_requires": [
-          "justification",
-          "reviewer_identity"
-        ],
-        "blocked_distinct_from_error": true,
-        "indirect_cannot_pass": true,
-        "partial_cannot_pass_alone": true,
-        "missing_evidence_is_not_pass": true,
-        "stale_evidence_is_not_current_pass": true,
-        "automation_level": "MANUAL",
-        "mapping_confidence": "UNSUPPORTED",
-        "acceptable_sources": {
-          "PASS": [
-            "manual_note"
-          ],
-          "FAIL": [
-            "dynamic_probe",
-            "static_rule",
-            "manual_note"
-          ],
-          "MANUAL": [
-            "manual_note"
-          ],
-          "BLOCKED": [
-            "probe_result",
-            "manual_note"
-          ],
-          "ERROR": [
-            "probe_result"
-          ],
-          "N/A": [
-            "manual_note"
-          ]
-        }
-      },
-      "remediation_reference": "",
-      "verification_requirements": [
-        "Re-test WSTG focus area after remediation",
-        "Keep engine-specific evidence; do not overwrite provenance"
-      ],
-      "automation_level": "MANUAL",
-      "mapping_confidence": "UNSUPPORTED",
-      "limitations": [
-        "Manual WSTG procedure required; no reliable automation yet."
-      ],
-      "version": "1"
-    },
-    "wstg.WSTG-INJT-12": {
-      "control_id": "wstg.WSTG-INJT-12",
-      "title": "Format string",
-      "description": "Format string",
-      "source_catalog": "wstg-136",
-      "source_reference": "WSTG-INJT-12",
-      "category": "INJT",
-      "severity": "medium",
-      "applicable_stacks": [],
-      "applicability_conditions": [
-        "unknown_until_stack_detected"
-      ],
-      "dynamic_check_references": [],
       "static_rule_references": [
-        "static.python.command_injection"
+        "static.python.command_injection",
+        "static.js.command_injection"
       ],
-      "manual_procedure_reference": "wstg.WSTG-INJT-12",
+      "manual_procedure_reference": "wstg.WSTG-INJT-11",
       "evidence_requirements": {
         "pass_requires": [
           "sufficient_positive_evidence",
@@ -9928,8 +9914,6 @@
         "mapping_confidence": "PARTIAL",
         "acceptable_sources": {
           "PASS": [
-            "dynamic_probe",
-            "static_rule",
             "manual_note"
           ],
           "FAIL": [
@@ -9960,14 +9944,88 @@
       "automation_level": "PARTIAL",
       "mapping_confidence": "PARTIAL",
       "limitations": [
-        "Partial automation only; complete WSTG case requires manual review."
+        "Manual WSTG procedure required; no reliable automation yet.",
+        "Phase 16 partial automation — configured/synthetic scenarios only; not full WSTG case coverage."
+      ],
+      "version": "1"
+    },
+    "wstg.WSTG-INJT-12": {
+      "control_id": "wstg.WSTG-INJT-12",
+      "title": "Format String Injection",
+      "description": "Format String Injection",
+      "source_catalog": "wstg-136",
+      "source_reference": "WSTG-INJT-12",
+      "category": "INJT",
+      "severity": "medium",
+      "applicable_stacks": [],
+      "applicability_conditions": [
+        "unknown_until_stack_detected"
+      ],
+      "dynamic_check_references": [],
+      "static_rule_references": [],
+      "manual_procedure_reference": "wstg.WSTG-INJT-12",
+      "evidence_requirements": {
+        "pass_requires": [
+          "sufficient_positive_evidence",
+          "fresh_or_verified"
+        ],
+        "fail_requires": [
+          "sufficient_negative_evidence"
+        ],
+        "na_requires": [
+          "justification",
+          "reviewer_identity"
+        ],
+        "blocked_distinct_from_error": true,
+        "indirect_cannot_pass": true,
+        "partial_cannot_pass_alone": true,
+        "missing_evidence_is_not_pass": true,
+        "stale_evidence_is_not_current_pass": true,
+        "automation_level": "MANUAL",
+        "mapping_confidence": "UNSUPPORTED",
+        "acceptable_sources": {
+          "PASS": [
+            "dynamic_probe",
+            "static_rule",
+            "manual_note"
+          ],
+          "FAIL": [
+            "dynamic_probe",
+            "static_rule",
+            "manual_note"
+          ],
+          "MANUAL": [
+            "manual_note"
+          ],
+          "BLOCKED": [
+            "probe_result",
+            "manual_note"
+          ],
+          "ERROR": [
+            "probe_result"
+          ],
+          "N/A": [
+            "manual_note"
+          ]
+        }
+      },
+      "remediation_reference": "",
+      "verification_requirements": [
+        "Re-test WSTG focus area after remediation",
+        "Keep engine-specific evidence; do not overwrite provenance"
+      ],
+      "automation_level": "MANUAL",
+      "mapping_confidence": "UNSUPPORTED",
+      "limitations": [
+        "Partial automation only; complete WSTG case requires manual review.",
+        "Phase16 mapping correction: was incorrectly tied to command-injection static rule"
       ],
       "version": "1"
     },
     "wstg.WSTG-INJT-13": {
       "control_id": "wstg.WSTG-INJT-13",
-      "title": "Incubated vulnerability",
-      "description": "Incubated vulnerability",
+      "title": "Incubated Vulnerability",
+      "description": "Incubated Vulnerability",
       "source_catalog": "wstg-136",
       "source_reference": "WSTG-INJT-13",
       "category": "INJT",
@@ -10036,8 +10094,8 @@
     },
     "wstg.WSTG-INJT-14": {
       "control_id": "wstg.WSTG-INJT-14",
-      "title": "HTTP response splitting",
-      "description": "HTTP response splitting",
+      "title": "HTTP Response Splitting",
+      "description": "HTTP Response Splitting",
       "source_catalog": "wstg-136",
       "source_reference": "WSTG-INJT-14",
       "category": "INJT",
@@ -10106,8 +10164,8 @@
     },
     "wstg.WSTG-INJT-15": {
       "control_id": "wstg.WSTG-INJT-15",
-      "title": "HTTP request smuggling",
-      "description": "HTTP request smuggling",
+      "title": "HTTP Request Smuggling",
+      "description": "HTTP Request Smuggling",
       "source_catalog": "wstg-136",
       "source_reference": "WSTG-INJT-15",
       "category": "INJT",
@@ -10176,8 +10234,8 @@
     },
     "wstg.WSTG-INJT-16": {
       "control_id": "wstg.WSTG-INJT-16",
-      "title": "Host header injection",
-      "description": "Host header injection",
+      "title": "Host Header Injection",
+      "description": "Host Header Injection",
       "source_catalog": "wstg-136",
       "source_reference": "WSTG-INJT-16",
       "category": "INJT",
@@ -10246,8 +10304,8 @@
     },
     "wstg.WSTG-INJT-17": {
       "control_id": "wstg.WSTG-INJT-17",
-      "title": "SSTI",
-      "description": "SSTI",
+      "title": "Server-side Template Injection",
+      "description": "Server-side Template Injection",
       "source_catalog": "wstg-136",
       "source_reference": "WSTG-INJT-17",
       "category": "INJT",
@@ -10257,7 +10315,9 @@
         "unknown_until_stack_detected"
       ],
       "dynamic_check_references": [],
-      "static_rule_references": [],
+      "static_rule_references": [
+        "static.python.ssti"
+      ],
       "manual_procedure_reference": "wstg.WSTG-INJT-17",
       "evidence_requirements": {
         "pass_requires": [
@@ -10276,8 +10336,8 @@
         "partial_cannot_pass_alone": true,
         "missing_evidence_is_not_pass": true,
         "stale_evidence_is_not_current_pass": true,
-        "automation_level": "MANUAL",
-        "mapping_confidence": "UNSUPPORTED",
+        "automation_level": "PARTIAL",
+        "mapping_confidence": "PARTIAL",
         "acceptable_sources": {
           "PASS": [
             "manual_note"
@@ -10307,17 +10367,18 @@
         "Re-test WSTG focus area after remediation",
         "Keep engine-specific evidence; do not overwrite provenance"
       ],
-      "automation_level": "MANUAL",
-      "mapping_confidence": "UNSUPPORTED",
+      "automation_level": "PARTIAL",
+      "mapping_confidence": "PARTIAL",
       "limitations": [
-        "Manual WSTG procedure required; no reliable automation yet."
+        "Manual WSTG procedure required; no reliable automation yet.",
+        "Phase 16 partial automation — configured/synthetic scenarios only; not full WSTG case coverage."
       ],
       "version": "1"
     },
     "wstg.WSTG-INJT-18": {
       "control_id": "wstg.WSTG-INJT-18",
-      "title": "SSRF",
-      "description": "SSRF",
+      "title": "Server-Side Request Forgery",
+      "description": "Server-Side Request Forgery",
       "source_catalog": "wstg-136",
       "source_reference": "WSTG-INJT-18",
       "category": "INJT",
@@ -10327,7 +10388,9 @@
         "unknown_until_stack_detected"
       ],
       "dynamic_check_references": [],
-      "static_rule_references": [],
+      "static_rule_references": [
+        "static.python.ssrf_urlopen"
+      ],
       "manual_procedure_reference": "wstg.WSTG-INJT-18",
       "evidence_requirements": {
         "pass_requires": [
@@ -10346,8 +10409,8 @@
         "partial_cannot_pass_alone": true,
         "missing_evidence_is_not_pass": true,
         "stale_evidence_is_not_current_pass": true,
-        "automation_level": "MANUAL",
-        "mapping_confidence": "UNSUPPORTED",
+        "automation_level": "PARTIAL",
+        "mapping_confidence": "PARTIAL",
         "acceptable_sources": {
           "PASS": [
             "manual_note"
@@ -10377,17 +10440,18 @@
         "Re-test WSTG focus area after remediation",
         "Keep engine-specific evidence; do not overwrite provenance"
       ],
-      "automation_level": "MANUAL",
-      "mapping_confidence": "UNSUPPORTED",
+      "automation_level": "PARTIAL",
+      "mapping_confidence": "PARTIAL",
       "limitations": [
-        "Manual WSTG procedure required; no reliable automation yet."
+        "Manual WSTG procedure required; no reliable automation yet.",
+        "Phase 16 partial automation — configured/synthetic scenarios only; not full WSTG case coverage."
       ],
       "version": "1"
     },
     "wstg.WSTG-INJT-19": {
       "control_id": "wstg.WSTG-INJT-19",
-      "title": "Mass assignment",
-      "description": "Mass assignment",
+      "title": "Mass Assignment",
+      "description": "Mass Assignment",
       "source_catalog": "wstg-136",
       "source_reference": "WSTG-INJT-19",
       "category": "INJT",
@@ -10460,8 +10524,8 @@
     },
     "wstg.WSTG-INJT-20": {
       "control_id": "wstg.WSTG-INJT-20",
-      "title": "CSV injection",
-      "description": "CSV injection",
+      "title": "CSV Injection",
+      "description": "CSV Injection",
       "source_catalog": "wstg-136",
       "source_reference": "WSTG-INJT-20",
       "category": "INJT",
@@ -10530,8 +10594,8 @@
     },
     "wstg.WSTG-INJT-21": {
       "control_id": "wstg.WSTG-INJT-21",
-      "title": "Prototype pollution",
-      "description": "Prototype pollution",
+      "title": "Prototype Pollution",
+      "description": "Prototype Pollution",
       "source_catalog": "wstg-136",
       "source_reference": "WSTG-INJT-21",
       "category": "INJT",
@@ -10600,8 +10664,8 @@
     },
     "wstg.WSTG-INJT-22": {
       "control_id": "wstg.WSTG-INJT-22",
-      "title": "Insecure deserialization",
-      "description": "Insecure deserialization",
+      "title": "Insecure Deserialization",
+      "description": "Insecure Deserialization",
       "source_catalog": "wstg-136",
       "source_reference": "WSTG-INJT-22",
       "category": "INJT",
@@ -10670,8 +10734,8 @@
     },
     "wstg.WSTG-INJT-23": {
       "control_id": "wstg.WSTG-INJT-23",
-      "title": "Open redirect",
-      "description": "Open redirect",
+      "title": "Server-side URL Redirect",
+      "description": "Server-side URL Redirect",
       "source_catalog": "wstg-136",
       "source_reference": "WSTG-INJT-23",
       "category": "INJT",
@@ -10740,8 +10804,8 @@
     },
     "wstg.WSTG-INJT-24": {
       "control_id": "wstg.WSTG-INJT-24",
-      "title": "Unicode normalization",
-      "description": "Unicode normalization",
+      "title": "Unicode Normalization and Case Mapping",
+      "description": "Unicode Normalization and Case Mapping",
       "source_catalog": "wstg-136",
       "source_reference": "WSTG-INJT-24",
       "category": "INJT",
@@ -10810,8 +10874,8 @@
     },
     "wstg.WSTG-INJT-25": {
       "control_id": "wstg.WSTG-INJT-25",
-      "title": "JSON parser differentials",
-      "description": "JSON parser differentials",
+      "title": "JSON Parser Differentials",
+      "description": "JSON Parser Differentials",
       "source_catalog": "wstg-136",
       "source_reference": "WSTG-INJT-25",
       "category": "INJT",
@@ -10880,8 +10944,8 @@
     },
     "wstg.WSTG-INJT-26": {
       "control_id": "wstg.WSTG-INJT-26",
-      "title": "Doc rendering injection",
-      "description": "Doc rendering injection",
+      "title": "Server-side Document Rendering Injection",
+      "description": "Server-side Document Rendering Injection",
       "source_catalog": "wstg-136",
       "source_reference": "WSTG-INJT-26",
       "category": "INJT",
@@ -10950,8 +11014,8 @@
     },
     "wstg.WSTG-INJT-27": {
       "control_id": "wstg.WSTG-INJT-27",
-      "title": "ReDoS",
-      "description": "ReDoS",
+      "title": "Regular Expression Denial of Service",
+      "description": "Regular Expression Denial of Service",
       "source_catalog": "wstg-136",
       "source_reference": "WSTG-INJT-27",
       "category": "INJT",
@@ -11020,8 +11084,8 @@
     },
     "wstg.WSTG-ERRH-01": {
       "control_id": "wstg.WSTG-ERRH-01",
-      "title": "Improper error handling",
-      "description": "Improper error handling",
+      "title": "Improper Error Handling",
+      "description": "Improper Error Handling",
       "source_catalog": "wstg-136",
       "source_reference": "WSTG-ERRH-01",
       "category": "ERRH",
@@ -11094,8 +11158,8 @@
     },
     "wstg.WSTG-CRYP-01": {
       "control_id": "wstg.WSTG-CRYP-01",
-      "title": "Weak TLS",
-      "description": "Weak TLS",
+      "title": "Weak Transport Layer Security",
+      "description": "Weak Transport Layer Security",
       "source_catalog": "wstg-136",
       "source_reference": "WSTG-CRYP-01",
       "category": "CRYP",
@@ -11105,7 +11169,6 @@
         "unknown_until_stack_detected"
       ],
       "dynamic_check_references": [
-        "transport.hsts",
         "transport.https",
         "transport.tls_cert"
       ],
@@ -11170,8 +11233,8 @@
     },
     "wstg.WSTG-CRYP-02": {
       "control_id": "wstg.WSTG-CRYP-02",
-      "title": "Padding oracle",
-      "description": "Padding oracle",
+      "title": "Padding Oracle",
+      "description": "Padding Oracle",
       "source_catalog": "wstg-136",
       "source_reference": "WSTG-CRYP-02",
       "category": "CRYP",
@@ -11240,8 +11303,8 @@
     },
     "wstg.WSTG-CRYP-03": {
       "control_id": "wstg.WSTG-CRYP-03",
-      "title": "Sensitive on cleartext",
-      "description": "Sensitive on cleartext",
+      "title": "Sensitive Information Sent via Unencrypted Channels",
+      "description": "Sensitive Information Sent via Unencrypted Channels",
       "source_catalog": "wstg-136",
       "source_reference": "WSTG-CRYP-03",
       "category": "CRYP",
@@ -11316,8 +11379,8 @@
     },
     "wstg.WSTG-CRYP-04": {
       "control_id": "wstg.WSTG-CRYP-04",
-      "title": "Weak crypto primitives",
-      "description": "Weak crypto primitives",
+      "title": "Weak Cryptographic Primitives",
+      "description": "Weak Cryptographic Primitives",
       "source_catalog": "wstg-136",
       "source_reference": "WSTG-CRYP-04",
       "category": "CRYP",
@@ -11386,8 +11449,8 @@
     },
     "wstg.WSTG-BUSL-01": {
       "control_id": "wstg.WSTG-BUSL-01",
-      "title": "Business logic validation",
-      "description": "Business logic validation",
+      "title": "Business Logic Data Validation",
+      "description": "Business Logic Data Validation",
       "source_catalog": "wstg-136",
       "source_reference": "WSTG-BUSL-01",
       "category": "BUSL",
@@ -11396,7 +11459,10 @@
       "applicability_conditions": [
         "unknown_until_stack_detected"
       ],
-      "dynamic_check_references": [],
+      "dynamic_check_references": [
+        "busl.workflow_transition",
+        "busl.multistep_ownership"
+      ],
       "static_rule_references": [],
       "manual_procedure_reference": "wstg.WSTG-BUSL-01",
       "evidence_requirements": {
@@ -11416,8 +11482,8 @@
         "partial_cannot_pass_alone": true,
         "missing_evidence_is_not_pass": true,
         "stale_evidence_is_not_current_pass": true,
-        "automation_level": "MANUAL",
-        "mapping_confidence": "UNSUPPORTED",
+        "automation_level": "PARTIAL",
+        "mapping_confidence": "PARTIAL",
         "acceptable_sources": {
           "PASS": [
             "manual_note"
@@ -11447,17 +11513,18 @@
         "Re-test WSTG focus area after remediation",
         "Keep engine-specific evidence; do not overwrite provenance"
       ],
-      "automation_level": "MANUAL",
-      "mapping_confidence": "UNSUPPORTED",
+      "automation_level": "PARTIAL",
+      "mapping_confidence": "PARTIAL",
       "limitations": [
-        "Manual WSTG procedure required; no reliable automation yet."
+        "Manual WSTG procedure required; no reliable automation yet.",
+        "Phase 16 partial automation — configured/synthetic scenarios only; not full WSTG case coverage."
       ],
       "version": "1"
     },
     "wstg.WSTG-BUSL-02": {
       "control_id": "wstg.WSTG-BUSL-02",
-      "title": "Forge requests",
-      "description": "Forge requests",
+      "title": "Ability to Forge Requests",
+      "description": "Ability to Forge Requests",
       "source_catalog": "wstg-136",
       "source_reference": "WSTG-BUSL-02",
       "category": "BUSL",
@@ -11526,8 +11593,8 @@
     },
     "wstg.WSTG-BUSL-03": {
       "control_id": "wstg.WSTG-BUSL-03",
-      "title": "Integrity checks",
-      "description": "Integrity checks",
+      "title": "Integrity Checks",
+      "description": "Integrity Checks",
       "source_catalog": "wstg-136",
       "source_reference": "WSTG-BUSL-03",
       "category": "BUSL",
@@ -11536,7 +11603,9 @@
       "applicability_conditions": [
         "unknown_until_stack_detected"
       ],
-      "dynamic_check_references": [],
+      "dynamic_check_references": [
+        "busl.transaction_integrity"
+      ],
       "static_rule_references": [],
       "manual_procedure_reference": "wstg.WSTG-BUSL-03",
       "evidence_requirements": {
@@ -11556,8 +11625,8 @@
         "partial_cannot_pass_alone": true,
         "missing_evidence_is_not_pass": true,
         "stale_evidence_is_not_current_pass": true,
-        "automation_level": "MANUAL",
-        "mapping_confidence": "UNSUPPORTED",
+        "automation_level": "PARTIAL",
+        "mapping_confidence": "PARTIAL",
         "acceptable_sources": {
           "PASS": [
             "manual_note"
@@ -11587,17 +11656,18 @@
         "Re-test WSTG focus area after remediation",
         "Keep engine-specific evidence; do not overwrite provenance"
       ],
-      "automation_level": "MANUAL",
-      "mapping_confidence": "UNSUPPORTED",
+      "automation_level": "PARTIAL",
+      "mapping_confidence": "PARTIAL",
       "limitations": [
-        "Manual WSTG procedure required; no reliable automation yet."
+        "Manual WSTG procedure required; no reliable automation yet.",
+        "Phase 16 partial automation — configured/synthetic scenarios only; not full WSTG case coverage."
       ],
       "version": "1"
     },
     "wstg.WSTG-BUSL-04": {
       "control_id": "wstg.WSTG-BUSL-04",
-      "title": "Process timing",
-      "description": "Process timing",
+      "title": "Process Timing",
+      "description": "Process Timing",
       "source_catalog": "wstg-136",
       "source_reference": "WSTG-BUSL-04",
       "category": "BUSL",
@@ -11666,8 +11736,8 @@
     },
     "wstg.WSTG-BUSL-05": {
       "control_id": "wstg.WSTG-BUSL-05",
-      "title": "Function use limits",
-      "description": "Function use limits",
+      "title": "Number of Times a Function Can Be Used Limits",
+      "description": "Number of Times a Function Can Be Used Limits",
       "source_catalog": "wstg-136",
       "source_reference": "WSTG-BUSL-05",
       "category": "BUSL",
@@ -11736,8 +11806,8 @@
     },
     "wstg.WSTG-BUSL-06": {
       "control_id": "wstg.WSTG-BUSL-06",
-      "title": "Circumvent workflows",
-      "description": "Circumvent workflows",
+      "title": "Circumvention of Work Flows",
+      "description": "Circumvention of Work Flows",
       "source_catalog": "wstg-136",
       "source_reference": "WSTG-BUSL-06",
       "category": "BUSL",
@@ -11746,7 +11816,9 @@
       "applicability_conditions": [
         "unknown_until_stack_detected"
       ],
-      "dynamic_check_references": [],
+      "dynamic_check_references": [
+        "busl.workflow_transition"
+      ],
       "static_rule_references": [],
       "manual_procedure_reference": "wstg.WSTG-BUSL-06",
       "evidence_requirements": {
@@ -11766,8 +11838,8 @@
         "partial_cannot_pass_alone": true,
         "missing_evidence_is_not_pass": true,
         "stale_evidence_is_not_current_pass": true,
-        "automation_level": "MANUAL",
-        "mapping_confidence": "UNSUPPORTED",
+        "automation_level": "PARTIAL",
+        "mapping_confidence": "PARTIAL",
         "acceptable_sources": {
           "PASS": [
             "manual_note"
@@ -11797,17 +11869,18 @@
         "Re-test WSTG focus area after remediation",
         "Keep engine-specific evidence; do not overwrite provenance"
       ],
-      "automation_level": "MANUAL",
-      "mapping_confidence": "UNSUPPORTED",
+      "automation_level": "PARTIAL",
+      "mapping_confidence": "PARTIAL",
       "limitations": [
-        "Manual WSTG procedure required; no reliable automation yet."
+        "Manual WSTG procedure required; no reliable automation yet.",
+        "Phase 16 partial automation — configured/synthetic scenarios only; not full WSTG case coverage."
       ],
       "version": "1"
     },
     "wstg.WSTG-BUSL-07": {
       "control_id": "wstg.WSTG-BUSL-07",
-      "title": "Misuse defenses",
-      "description": "Misuse defenses",
+      "title": "Defenses Against Application Misuse",
+      "description": "Defenses Against Application Misuse",
       "source_catalog": "wstg-136",
       "source_reference": "WSTG-BUSL-07",
       "category": "BUSL",
@@ -11876,8 +11949,8 @@
     },
     "wstg.WSTG-BUSL-08": {
       "control_id": "wstg.WSTG-BUSL-08",
-      "title": "Unexpected file types",
-      "description": "Unexpected file types",
+      "title": "Upload of Unexpected File Types",
+      "description": "Upload of Unexpected File Types",
       "source_catalog": "wstg-136",
       "source_reference": "WSTG-BUSL-08",
       "category": "BUSL",
@@ -11946,8 +12019,8 @@
     },
     "wstg.WSTG-BUSL-09": {
       "control_id": "wstg.WSTG-BUSL-09",
-      "title": "Malicious uploads",
-      "description": "Malicious uploads",
+      "title": "Upload of Malicious Files",
+      "description": "Upload of Malicious Files",
       "source_catalog": "wstg-136",
       "source_reference": "WSTG-BUSL-09",
       "category": "BUSL",
@@ -12016,8 +12089,8 @@
     },
     "wstg.WSTG-BUSL-10": {
       "control_id": "wstg.WSTG-BUSL-10",
-      "title": "Payment functionality",
-      "description": "Payment functionality",
+      "title": "Payment Functionality",
+      "description": "Payment Functionality",
       "source_catalog": "wstg-136",
       "source_reference": "WSTG-BUSL-10",
       "category": "BUSL",
@@ -12086,8 +12159,8 @@
     },
     "wstg.WSTG-BUSL-11": {
       "control_id": "wstg.WSTG-BUSL-11",
-      "title": "Denial of inventory",
-      "description": "Denial of inventory",
+      "title": "Denial of Inventory",
+      "description": "Denial of Inventory",
       "source_catalog": "wstg-136",
       "source_reference": "WSTG-BUSL-11",
       "category": "BUSL",
@@ -12156,8 +12229,8 @@
     },
     "wstg.WSTG-CLNT-01": {
       "control_id": "wstg.WSTG-CLNT-01",
-      "title": "DOM XSS",
-      "description": "DOM XSS",
+      "title": "DOM-Based Cross Site Scripting",
+      "description": "DOM-Based Cross Site Scripting",
       "source_catalog": "wstg-136",
       "source_reference": "WSTG-CLNT-01",
       "category": "CLNT",
@@ -12166,7 +12239,10 @@
       "applicability_conditions": [
         "unknown_until_stack_detected"
       ],
-      "dynamic_check_references": [],
+      "dynamic_check_references": [
+        "browser.discovery",
+        "browser.dom_xss_marker"
+      ],
       "static_rule_references": [
         "static.js.xss_innerhtml"
       ],
@@ -12230,8 +12306,8 @@
     },
     "wstg.WSTG-CLNT-02": {
       "control_id": "wstg.WSTG-CLNT-02",
-      "title": "JavaScript execution",
-      "description": "JavaScript execution",
+      "title": "JavaScript Execution",
+      "description": "JavaScript Execution",
       "source_catalog": "wstg-136",
       "source_reference": "WSTG-CLNT-02",
       "category": "CLNT",
@@ -12300,8 +12376,8 @@
     },
     "wstg.WSTG-CLNT-03": {
       "control_id": "wstg.WSTG-CLNT-03",
-      "title": "HTML injection",
-      "description": "HTML injection",
+      "title": "HTML Injection",
+      "description": "HTML Injection",
       "source_catalog": "wstg-136",
       "source_reference": "WSTG-CLNT-03",
       "category": "CLNT",
@@ -12310,7 +12386,9 @@
       "applicability_conditions": [
         "unknown_until_stack_detected"
       ],
-      "dynamic_check_references": [],
+      "dynamic_check_references": [
+        "browser.html_injection"
+      ],
       "static_rule_references": [],
       "manual_procedure_reference": "wstg.WSTG-CLNT-03",
       "evidence_requirements": {
@@ -12330,8 +12408,8 @@
         "partial_cannot_pass_alone": true,
         "missing_evidence_is_not_pass": true,
         "stale_evidence_is_not_current_pass": true,
-        "automation_level": "MANUAL",
-        "mapping_confidence": "UNSUPPORTED",
+        "automation_level": "PARTIAL",
+        "mapping_confidence": "PARTIAL",
         "acceptable_sources": {
           "PASS": [
             "manual_note"
@@ -12361,17 +12439,18 @@
         "Re-test WSTG focus area after remediation",
         "Keep engine-specific evidence; do not overwrite provenance"
       ],
-      "automation_level": "MANUAL",
-      "mapping_confidence": "UNSUPPORTED",
+      "automation_level": "PARTIAL",
+      "mapping_confidence": "PARTIAL",
       "limitations": [
-        "Manual WSTG procedure required; no reliable automation yet."
+        "Manual WSTG procedure required; no reliable automation yet.",
+        "Phase 17 partial browser/HTTP-DOM automation — Chromium optional; not full CLNT coverage."
       ],
       "version": "1"
     },
     "wstg.WSTG-CLNT-04": {
       "control_id": "wstg.WSTG-CLNT-04",
-      "title": "Client URL redirect",
-      "description": "Client URL redirect",
+      "title": "Client-side URL Redirect",
+      "description": "Client-side URL Redirect",
       "source_catalog": "wstg-136",
       "source_reference": "WSTG-CLNT-04",
       "category": "CLNT",
@@ -12380,7 +12459,9 @@
       "applicability_conditions": [
         "unknown_until_stack_detected"
       ],
-      "dynamic_check_references": [],
+      "dynamic_check_references": [
+        "browser.open_redirect"
+      ],
       "static_rule_references": [],
       "manual_procedure_reference": "wstg.WSTG-CLNT-04",
       "evidence_requirements": {
@@ -12400,8 +12481,8 @@
         "partial_cannot_pass_alone": true,
         "missing_evidence_is_not_pass": true,
         "stale_evidence_is_not_current_pass": true,
-        "automation_level": "MANUAL",
-        "mapping_confidence": "UNSUPPORTED",
+        "automation_level": "PARTIAL",
+        "mapping_confidence": "PARTIAL",
         "acceptable_sources": {
           "PASS": [
             "manual_note"
@@ -12431,17 +12512,18 @@
         "Re-test WSTG focus area after remediation",
         "Keep engine-specific evidence; do not overwrite provenance"
       ],
-      "automation_level": "MANUAL",
-      "mapping_confidence": "UNSUPPORTED",
+      "automation_level": "PARTIAL",
+      "mapping_confidence": "PARTIAL",
       "limitations": [
-        "Manual WSTG procedure required; no reliable automation yet."
+        "Manual WSTG procedure required; no reliable automation yet.",
+        "Phase 17 partial browser/HTTP-DOM automation — Chromium optional; not full CLNT coverage."
       ],
       "version": "1"
     },
     "wstg.WSTG-CLNT-05": {
       "control_id": "wstg.WSTG-CLNT-05",
-      "title": "CSS injection",
-      "description": "CSS injection",
+      "title": "CSS Injection",
+      "description": "CSS Injection",
       "source_catalog": "wstg-136",
       "source_reference": "WSTG-CLNT-05",
       "category": "CLNT",
@@ -12510,8 +12592,8 @@
     },
     "wstg.WSTG-CLNT-06": {
       "control_id": "wstg.WSTG-CLNT-06",
-      "title": "Client resource manip",
-      "description": "Client resource manip",
+      "title": "Client-side Resource Manipulation",
+      "description": "Client-side Resource Manipulation",
       "source_catalog": "wstg-136",
       "source_reference": "WSTG-CLNT-06",
       "category": "CLNT",
@@ -12580,8 +12662,8 @@
     },
     "wstg.WSTG-CLNT-07": {
       "control_id": "wstg.WSTG-CLNT-07",
-      "title": "CORS",
-      "description": "CORS",
+      "title": "Cross Origin Resource Sharing",
+      "description": "Cross Origin Resource Sharing",
       "source_catalog": "wstg-136",
       "source_reference": "WSTG-CLNT-07",
       "category": "CLNT",
@@ -12740,7 +12822,9 @@
       "applicability_conditions": [
         "unknown_until_stack_detected"
       ],
-      "dynamic_check_references": [],
+      "dynamic_check_references": [
+        "browser.websocket"
+      ],
       "static_rule_references": [],
       "manual_procedure_reference": "wstg.WSTG-CLNT-09",
       "evidence_requirements": {
@@ -12760,8 +12844,8 @@
         "partial_cannot_pass_alone": true,
         "missing_evidence_is_not_pass": true,
         "stale_evidence_is_not_current_pass": true,
-        "automation_level": "MANUAL",
-        "mapping_confidence": "UNSUPPORTED",
+        "automation_level": "PARTIAL",
+        "mapping_confidence": "PARTIAL",
         "acceptable_sources": {
           "PASS": [
             "manual_note"
@@ -12791,10 +12875,11 @@
         "Re-test WSTG focus area after remediation",
         "Keep engine-specific evidence; do not overwrite provenance"
       ],
-      "automation_level": "MANUAL",
-      "mapping_confidence": "UNSUPPORTED",
+      "automation_level": "PARTIAL",
+      "mapping_confidence": "PARTIAL",
       "limitations": [
-        "Manual WSTG procedure required; no reliable automation yet."
+        "Manual WSTG procedure required; no reliable automation yet.",
+        "Phase 18 partial browser artifact discovery — not full control assurance."
       ],
       "version": "1"
     },
@@ -12810,7 +12895,9 @@
       "applicability_conditions": [
         "unknown_until_stack_detected"
       ],
-      "dynamic_check_references": [],
+      "dynamic_check_references": [
+        "browser.postmessage"
+      ],
       "static_rule_references": [],
       "manual_procedure_reference": "wstg.WSTG-CLNT-10",
       "evidence_requirements": {
@@ -12830,8 +12917,8 @@
         "partial_cannot_pass_alone": true,
         "missing_evidence_is_not_pass": true,
         "stale_evidence_is_not_current_pass": true,
-        "automation_level": "MANUAL",
-        "mapping_confidence": "UNSUPPORTED",
+        "automation_level": "PARTIAL",
+        "mapping_confidence": "PARTIAL",
         "acceptable_sources": {
           "PASS": [
             "manual_note"
@@ -12861,17 +12948,18 @@
         "Re-test WSTG focus area after remediation",
         "Keep engine-specific evidence; do not overwrite provenance"
       ],
-      "automation_level": "MANUAL",
-      "mapping_confidence": "UNSUPPORTED",
+      "automation_level": "PARTIAL",
+      "mapping_confidence": "PARTIAL",
       "limitations": [
-        "Manual WSTG procedure required; no reliable automation yet."
+        "Manual WSTG procedure required; no reliable automation yet.",
+        "Phase 17 partial browser/HTTP-DOM automation — Chromium optional; not full CLNT coverage."
       ],
       "version": "1"
     },
     "wstg.WSTG-CLNT-11": {
       "control_id": "wstg.WSTG-CLNT-11",
-      "title": "Browser storage",
-      "description": "Browser storage",
+      "title": "Browser Storage",
+      "description": "Browser Storage",
       "source_catalog": "wstg-136",
       "source_reference": "WSTG-CLNT-11",
       "category": "CLNT",
@@ -12880,7 +12968,9 @@
       "applicability_conditions": [
         "unknown_until_stack_detected"
       ],
-      "dynamic_check_references": [],
+      "dynamic_check_references": [
+        "browser.storage_keys"
+      ],
       "static_rule_references": [],
       "manual_procedure_reference": "wstg.WSTG-CLNT-11",
       "evidence_requirements": {
@@ -12900,8 +12990,8 @@
         "partial_cannot_pass_alone": true,
         "missing_evidence_is_not_pass": true,
         "stale_evidence_is_not_current_pass": true,
-        "automation_level": "MANUAL",
-        "mapping_confidence": "UNSUPPORTED",
+        "automation_level": "PARTIAL",
+        "mapping_confidence": "PARTIAL",
         "acceptable_sources": {
           "PASS": [
             "manual_note"
@@ -12931,17 +13021,18 @@
         "Re-test WSTG focus area after remediation",
         "Keep engine-specific evidence; do not overwrite provenance"
       ],
-      "automation_level": "MANUAL",
-      "mapping_confidence": "UNSUPPORTED",
+      "automation_level": "PARTIAL",
+      "mapping_confidence": "PARTIAL",
       "limitations": [
-        "Manual WSTG procedure required; no reliable automation yet."
+        "Manual WSTG procedure required; no reliable automation yet.",
+        "Phase 17 partial browser/HTTP-DOM automation — Chromium optional; not full CLNT coverage."
       ],
       "version": "1"
     },
     "wstg.WSTG-CLNT-12": {
       "control_id": "wstg.WSTG-CLNT-12",
-      "title": "XSSI",
-      "description": "XSSI",
+      "title": "Cross Site Script Inclusion",
+      "description": "Cross Site Script Inclusion",
       "source_catalog": "wstg-136",
       "source_reference": "WSTG-CLNT-12",
       "category": "CLNT",
@@ -13010,8 +13101,8 @@
     },
     "wstg.WSTG-CLNT-13": {
       "control_id": "wstg.WSTG-CLNT-13",
-      "title": "Reverse tabnabbing",
-      "description": "Reverse tabnabbing",
+      "title": "Reverse Tabnabbing",
+      "description": "Reverse Tabnabbing",
       "source_catalog": "wstg-136",
       "source_reference": "WSTG-CLNT-13",
       "category": "CLNT",
@@ -13080,8 +13171,8 @@
     },
     "wstg.WSTG-CLNT-14": {
       "control_id": "wstg.WSTG-CLNT-14",
-      "title": "Client template injection",
-      "description": "Client template injection",
+      "title": "Client-side Template Injection",
+      "description": "Client-side Template Injection",
       "source_catalog": "wstg-136",
       "source_reference": "WSTG-CLNT-14",
       "category": "CLNT",
@@ -13150,8 +13241,8 @@
     },
     "wstg.WSTG-CLNT-15": {
       "control_id": "wstg.WSTG-CLNT-15",
-      "title": "DOM clobbering",
-      "description": "DOM clobbering",
+      "title": "DOM Clobbering",
+      "description": "DOM Clobbering",
       "source_catalog": "wstg-136",
       "source_reference": "WSTG-CLNT-15",
       "category": "CLNT",
@@ -13220,8 +13311,8 @@
     },
     "wstg.WSTG-CLNT-16": {
       "control_id": "wstg.WSTG-CLNT-16",
-      "title": "Cross-site leaks",
-      "description": "Cross-site leaks",
+      "title": "Cross-Site Leaks",
+      "description": "Cross-Site Leaks",
       "source_catalog": "wstg-136",
       "source_reference": "WSTG-CLNT-16",
       "category": "CLNT",
@@ -13296,8 +13387,8 @@
     },
     "wstg.WSTG-CLNT-17": {
       "control_id": "wstg.WSTG-CLNT-17",
-      "title": "Client path traversal",
-      "description": "Client path traversal",
+      "title": "Client-side Path Traversal",
+      "description": "Client-side Path Traversal",
       "source_catalog": "wstg-136",
       "source_reference": "WSTG-CLNT-17",
       "category": "CLNT",
@@ -13366,8 +13457,8 @@
     },
     "wstg.WSTG-CLNT-18": {
       "control_id": "wstg.WSTG-CLNT-18",
-      "title": "Service workers",
-      "description": "Service workers",
+      "title": "Service Workers",
+      "description": "Service Workers",
       "source_catalog": "wstg-136",
       "source_reference": "WSTG-CLNT-18",
       "category": "CLNT",
@@ -13376,7 +13467,9 @@
       "applicability_conditions": [
         "unknown_until_stack_detected"
       ],
-      "dynamic_check_references": [],
+      "dynamic_check_references": [
+        "browser.service_worker"
+      ],
       "static_rule_references": [],
       "manual_procedure_reference": "wstg.WSTG-CLNT-18",
       "evidence_requirements": {
@@ -13396,8 +13489,8 @@
         "partial_cannot_pass_alone": true,
         "missing_evidence_is_not_pass": true,
         "stale_evidence_is_not_current_pass": true,
-        "automation_level": "MANUAL",
-        "mapping_confidence": "UNSUPPORTED",
+        "automation_level": "PARTIAL",
+        "mapping_confidence": "PARTIAL",
         "acceptable_sources": {
           "PASS": [
             "manual_note"
@@ -13427,17 +13520,18 @@
         "Re-test WSTG focus area after remediation",
         "Keep engine-specific evidence; do not overwrite provenance"
       ],
-      "automation_level": "MANUAL",
-      "mapping_confidence": "UNSUPPORTED",
+      "automation_level": "PARTIAL",
+      "mapping_confidence": "PARTIAL",
       "limitations": [
-        "Manual WSTG procedure required; no reliable automation yet."
+        "Manual WSTG procedure required; no reliable automation yet.",
+        "Phase 18 partial browser artifact discovery — not full control assurance."
       ],
       "version": "1"
     },
     "wstg.WSTG-CLNT-19": {
       "control_id": "wstg.WSTG-CLNT-19",
-      "title": "DNS rebinding",
-      "description": "DNS rebinding",
+      "title": "DNS Rebinding",
+      "description": "DNS Rebinding",
       "source_catalog": "wstg-136",
       "source_reference": "WSTG-CLNT-19",
       "category": "CLNT",
@@ -13506,8 +13600,8 @@
     },
     "wstg.WSTG-CLNT-20": {
       "control_id": "wstg.WSTG-CLNT-20",
-      "title": "SSE",
-      "description": "SSE",
+      "title": "Server-Sent Events",
+      "description": "Server-Sent Events",
       "source_catalog": "wstg-136",
       "source_reference": "WSTG-CLNT-20",
       "category": "CLNT",
@@ -13576,8 +13670,8 @@
     },
     "wstg.WSTG-APIT-01": {
       "control_id": "wstg.WSTG-APIT-01",
-      "title": "API recon",
-      "description": "API recon",
+      "title": "API Reconnaissance",
+      "description": "API Reconnaissance",
       "source_catalog": "wstg-136",
       "source_reference": "WSTG-APIT-01",
       "category": "APIT",
@@ -13588,7 +13682,9 @@
       ],
       "dynamic_check_references": [
         "api.content_type_enforce",
-        "api.https_only"
+        "api.https_only",
+        "api.openapi_inventory",
+        "api.openapi_schema_input"
       ],
       "static_rule_references": [],
       "manual_procedure_reference": "wstg.WSTG-APIT-01",
@@ -13610,7 +13706,7 @@
         "missing_evidence_is_not_pass": true,
         "stale_evidence_is_not_current_pass": true,
         "automation_level": "PARTIAL",
-        "mapping_confidence": "INDIRECT",
+        "mapping_confidence": "PARTIAL",
         "acceptable_sources": {
           "PASS": [
             "dynamic_probe",
@@ -13643,7 +13739,7 @@
         "Keep engine-specific evidence; do not overwrite provenance"
       ],
       "automation_level": "PARTIAL",
-      "mapping_confidence": "INDIRECT",
+      "mapping_confidence": "PARTIAL",
       "limitations": [
         "Partial automation only; complete WSTG case requires manual review.",
         "INDIRECT evidence cannot independently establish Pass."
@@ -13652,8 +13748,8 @@
     },
     "wstg.WSTG-APIT-02": {
       "control_id": "wstg.WSTG-APIT-02",
-      "title": "BOLA",
-      "description": "BOLA",
+      "title": "API Broken Object Level Authorization",
+      "description": "API Broken Object Level Authorization",
       "source_catalog": "wstg-136",
       "source_reference": "WSTG-APIT-02",
       "category": "APIT",
@@ -13662,7 +13758,9 @@
       "applicability_conditions": [
         "unknown_until_stack_detected"
       ],
-      "dynamic_check_references": [],
+      "dynamic_check_references": [
+        "api.openapi_bola"
+      ],
       "static_rule_references": [],
       "manual_procedure_reference": "wstg.WSTG-APIT-02",
       "evidence_requirements": {
@@ -13682,10 +13780,12 @@
         "partial_cannot_pass_alone": true,
         "missing_evidence_is_not_pass": true,
         "stale_evidence_is_not_current_pass": true,
-        "automation_level": "MANUAL",
-        "mapping_confidence": "UNSUPPORTED",
+        "automation_level": "PARTIAL",
+        "mapping_confidence": "PARTIAL",
         "acceptable_sources": {
           "PASS": [
+            "dynamic_probe",
+            "static_rule",
             "manual_note"
           ],
           "FAIL": [
@@ -13708,22 +13808,22 @@
           ]
         }
       },
-      "remediation_reference": "",
+      "remediation_reference": "api.openapi_bola",
       "verification_requirements": [
         "Re-test WSTG focus area after remediation",
         "Keep engine-specific evidence; do not overwrite provenance"
       ],
-      "automation_level": "MANUAL",
-      "mapping_confidence": "UNSUPPORTED",
+      "automation_level": "PARTIAL",
+      "mapping_confidence": "PARTIAL",
       "limitations": [
-        "Manual WSTG procedure required; no reliable automation yet."
+        "Partial automation only; complete WSTG case requires manual review."
       ],
       "version": "1"
     },
     "wstg.WSTG-APIT-03": {
       "control_id": "wstg.WSTG-APIT-03",
-      "title": "Excessive data exposure",
-      "description": "Excessive data exposure",
+      "title": "Excessive Data Exposure",
+      "description": "Excessive Data Exposure",
       "source_catalog": "wstg-136",
       "source_reference": "WSTG-APIT-03",
       "category": "APIT",
@@ -13732,7 +13832,9 @@
       "applicability_conditions": [
         "unknown_until_stack_detected"
       ],
-      "dynamic_check_references": [],
+      "dynamic_check_references": [
+        "api.openapi_excess_exposure"
+      ],
       "static_rule_references": [],
       "manual_procedure_reference": "wstg.WSTG-APIT-03",
       "evidence_requirements": {
@@ -13752,10 +13854,12 @@
         "partial_cannot_pass_alone": true,
         "missing_evidence_is_not_pass": true,
         "stale_evidence_is_not_current_pass": true,
-        "automation_level": "MANUAL",
-        "mapping_confidence": "UNSUPPORTED",
+        "automation_level": "PARTIAL",
+        "mapping_confidence": "PARTIAL",
         "acceptable_sources": {
           "PASS": [
+            "dynamic_probe",
+            "static_rule",
             "manual_note"
           ],
           "FAIL": [
@@ -13778,22 +13882,22 @@
           ]
         }
       },
-      "remediation_reference": "",
+      "remediation_reference": "api.openapi_excess_exposure",
       "verification_requirements": [
         "Re-test WSTG focus area after remediation",
         "Keep engine-specific evidence; do not overwrite provenance"
       ],
-      "automation_level": "MANUAL",
-      "mapping_confidence": "UNSUPPORTED",
+      "automation_level": "PARTIAL",
+      "mapping_confidence": "PARTIAL",
       "limitations": [
-        "Manual WSTG procedure required; no reliable automation yet."
+        "Partial automation only; complete WSTG case requires manual review."
       ],
       "version": "1"
     },
     "wstg.WSTG-APIT-04": {
       "control_id": "wstg.WSTG-APIT-04",
-      "title": "BFLA",
-      "description": "BFLA",
+      "title": "API Broken Function Level Authorization",
+      "description": "API Broken Function Level Authorization",
       "source_catalog": "wstg-136",
       "source_reference": "WSTG-APIT-04",
       "category": "APIT",
@@ -13802,7 +13906,10 @@
       "applicability_conditions": [
         "unknown_until_stack_detected"
       ],
-      "dynamic_check_references": [],
+      "dynamic_check_references": [
+        "api.openapi_bfla",
+        "api.openapi_safe_write"
+      ],
       "static_rule_references": [],
       "manual_procedure_reference": "wstg.WSTG-APIT-04",
       "evidence_requirements": {
@@ -13822,10 +13929,12 @@
         "partial_cannot_pass_alone": true,
         "missing_evidence_is_not_pass": true,
         "stale_evidence_is_not_current_pass": true,
-        "automation_level": "MANUAL",
-        "mapping_confidence": "UNSUPPORTED",
+        "automation_level": "PARTIAL",
+        "mapping_confidence": "PARTIAL",
         "acceptable_sources": {
           "PASS": [
+            "dynamic_probe",
+            "static_rule",
             "manual_note"
           ],
           "FAIL": [
@@ -13848,22 +13957,22 @@
           ]
         }
       },
-      "remediation_reference": "",
+      "remediation_reference": "api.openapi_bfla",
       "verification_requirements": [
         "Re-test WSTG focus area after remediation",
         "Keep engine-specific evidence; do not overwrite provenance"
       ],
-      "automation_level": "MANUAL",
-      "mapping_confidence": "UNSUPPORTED",
+      "automation_level": "PARTIAL",
+      "mapping_confidence": "PARTIAL",
       "limitations": [
-        "Manual WSTG procedure required; no reliable automation yet."
+        "Partial automation only; complete WSTG case requires manual review."
       ],
       "version": "1"
     },
     "wstg.WSTG-APIT-05": {
       "control_id": "wstg.WSTG-APIT-05",
-      "title": "API authentication",
-      "description": "API authentication",
+      "title": "Testing API Authentication Mechanisms",
+      "description": "Testing API Authentication Mechanisms",
       "source_catalog": "wstg-136",
       "source_reference": "WSTG-APIT-05",
       "category": "APIT",
@@ -13873,7 +13982,8 @@
         "unknown_until_stack_detected"
       ],
       "dynamic_check_references": [
-        "api.auth_required"
+        "api.auth_required",
+        "api.openapi_auth_enforcement"
       ],
       "static_rule_references": [],
       "manual_procedure_reference": "wstg.WSTG-APIT-05",
@@ -13936,8 +14046,8 @@
     },
     "wstg.WSTG-APIT-06": {
       "control_id": "wstg.WSTG-APIT-06",
-      "title": "Rate limiting",
-      "description": "Rate limiting",
+      "title": "API Rate Limiting and Resource Consumption",
+      "description": "API Rate Limiting and Resource Consumption",
       "source_catalog": "wstg-136",
       "source_reference": "WSTG-APIT-06",
       "category": "APIT",
@@ -14010,8 +14120,8 @@
     },
     "wstg.WSTG-APIT-07": {
       "control_id": "wstg.WSTG-APIT-07",
-      "title": "API mass assignment",
-      "description": "API mass assignment",
+      "title": "API Mass Assignment",
+      "description": "API Mass Assignment",
       "source_catalog": "wstg-136",
       "source_reference": "WSTG-APIT-07",
       "category": "APIT",
@@ -14084,8 +14194,8 @@
     },
     "wstg.WSTG-APIT-09": {
       "control_id": "wstg.WSTG-APIT-09",
-      "title": "Inbound webhooks",
-      "description": "Inbound webhooks",
+      "title": "Inbound Webhooks",
+      "description": "Inbound Webhooks",
       "source_catalog": "wstg-136",
       "source_reference": "WSTG-APIT-09",
       "category": "APIT",
@@ -14294,8 +14404,8 @@
     },
     "wstg.WSTG-WASM-01": {
       "control_id": "wstg.WSTG-WASM-01",
-      "title": "WebAssembly 1",
-      "description": "WebAssembly 1",
+      "title": "WebAssembly Reconnaissance",
+      "description": "WebAssembly Reconnaissance",
       "source_catalog": "wstg-136",
       "source_reference": "WSTG-WASM-01",
       "category": "WASM",
@@ -14304,7 +14414,9 @@
       "applicability_conditions": [
         "unknown_until_stack_detected"
       ],
-      "dynamic_check_references": [],
+      "dynamic_check_references": [
+        "browser.wasm_recon"
+      ],
       "static_rule_references": [],
       "manual_procedure_reference": "wstg.WSTG-WASM-01",
       "evidence_requirements": {
@@ -14324,8 +14436,8 @@
         "partial_cannot_pass_alone": true,
         "missing_evidence_is_not_pass": true,
         "stale_evidence_is_not_current_pass": true,
-        "automation_level": "MANUAL",
-        "mapping_confidence": "UNSUPPORTED",
+        "automation_level": "PARTIAL",
+        "mapping_confidence": "PARTIAL",
         "acceptable_sources": {
           "PASS": [
             "manual_note"
@@ -14355,17 +14467,18 @@
         "Re-test WSTG focus area after remediation",
         "Keep engine-specific evidence; do not overwrite provenance"
       ],
-      "automation_level": "MANUAL",
-      "mapping_confidence": "UNSUPPORTED",
+      "automation_level": "PARTIAL",
+      "mapping_confidence": "PARTIAL",
       "limitations": [
-        "Manual WSTG procedure required; no reliable automation yet."
+        "Manual WSTG procedure required; no reliable automation yet.",
+        "Phase 18 partial browser artifact discovery — not full control assurance."
       ],
       "version": "1"
     },
     "wstg.WSTG-WASM-02": {
       "control_id": "wstg.WSTG-WASM-02",
-      "title": "WebAssembly 2",
-      "description": "WebAssembly 2",
+      "title": "WebAssembly Static Analysis",
+      "description": "WebAssembly Static Analysis",
       "source_catalog": "wstg-136",
       "source_reference": "WSTG-WASM-02",
       "category": "WASM",
@@ -14434,8 +14547,8 @@
     },
     "wstg.WSTG-WASM-03": {
       "control_id": "wstg.WSTG-WASM-03",
-      "title": "WebAssembly 3",
-      "description": "WebAssembly 3",
+      "title": "WebAssembly Dynamic Analysis",
+      "description": "WebAssembly Dynamic Analysis",
       "source_catalog": "wstg-136",
       "source_reference": "WSTG-WASM-03",
       "category": "WASM",
@@ -14504,8 +14617,8 @@
     },
     "wstg.WSTG-WASM-04": {
       "control_id": "wstg.WSTG-WASM-04",
-      "title": "WebAssembly 4",
-      "description": "WebAssembly 4",
+      "title": "WebAssembly Memory Corruption",
+      "description": "WebAssembly Memory Corruption",
       "source_catalog": "wstg-136",
       "source_reference": "WSTG-WASM-04",
       "category": "WASM",
@@ -14574,8 +14687,8 @@
     },
     "wstg.WSTG-WASM-05": {
       "control_id": "wstg.WSTG-WASM-05",
-      "title": "WebAssembly 5",
-      "description": "WebAssembly 5",
+      "title": "WebAssembly Host Boundary and WASI Misconfigurations",
+      "description": "WebAssembly Host Boundary and WASI Misconfigurations",
       "source_catalog": "wstg-136",
       "source_reference": "WSTG-WASM-05",
       "category": "WASM",
@@ -14644,8 +14757,8 @@
     },
     "wstg.WSTG-WASM-06": {
       "control_id": "wstg.WSTG-WASM-06",
-      "title": "WebAssembly 6",
-      "description": "WebAssembly 6",
+      "title": "WebAssembly Resource Exhaustion and Concurrency",
+      "description": "WebAssembly Resource Exhaustion and Concurrency",
       "source_catalog": "wstg-136",
       "source_reference": "WSTG-WASM-06",
       "category": "WASM",

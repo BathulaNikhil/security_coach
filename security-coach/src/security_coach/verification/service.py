@@ -654,5 +654,50 @@ class VerificationService:
             return {"ok": True, "success": True, "finding_id": finding_id, "state": ACCEPTED_RISK}
         return {"ok": False, "success": False, "error": "finding_not_found"}
 
+    # --- Phase 18 scenario replay (extends lifecycle; does not replace verify_assessment) ---
+
+    def list_scenarios(self, assessment_id: str) -> dict[str, Any]:
+        from security_coach.verification.scenario_replay import list_scenarios
+
+        return list_scenarios(assessment_id)
+
+    def inspect_scenario(self, assessment_id: str, scenario_id: str) -> dict[str, Any]:
+        from security_coach.verification.scenario_replay import inspect_scenario
+
+        return inspect_scenario(assessment_id, scenario_id)
+
+    def replay_scenario(
+        self,
+        assessment_id: str,
+        scenario_id: str,
+        *,
+        reviewer: str = "verify",
+        allow_private: bool = True,
+        authorization_confirmed: bool = False,
+        allow_browser: bool | None = None,
+        allow_api_probes: bool | None = None,
+    ) -> dict[str, Any]:
+        from security_coach.verification.scenario_replay import replay_scenario
+
+        return replay_scenario(
+            assessment_id,
+            scenario_id,
+            authorized_by=reviewer,
+            allow_private=allow_private,
+            authorization_confirmed=authorization_confirmed,
+            override_allow_browser=allow_browser,
+            override_allow_api_probes=allow_api_probes,
+        )
+
+    def compare_scenario(self, assessment_id: str, scenario_id: str) -> dict[str, Any]:
+        from security_coach.verification.scenario_replay import compare_scenario
+
+        return compare_scenario(assessment_id, scenario_id)
+
+    def scenario_replay_history(self, assessment_id: str, *, limit: int = 50) -> dict[str, Any]:
+        from security_coach.verification.scenario_replay import replay_history
+
+        return replay_history(assessment_id, limit=limit)
+
 
 verification_service = VerificationService()

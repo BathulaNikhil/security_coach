@@ -72,6 +72,8 @@ class CookieFlagsCheck:
                     "https": https,
                     "reviewed": result.get("reviewed"),
                     "issues": result.get("issues"),
+                    "cookies": result.get("cookies"),
+                    "limitation": result.get("limitation"),
                     "set_cookie_names_only": True,
                 },
                 affected=root.get("final_url") or ctx.target_url,

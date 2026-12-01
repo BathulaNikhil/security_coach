@@ -11,7 +11,7 @@ from security_coach.secured import refresh_assessment_meta
 from security_coach.stack import detect_stack
 
 from .engine import run_static_analyzers
-from .profiles import profile_description
+from .profiles import profile_description, profile_limitations
 
 SKIP_DIR_NAMES = frozenset(
     {
@@ -243,12 +243,15 @@ def run_repo_assessment(
     assessment.meta["mode"] = mode
     assessment.meta["profile"] = profile
     assessment.meta["profile_description"] = profile_description(profile)
+    plim = profile_limitations(profile)
+    assessment.meta["profile_limitations"] = plim
     assessment.meta["engine"] = "static"
     assessment.meta["static"] = {
         "executes_code": False,
         "installs_dependencies": False,
         "skip_dirs": sorted(SKIP_DIR_NAMES),
         "pipeline": "static_v3",
+        "profile_limitations": plim,
     }
 
     files, stats = iter_scanned_files(

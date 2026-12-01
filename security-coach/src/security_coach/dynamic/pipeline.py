@@ -74,6 +74,10 @@ def run_dynamic_assessment(
     api_base: str | None = None,
     allow_lockout_probe: bool = False,
     allow_api_probes: bool = False,
+    openapi_path: str | None = None,
+    allow_api_write_tests: bool = False,
+    allow_browser: bool = False,
+    prefer_playwright: bool = False,
     request_budget: int | None = None,
     cancel_flag: dict[str, bool] | None = None,
 ) -> Assessment:
@@ -100,15 +104,28 @@ def run_dynamic_assessment(
                 assert_in_scope(api_base if "://" in api_base else target_url)
 
             assessment = Assessment.new(target_url=target_url, authorized_by=authorized_by)
+            cfg = dict(auth_config or {})
+            if openapi_path:
+                cfg.setdefault("openapi_path", openapi_path)
+            if allow_api_write_tests:
+                cfg["allow_api_write_tests"] = True
+            if allow_browser:
+                cfg["allow_browser"] = True
+            if prefer_playwright:
+                cfg["prefer_playwright"] = True
             ctx = CheckContext(
                 target_url=target_url,
                 allow_authenticated=allow_authenticated,
                 credentials=credentials or {},
-                auth_config=auth_config or {},
+                auth_config=cfg,
                 roles=roles or {},
                 api_base=api_base,
                 allow_lockout_probe=allow_lockout_probe,
                 allow_api_probes=allow_api_probes,
+                openapi_path=openapi_path or cfg.get("openapi_path"),
+                allow_api_write_tests=allow_api_write_tests,
+                allow_browser=allow_browser,
+                prefer_playwright=prefer_playwright,
             )
             # Attach budget for probes that cooperate (optional attribute)
             ctx.budget = budget  # type: ignore[attr-defined]
@@ -157,16 +174,42 @@ def run_dynamic_assessment(
             if repo_path and str(repo_path).strip():
                 assessment.stack = detect_stack(repo_path)
 
+            # Persist gate/config for Phase 18 scenario replay — never store secrets.
+            _safe_auth = {
+                k: cfg[k]
+                for k in (
+                    "allow_browser",
+                    "prefer_playwright",
+                    "allow_api_write_tests",
+                    "openapi_path",
+                    "api_base",
+                    "authorized_test_accounts",
+                    "test_environment",
+                    "isolated_test_environment",
+                    "business_logic",
+                    "sql_probe",
+                    "path_traversal_fixture",
+                    "browser_marker_param",
+                    "browser_redirect_param",
+                    "nosql_probe",
+                    "fetch_script_bodies",
+                )
+                if k in cfg
+            }
             assessment.meta.update(
                 {
                     "mode": mode,
                     "profile": profile,
                     "profile_description": profile_description(profile),
                     "auth_tests_enabled": bool(allow_authenticated),
+                    "allow_authenticated": bool(allow_authenticated),
+                    "allow_browser": bool(ctx.allow_browser),
                     "api_probes_enabled": bool(ctx.allow_api_probes),
                     "lockout_probe_enabled": bool(allow_lockout_probe),
                     "login_url": (auth_config or {}).get("login_url"),
                     "api_base": api_base or (auth_config or {}).get("api_base"),
+                    "openapi_path": openapi_path or cfg.get("openapi_path"),
+                    "auth_config": _safe_auth,
                     "probes_cached": list(ctx.probes.keys()),
                     "kind": "url",
                     "engine": "dynamic",

@@ -1,0 +1,234 @@
+{
+  "phase": 24,
+  "package": "0.8.1",
+  "runner": "scripts/phase24_validation_run.py",
+  "environment": {
+    "tmp_db": "C:\\Users\\Nikhil\\AppData\\Local\\Temp\\sc-p24-9j5w2mqu",
+    "authorized_live_lab": false,
+    "note": "No external or unauthorized targets contacted"
+  },
+  "results": [
+    {
+      "scenario": "S1",
+      "status": "PASS",
+      "at": "2026-12-01T12:14:16.310880+00:00",
+      "summary": "doctor_rc=0 catalog_ok=True probes=71 schema=10",
+      "evidence": {
+        "catalog_totals": {
+          "checklist_70": 70,
+          "wstg_136": 136,
+          "total_206": 206,
+          "probes": 71
+        }
+      }
+    },
+    {
+      "scenario": "S2",
+      "status": "PASS",
+      "at": "2026-12-01T12:14:16.807546+00:00",
+      "summary": "static_vuln_fail=2 static_safe_fail=0 sql_vuln_fail=1 sql_secure_fail=0",
+      "evidence": {
+        "histograms": {
+          "static_vuln": {
+            "summary": {
+              "pass": 1,
+              "fail": 2,
+              "na": 0,
+              "manual": 2,
+              "blocked": 0,
+              "error": 0,
+              "total": 5
+            },
+            "hist": {
+              "Fail": 2,
+              "Pass": 1,
+              "Manual": 2
+            },
+            "id": "a6fffa36-1d09-4035-b604-73984792ba0b",
+            "profile": "quick"
+          },
+          "static_safe": {
+            "summary": {
+              "pass": 3,
+              "fail": 0,
+              "na": 0,
+              "manual": 1,
+              "blocked": 0,
+              "error": 0,
+              "total": 4
+            },
+            "hist": {
+              "Pass": 3,
+              "Manual": 1
+            },
+            "id": "5483a419-3576-4c7d-9df1-6d1161d03b82",
+            "profile": "quick"
+          },
+          "sql_vuln": {
+            "summary": {
+              "pass": 2,
+              "fail": 1,
+              "na": 1,
+              "manual": 1,
+              "blocked": 0,
+              "error": 0,
+              "total": 5
+            },
+            "hist": {
+              "Pass": 2,
+              "N/A": 1,
+              "Manual": 1,
+              "Fail": 1
+            },
+            "id": "9e3f6409-98d8-4285-888f-4c7866f7ce6a",
+            "profile": "standard"
+          },
+          "sql_secure": {
+            "summary": {
+              "pass": 2,
+              "fail": 0,
+              "na": 1,
+              "manual": 1,
+              "blocked": 0,
+              "error": 0,
+              "total": 4
+            },
+            "hist": {
+              "Pass": 2,
+              "N/A": 1,
+              "Manual": 1
+            },
+            "id": "d34720e5-231f-4194-8ec1-396d0332cc0d",
+            "profile": "standard"
+          }
+        },
+        "fp_fn_notes": [
+          "Python SQL rules are not in static profile=quick (by design)"
+        ],
+        "sql_fail_ids": [
+          "static.python.sql_injection"
+        ]
+      }
+    },
+    {
+      "scenario": "S3",
+      "status": "PARTIAL",
+      "at": "2026-12-01T12:14:16.810072+00:00",
+      "summary": "SSRF+auth gates verified; full live URL assessment SKIPPED (no authorized lab port provided)",
+      "evidence": {
+        "ssrf_blocked": true,
+        "mcp_omit_denied": true,
+        "live_assess": "NOT_RUN_NO_AUTHORIZED_LAB"
+      },
+      "limitations": [
+        "Live URL assess requires operator-owned lab + explicit authorization"
+      ]
+    },
+    {
+      "scenario": "S4",
+      "status": "PARTIAL",
+      "at": "2026-12-01T12:14:16.857278+00:00",
+      "summary": "auth-prereq rc=1; full authenticated assess NOT_RUN (no synthetic lab accounts authorized in this run)",
+      "evidence": {
+        "auth_assess": "NOT_RUN_NO_AUTHORIZED_TEST_ACCOUNTS"
+      },
+      "limitations": [
+        "Authenticated modules need confirm_test_accounts + synthetic identities"
+      ]
+    },
+    {
+      "scenario": "S5",
+      "status": "PASS",
+      "at": "2026-12-01T12:14:16.877721+00:00",
+      "summary": "openapi validate rc=0",
+      "evidence": {
+        "fixture": "tests\\fixtures\\openapi_lab.json"
+      }
+    },
+    {
+      "scenario": "S6",
+      "status": "SKIP",
+      "at": "2026-12-01T12:14:16.892088+00:00",
+      "summary": "help exit=0; live browser NOT_RUN"
+    },
+    {
+      "scenario": "S7",
+      "status": "PASS",
+      "at": "2026-12-01T12:14:17.053886+00:00",
+      "summary": "isolated_applied=True fixed=False live_verified=False original_untouched=True",
+      "evidence": {
+        "distinctions": {
+          "detected": true,
+          "analyzed": true,
+          "proposed": true,
+          "validated": true,
+          "approved": true,
+          "isolated_applied": true,
+          "applied_in_isolation": true,
+          "validated_in_isolation": true,
+          "security_replay_completed": false,
+          "fixed": false,
+          "fix_verified": false,
+          "deployed": false,
+          "live_verified": false
+        },
+        "application_ok": true
+      }
+    },
+    {
+      "scenario": "S8",
+      "status": "PASS",
+      "at": "2026-12-01T12:14:17.091433+00:00",
+      "summary": "backup_ok=True integrity=ok",
+      "evidence": {
+        "backup": "backup.db"
+      }
+    },
+    {
+      "scenario": "S9",
+      "status": "PASS",
+      "at": "2026-12-01T12:14:17.091433+00:00",
+      "summary": "mcp_tools=94 canonical_missing=0",
+      "evidence": {
+        "missing_canonical_sample": []
+      }
+    },
+    {
+      "scenario": "S10",
+      "status": "PASS",
+      "at": "2026-12-01T12:14:17.137940+00:00",
+      "summary": "feedback=True bundle=True redacted=True",
+      "evidence": {
+        "feedback_id": "07a366a5-5e85-4e04-af4f-b2585d2ad970",
+        "bundle_id": "a0a9fb7f-c41f-4c3c-aebe-704c5bde2e9a"
+      }
+    },
+    {
+      "scenario": "X-honesty",
+      "status": "PASS",
+      "at": "2026-12-01T12:14:17.137940+00:00",
+      "summary": "BLOCKED/ERROR\u2260pass; absence\u2260resolved",
+      "evidence": {
+        "absent_not_resolved": 1
+      }
+    },
+    {
+      "scenario": "X-cli-help",
+      "status": "PASS",
+      "at": "2026-12-01T12:14:17.163929+00:00",
+      "summary": "assess help exposes authorization optional bool"
+    }
+  ],
+  "counts": {
+    "PASS": 9,
+    "FAIL": 0,
+    "PARTIAL": 2,
+    "SKIP": 1
+  },
+  "human_signoff": {
+    "pilot_lead": null,
+    "date": null,
+    "decision": null,
+    "note": "Must be filled by human pilot lead \u2014 do not assume approval"
+  }
+}

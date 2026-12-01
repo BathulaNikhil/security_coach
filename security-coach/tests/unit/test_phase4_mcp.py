@@ -9,9 +9,9 @@ from pathlib import Path
 
 import pytest
 
-from security_coach.mcp.contracts import err, ok, redact_payload
+from security_coach.mcp.contracts import err, ok
 from security_coach.mcp.server import VERSION, list_phase4_tool_names, mcp
-from security_coach.services.assessment import AssessmentService, service
+from security_coach.services.assessment import service
 from security_coach.services.responses import paginate
 
 
@@ -47,19 +47,18 @@ def mock_url():
 
 def test_phase4_tool_names_complete():
     names = list_phase4_tool_names()
-    assert len(names) == 21
+    assert len(names) == 25
     assert "security_coach_assess_url" in names
-    assert VERSION.startswith("0.")  # Phase 5+ may bump minor; Phase 4 tool set stays 21
+    assert "security_coach_auth_prerequisites" in names
+    assert "security_coach_openapi_inventory" in names
+    assert "security_coach_discover_inputs" in names
+    assert "security_coach_browser_inspect" in names
+    assert VERSION.startswith("0.")
 
 
 def test_mcp_tool_discovery_includes_phase4():
-    # FastMCP stores tools on mcp._tool_manager or similar
-    tool_mgr = getattr(mcp, "_tool_manager", None) or getattr(mcp, "(_tools)", None)
-    # Prefer list_tools API if available
+    # Prefer FastMCP internal tool registry
     tools = []
-    if hasattr(mcp, "list_tools"):
-        # may be async — fall back to internal
-        pass
     tm = getattr(mcp, "_tool_manager", None)
     if tm is not None and hasattr(tm, "list_tools"):
         tools = list(tm.list_tools())

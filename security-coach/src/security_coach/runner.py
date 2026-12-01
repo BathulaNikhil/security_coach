@@ -27,6 +27,10 @@ def run_assessment(
     api_base: str | None = None,
     allow_lockout_probe: bool = False,
     allow_api_probes: bool = False,
+    openapi_path: str | None = None,
+    allow_api_write_tests: bool = False,
+    allow_browser: bool = False,
+    prefer_playwright: bool = False,
     profile: str = "comprehensive",
 ) -> Any:
     """
@@ -52,6 +56,10 @@ def run_assessment(
         api_base=api_base,
         allow_lockout_probe=allow_lockout_probe,
         allow_api_probes=allow_api_probes,
+        openapi_path=openapi_path,
+        allow_api_write_tests=allow_api_write_tests,
+        allow_browser=allow_browser,
+        prefer_playwright=prefer_playwright,
     )
 
 
@@ -72,6 +80,10 @@ def run_assessment_safe(
     api_base: str | None = None,
     allow_lockout_probe: bool = False,
     allow_api_probes: bool = False,
+    openapi_path: str | None = None,
+    allow_api_write_tests: bool = False,
+    allow_browser: bool = False,
+    prefer_playwright: bool = False,
     profile: str = "comprehensive",
 ) -> dict[str, Any]:
     del authorize
@@ -92,6 +104,10 @@ def run_assessment_safe(
             api_base=api_base,
             allow_lockout_probe=allow_lockout_probe,
             allow_api_probes=allow_api_probes,
+            openapi_path=openapi_path,
+            allow_api_write_tests=allow_api_write_tests,
+            allow_browser=allow_browser,
+            prefer_playwright=prefer_playwright,
         )
     except ScopeError as exc:
         return {"ok": False, "error": "scope_denied", "detail": str(exc)}

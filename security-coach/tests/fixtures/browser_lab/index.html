@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Security Coach Browser Lab</title>
+  <!-- no CSP meta -->
+</head>
+<body>
+  <h1>Browser Lab</h1>
+  <a href="/safe">Safe</a>
+  <a href="/reflect">Reflect</a>
+  <form method="get" action="/reflect">
+    <input type="text" name="q" />
+  </form>
+  <div id="out"></div>
+  <script>
+    // source -> sink co-occurrence (heuristic)
+    var q = location.search;
+    document.getElementById('out').innerHTML = 'static';
+    window.addEventListener('message', function (event) {
+      document.body.innerHTML = event.data;
+    });
+    localStorage.setItem('auth_token', 'redacted-in-tests');
+    // Phase 18 fixtures — discovery only
+    var ws = new WebSocket('wss://127.0.0.1/ws/echo');
+    navigator.serviceWorker.register('/sw.js', { scope: '/' });
+    fetch('app.wasm').then(function (r) { return WebAssembly.compileStreaming(r); });
+    //# sourceMappingURL=app.js.map
+  </script>
+</body>
+</html>

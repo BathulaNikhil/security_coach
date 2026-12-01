@@ -228,3 +228,59 @@ def compare_assessments(baseline: dict[str, Any], current: dict[str, Any]) -> di
             "absent_not_resolved": len(absent_not_resolved),
         },
     }
+
+
+def status_delta_by_check_id(
+    baseline_findings: list[Any],
+    current_findings: list[Any],
+) -> list[dict[str, Any]]:
+    """Legacy CLI check_id status map diff (Phase 21 shared helper)."""
+    def _status_map(findings: list[Any]) -> dict[str, str | None]:
+        out: dict[str, str | None] = {}
+        for f in findings:
+            if isinstance(f, dict):
+                cid = str(f.get("check_id") or "")
+                st = f.get("status")
+                out[cid] = str(st) if st is not None else None
+            else:
+                cid = str(getattr(f, "check_id", "") or "")
+                st = getattr(f, "status", None)
+                val = getattr(st, "value", st)
+                out[cid] = str(val) if val is not None else None
+        return {k: v for k, v in out.items() if k}
+
+    map_a = _status_map(baseline_findings)
+    map_b = _status_map(current_findings)
+    changed: list[dict[str, Any]] = []
+    for k in sorted(set(map_a) | set(map_b)):
+        sa, sb = map_a.get(k), map_b.get(k)
+        if sa != sb:
+            changed.append({"check_id": k, "from": sa, "to": sb})
+    return changed
+
+
+def build_unified_comparison(
+    baseline: dict[str, Any],
+    current: dict[str, Any],
+    *,
+    assessment_a: str | None = None,
+    assessment_b: str | None = None,
+    risk_a: int = 0,
+    risk_b: int = 0,
+) -> dict[str, Any]:
+    """Rich core diff + legacy status-delta fields for CLI/MCP parity."""
+    rich = compare_assessments(baseline, current)
+    changed = status_delta_by_check_id(
+        _findings_list(baseline),
+        _findings_list(current),
+    )
+    return {
+        "ok": True,
+        "assessment_a": assessment_a,
+        "assessment_b": assessment_b,
+        "risk_delta": int(risk_b or 0) - int(risk_a or 0),
+        "changed_count": len(changed),
+        "changed": changed,
+        "comparison": rich,
+        "summary": rich.get("summary"),
+    }

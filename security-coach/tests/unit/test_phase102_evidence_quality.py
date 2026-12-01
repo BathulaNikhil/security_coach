@@ -168,6 +168,7 @@ def test_authz_spa_admin_is_manual_not_pass(mock_server):
         allow_authenticated=True,
         auth_config={
             "admin_url": "/admin",
+            "authorized_test_accounts": True,
         },
         roles={"a": {"token": "low-token"}},
     )
@@ -189,6 +190,7 @@ def test_authz_json_object_still_fails(mock_server):
         auth_config={
             "object_url_template": "/api/object/{id}",
             "object_id_b": "99",
+            "authorized_test_accounts": True,
         },
         roles={"a": {"token": "role-a"}, "b": {"object_id": "99"}},
     )
@@ -265,9 +267,11 @@ def test_static_rules_use_valid_injt_wstg_ids():
             assert "INPV" not in str(cid), rule.rule_id
     # Injection rules must reference catalog WSTG-INJT-* ids
     by_id = {r.rule_id: r for r in list_rules()}
-    assert "wstg.WSTG-INJT-05" in by_id["static.python.sql_injection"].control_ids
-    assert "wstg.WSTG-INJT-12" in by_id["static.python.command_injection"].control_ids
-    assert "wstg.WSTG-INJT-19" in by_id["static.python.ssrf_urlopen"].control_ids
+    # Phase 16 mapping correction: SQL→INJT-04, command→INJT-11, SSRF→INJT-18
+    assert "wstg.WSTG-INJT-04" in by_id["static.python.sql_injection"].control_ids
+    assert "wstg.WSTG-INJT-11" in by_id["static.python.command_injection"].control_ids
+    assert "wstg.WSTG-INJT-18" in by_id["static.python.ssrf_urlopen"].control_ids
+    assert "wstg.WSTG-INJT-17" in by_id["static.python.ssti"].control_ids
 
 
 def test_check_map_no_overclaim_cryp03_on_cookies():

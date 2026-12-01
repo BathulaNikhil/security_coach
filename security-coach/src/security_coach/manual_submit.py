@@ -60,6 +60,9 @@ def submit_manual_result(
 
 
 def compare_assessments(id_a: str, id_b: str) -> dict[str, Any]:
+    """Compare two stored assessments — shared rich + legacy status-delta fields."""
+    from .core.comparison import build_unified_comparison
+
     a = get_assessment(id_a)
     b = get_assessment(id_b)
     if not a or not b:
@@ -69,20 +72,11 @@ def compare_assessments(id_a: str, id_b: str) -> dict[str, Any]:
         if not b:
             missing.append(id_b)
         raise KeyError(f"assessment not found: {', '.join(missing)}")
-    map_a = {f.check_id: f.status.value for f in a.findings}
-    map_b = {f.check_id: f.status.value for f in b.findings}
-    keys = sorted(set(map_a) | set(map_b))
-    changed = []
-    for k in keys:
-        sa, sb = map_a.get(k), map_b.get(k)
-        if sa != sb:
-            changed.append({"check_id": k, "from": sa, "to": sb})
-    risk_delta = int(b.risk_score or 0) - int(a.risk_score or 0)
-    return {
-        "ok": True,
-        "assessment_a": id_a,
-        "assessment_b": id_b,
-        "risk_delta": risk_delta,
-        "changed_count": len(changed),
-        "changed": changed,
-    }
+    return build_unified_comparison(
+        a.to_dict(),
+        b.to_dict(),
+        assessment_a=id_a,
+        assessment_b=id_b,
+        risk_a=int(a.risk_score or 0),
+        risk_b=int(b.risk_score or 0),
+    )

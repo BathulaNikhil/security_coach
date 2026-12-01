@@ -44,6 +44,10 @@ class CheckContext:
         api_base: str | None = None,
         allow_lockout_probe: bool = False,
         allow_api_probes: bool = False,
+        openapi_path: str | None = None,
+        allow_api_write_tests: bool = False,
+        allow_browser: bool = False,
+        prefer_playwright: bool = False,
     ) -> None:
         self.target_url = target_url.rstrip("/")
         self.probes = probes or {}
@@ -55,21 +59,58 @@ class CheckContext:
         self.allow_lockout_probe = allow_lockout_probe
         # API module (incl. OPTIONS/POST) stays off unless explicitly enabled.
         self.allow_api_probes = bool(allow_api_probes) or bool(self.api_base)
+        self.openapi_path = openapi_path or (self.auth_config.get("openapi_path") if self.auth_config else None)
+        self.allow_api_write_tests = bool(
+            allow_api_write_tests or self.auth_config.get("allow_api_write_tests")
+        )
+        self.allow_browser = bool(
+            allow_browser or (self.auth_config.get("allow_browser") if self.auth_config else False)
+        )
+        self.prefer_playwright = bool(
+            prefer_playwright
+            or (self.auth_config.get("prefer_playwright") if self.auth_config else False)
+        )
+        self.openapi_inventory: dict[str, Any] | None = None
         # In-memory session only — never persist secrets to SQLite evidence.
         self.session: dict[str, Any] = {}
 
     def auth_gate_blocked(self, check_id: str, title: str) -> Finding | None:
-        if self.allow_authenticated and (
-            self.credentials.get("username") or self.credentials.get("token") or self.roles
-        ):
+        from ..auth_identities import test_accounts_confirmed
+
+        if not self.allow_authenticated:
+            return Finding(
+                check_id=check_id,
+                title=title,
+                status=Status.BLOCKED,
+                severity=Severity.INFO,
+                detail="Requires --allow-authenticated and authorized test credentials/roles",
+                evidence={"gate": "allow_authenticated"},
+                execution_mode=ExecutionMode.AUTOMATED.value,
+                affected=self.target_url,
+            )
+        if not test_accounts_confirmed(self.auth_config, self.roles):
+            return Finding(
+                check_id=check_id,
+                title=title,
+                status=Status.BLOCKED,
+                severity=Severity.INFO,
+                detail=(
+                    "Confirm accounts are authorized test identities "
+                    "(--confirm-test-accounts or authorized_test_accounts: true)"
+                ),
+                evidence={"gate": "authorized_test_accounts"},
+                execution_mode=ExecutionMode.AUTOMATED.value,
+                affected=self.target_url,
+            )
+        if self.credentials.get("username") or self.credentials.get("token") or self.roles:
             return None
         return Finding(
             check_id=check_id,
             title=title,
             status=Status.BLOCKED,
             severity=Severity.INFO,
-            detail="Requires --allow-authenticated and test credentials/roles",
-            evidence={"gate": "allow_authenticated"},
+            detail="Requires test credentials/roles after authentication gate is enabled",
+            evidence={"gate": "credentials_or_roles"},
             execution_mode=ExecutionMode.AUTOMATED.value,
             affected=self.target_url,
         )
@@ -84,6 +125,20 @@ class CheckContext:
             severity=Severity.INFO,
             detail="Requires --allow-api-probes or explicit --api-base",
             evidence={"gate": "allow_api_probes"},
+            execution_mode=ExecutionMode.AUTOMATED.value,
+            affected=self.target_url,
+        )
+
+    def browser_gate_blocked(self, check_id: str, title: str) -> Finding | None:
+        if self.allow_browser:
+            return None
+        return Finding(
+            check_id=check_id,
+            title=title,
+            status=Status.BLOCKED,
+            severity=Severity.INFO,
+            detail="Requires --allow-browser (opt-in client-side / browser assessment)",
+            evidence={"gate": "allow_browser"},
             execution_mode=ExecutionMode.AUTOMATED.value,
             affected=self.target_url,
         )
@@ -105,12 +160,16 @@ def all_checks() -> list[Any]:
         # Side-effect imports register probe plugins once.
         from . import (  # noqa: F401
             api,
+            api_openapi,
             auth_session,
             authz,
+            browser_client,
+            business_logic,
             cookies,
             exposure,
             extra_unauth,
             headers,
+            injection,
             methods,
             recon,
             tls_cert,

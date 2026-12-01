@@ -18,38 +18,44 @@ Fail/Blocked/Manual → **fix guidance** → re-verify / submit until badge is S
 
 | Layer | Count | Behavior |
 |-------|-------|----------|
-| Probe plugins | **40** | Live HTTP/TLS (+ gated auth/API) |
-| Control automation (honesty) | **24 AUTOMATED / 26 PARTIAL / 154 MANUAL / 2 UNSUPPORTED** | From `control-intelligence.json`; refresh via `security-coach coverage` |
+| Probe plugins | **71** | Live HTTP/TLS (+ gated auth/API/browser/injection) |
+| Control automation (honesty) | **25 AUTOMATED / 45 PARTIAL / 134 MANUAL / 2 UNSUPPORTED** | From control intelligence + feasibility baseline; refresh via `security-coach coverage --json` |
+
+Do **not** collapse theoretical feasibility, implemented probes, automation classification, and validated assessment coverage into one percentage (Phase 25 `metric_axes`).
 
 `has_automation` / AUTOMATED means ≥1 DIRECT mapping can produce control-specific evidence — **not** a complete WSTG case.
 
-## Auth / session / authz / API modules
+## Auth / session / authz / API / browser modules
 
-- Require `--allow-authenticated` and operator-supplied test identities.
+- Require explicit authorization / attestation and operator-supplied test identities where gated.
 - Without the gate → **Blocked** (never silent Pass).
 - Lockout probe needs `--allow-lockout-probe` and is capped at **2** failed logins on the **test** username only.
 - Credentials stay in-memory; findings store flags/statuses, not passwords.
 - Prefer non-production targets for authz IDOR/vertical checks.
+- Browser/Playwright paths are opt-in (`--allow-browser` / `[browser]` extra); live lab needs operator authorization.
+
+## Workspace isolation
+
+Remediation workspaces use a **UUID-jailed directory copy** with symlink-escape rejection. This is **not** an OS sandbox, container, or network policy. Isolated apply ≠ FIXED / live verified.
 
 ## Not automated in this release
 
 - Default-credential spraying, MFA/SAML/passkey deep tests
-- Exploit payloads, injection fuzzing, DoS
-- Browser automation (CSRF/DOM XSS deep dives)
+- Exploit payloads, destructive injection fuzzing, DoS
 - Claiming 206/206 automated
 - **Full SAST** — static repo mode uses bounded heuristics/rules, not a commercial analyzer depth
+- Cross-file/interprocedural taint and ORM/DSL SQL builders beyond AST heuristics
 
-## Phase 7 verification (not continuous monitoring)
+## Verification (not continuous monitoring)
 
 `security-coach verify`, regressions, and MCP verify tools run **when you invoke them** (or via callable scheduler hooks). There is **no** built-in daemon watching production 24/7. After a deploy, you still need to trigger a new assessment or verify pass yourself.
 
-Persistence uses SQLite **schema v4** (Phase 7 tables). Older DB files are upgraded on use via migrations.
+Persistence uses SQLite **schema v10**. Older DB files are upgraded on use via migrations.
 
-## Phase 8 operations
+## Package line
 
-- `security-coach config` / `doctor` — non-secret diagnostics only.
-- `security-coach db backup|restore|integrity` — file-level SQLite tooling; not encrypted off-site backup.
-- Package **0.8.0** Beta; PyPI publish is manual per `docs/release/RELEASE_CHECKLIST.md`.
+- Package **0.8.1** Beta; PyPI publish / git tag / GitHub Release remain **manual** orchestrator actions.
+- Live URL / authenticated / Playwright pilot scenarios are **not** claimed without an operator-authorized lab (`scripts/live_lab_harness.py`).
 
 ## Interfaces
 

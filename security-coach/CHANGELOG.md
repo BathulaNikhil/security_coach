@@ -6,6 +6,94 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.8.1] — 2026-12-01 (Beta hardening — not PyPI-published by default)
+
+### Added (Phase 25)
+
+- Coverage report `metric_axes`: theoretical_feasibility / implemented_probes / automation_classification / validated_assessment_coverage.
+- Static profile `profile_limitations` metadata on repo assessments; clearer CLI `--profile` help.
+- SQL fixtures expanded (execute/executemany/assignment-only/secure bound params); Phase 25 regression tests.
+- Operator-gated `scripts/live_lab_harness.py` (URL / auth / OpenAPI / Playwright / repo).
+
+### Changed (Phase 25)
+
+- Python SQL static rule: executemany sinks, assignment-only LOW confidence, skip bound-parameter execute.
+- Workspace create: richer `isolation_claims`, source fingerprint integrity after copy (still directory_copy, not OS sandbox).
+- Package / MCP / `__version__` → **0.8.1**; KI register + 0.8.1 backlog updated.
+
+### Added (Phase 17)
+
+- Opt-in browser/HTTP-DOM engine (`security_coach.browser`) with scope-safe discovery.
+- Probes: `browser.discovery`, `dom_xss_marker`, `html_injection`, `storage_keys`, `postmessage`, `csp_effective`, `sourcemap_exposure`, `open_redirect`.
+- Optional extra `security-coach[browser]` (Playwright) for live storage key listing.
+- CLI `browser discover|inspect`; assess `--allow-browser` / `--prefer-playwright`.
+- MCP `security_coach_browser_inspect`.
+- SQLite migration v7 `browser_assessments`.
+- Docs: `PHASE17_*` and browser security guides.
+- Tests: `test_phase17_browser.py`.
+
+### Changed (Phase 17)
+
+- Live honesty **25 / 42 / 137 / 2**; probes **68**.
+- PARTIAL promotions: `WSTG-CLNT-03/04/10/11` (+ deepen CLNT-01).
+
+### Added (Phase 16)
+
+- Safe injection discovery/scenarios (`security_coach.injection`) and probes `inj.*`.
+- Policy-driven business-logic engine (`security_coach.business_logic`) and probes `busl.*`.
+- Static `static.python.ssti`; corrected SQL/command/path/SSRF control mappings.
+- CLI `inject discover`, `busl policy`; MCP `security_coach_discover_inputs`.
+- SQLite migration v6 `scenario_runs`.
+- Docs: `PHASE16_*`, injection/business-logic guides.
+- Tests: `test_phase16_injection_busl.py`.
+
+### Changed (Phase 16)
+
+- Live honesty **25 / 38 / 141 / 2**; probes **60**.
+- Demoted false PARTIAL on `WSTG-INJT-05` / `WSTG-INJT-12` (mapping correction).
+
+### Added (Phase 15)
+
+- OpenAPI 3.x JSON ingest with external `$ref` rejection (`security_coach.openapi`).
+- Schema-driven probes: inventory, auth enforcement, BOLA, BFLA, excess exposure, schema input, gated safe write.
+- CLI `openapi validate|inventory`; assess `--openapi` / `--allow-api-write-tests`.
+- MCP `security_coach_openapi_inventory`.
+- SQLite migration v5 `api_specs` metadata table.
+- Docs: `PHASE15_API_SECURITY.md`, OpenAPI/write-safety guides.
+- Tests: `test_phase15_openapi_api.py`.
+
+### Changed (Phase 15)
+
+- Live honesty **25 / 31 / 148 / 2** after APIT-02/03/04 PARTIAL mappings.
+
+### Added (Phase 14)
+
+- Authenticated testing gates: `--confirm-test-accounts` / `authorized_test_accounts`.
+- Identity model (`auth_identities.py`) with secret-safe evidence refs.
+- Probes: `auth.failed_login_once`, `auth.error_disclosure`, `sess.session_rotation`, `authz.tenant_isolation`.
+- CLI `auth-prereq`; MCP `security_coach_auth_prerequisites`.
+- Docs under `docs/automation/PHASE14_*.md` and related auth guides.
+- Regression: `tests/unit/test_phase14_authenticated_testing.py`.
+
+### Changed (Phase 14)
+
+- Live honesty **25 / 28 / 151 / 2** after PARTIAL mappings for ATHN-01, ATHN-04, SESS-01.
+- Horizontal/vertical authz evidence includes identity refs + ownership markers.
+
+### Added (Phase 13)
+
+- Deeper dynamic evaluators: HSTS directives, Referrer-Policy, Permissions-Policy, COOP/CORP/COEP, Cache-Control, cookie prefixes/purpose.
+- `headers.coep` probe (missing → N/A).
+- TLS evidence: negotiated version/cipher, SAN, explicit tested/not_tested limitations.
+- `docs/automation/PHASE13_DYNAMIC_AUTOMATION.md`.
+- Regression tests: `tests/unit/test_phase13_dynamic_automation.py`.
+
+### Changed (Phase 13)
+
+- Live honesty **25 / 25 / 154 / 2** after validating `wstg.WSTG-CONF-06` AUTOMATED (directive-level HSTS).
+- Recon fingerprints carry confidence; bounded sensitive-path catalog expanded (still non-crawling).
+- SPA soft-404 baseline preserved for admin-like paths.
+
 ### Planned
 
 - Orchestrator-approved PyPI / TestPyPI publish and git tag (not performed by CI).

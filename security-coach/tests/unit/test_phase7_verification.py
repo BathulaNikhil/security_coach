@@ -208,7 +208,7 @@ def test_migration_v4():
 
 
 def test_mcp_phase7_tools():
-    assert len(list_phase4_tool_names()) == 21
+    assert len(list_phase4_tool_names()) == 25
     names = list_phase7_tool_names()
     assert len(names) == 7
     assert VERSION.startswith("0.7") or VERSION.startswith("0.")

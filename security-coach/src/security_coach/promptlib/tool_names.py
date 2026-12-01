@@ -7,6 +7,10 @@ CANONICAL_ASSESS = (
     "security_coach_assess_url",
     "security_coach_assess_repo",
     "security_coach_assess_project",
+    "security_coach_auth_prerequisites",
+    "security_coach_openapi_inventory",
+    "security_coach_discover_inputs",
+    "security_coach_browser_inspect",
 )
 
 CANONICAL_STATUS = (
@@ -66,6 +70,37 @@ CANONICAL_PHASE7 = (
     "security_coach_get_verification_report",
 )
 
+CANONICAL_PHASE18: tuple[str, ...] = (
+    "security_coach_list_scenarios",
+    "security_coach_inspect_scenario",
+    "security_coach_replay_scenario",
+    "security_coach_compare_scenario",
+    "security_coach_scenario_replay_history",
+)
+
+CANONICAL_PHASE19: tuple[str, ...] = (
+    "security_coach_list_remediations",
+    "security_coach_inspect_remediation",
+    "security_coach_generate_remediation",
+    "security_coach_generate_patch",
+    "security_coach_inspect_patch",
+    "security_coach_validate_patch",
+    "security_coach_decide_patch",
+    "security_coach_remediation_history",
+    "security_coach_remediation_verify_plan",
+)
+
+CANONICAL_PHASE20: tuple[str, ...] = (
+    "security_coach_workspace_create",
+    "security_coach_workspace_inspect",
+    "security_coach_workspace_list",
+    "security_coach_workspace_cleanup",
+    "security_coach_patch_preview",
+    "security_coach_patch_apply",
+    "security_coach_remediation_verify",
+    "security_coach_remediation_report",
+)
+
 ALL_CANONICAL: tuple[str, ...] = (
     CANONICAL_ASSESS
     + CANONICAL_STATUS
@@ -74,6 +109,9 @@ ALL_CANONICAL: tuple[str, ...] = (
     + CANONICAL_PHASE5
     + CANONICAL_PHASE6
     + CANONICAL_PHASE7
+    + CANONICAL_PHASE18
+    + CANONICAL_PHASE19
+    + CANONICAL_PHASE20
 )
 
 # Legacy aliases still registered — prompts may mention for compatibility notes only.

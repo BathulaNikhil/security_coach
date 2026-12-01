@@ -6,6 +6,7 @@ import json
 from typing import Any
 from urllib.parse import urljoin
 
+from ..auth_identities import cookie_name_and_fp, sanitize_identity
 from ..models import ExecutionMode, Finding, Severity, Status
 from ..probes.http import probe_url, scoped_request
 from ._meta import map_for
@@ -90,15 +91,19 @@ def _ensure_login(ctx: CheckContext) -> dict[str, Any]:
                 bearer = f"Bearer {val.strip()}"
                 break
     authenticated = status < 400 and bool(cookie or bearer)
-    # Never keep password
+    # Never keep password or raw token values beyond in-memory session headers
+    pre_fp = ctx.session.get("pre_login_cookie_fp")
+    post_fp = cookie_name_and_fp(cookie if isinstance(cookie, str) else None)
     ctx.session = {
         "authenticated": authenticated,
         "cookie": cookie,
         "auth_header": bearer,
         "login_status": status,
         "username_present": True,
+        "pre_login_cookie_fp": pre_fp,
+        "post_login_cookie_fp": post_fp,
     }
-    return {"ok": True, **ctx.session, "response_status": status}
+    return {"ok": True, **{k: v for k, v in ctx.session.items() if k != "cookie"}, "response_status": status}
 
 
 def _auth_headers(ctx: CheckContext) -> dict[str, str]:
@@ -147,11 +152,21 @@ class AuthLoginSuccessCheck:
                     title=self.title,
                     status=Status.PASS,
                     severity=Severity.INFO,
-                    detail="Test account login succeeded (secrets not stored in evidence)",
+                    detail=(
+                        "Test account login succeeded for gated modules — "
+                        "does not prove authentication is secure"
+                    ),
                     evidence={
+                        "scenario_id": "auth.login_success",
                         "login_status": result.get("login_status"),
-                        "has_cookie": bool(result.get("cookie")),
-                        "has_bearer": bool(result.get("auth_header")),
+                        "has_cookie": bool(ctx.session.get("cookie")),
+                        "has_bearer": bool(result.get("auth_header") or ctx.session.get("auth_header")),
+                        "identity": sanitize_identity(
+                            {"username": ctx.credentials.get("username"), "identity_id": "primary"},
+                            default_id="primary",
+                        ),
+                        "limitation": "Login success ≠ complete authentication security",
+                        "evidence_strength": "prerequisite_only",
                     },
                     affected=_login_url(ctx),
                     remediation="Use strong auth for real users; keep test accounts isolated.",
@@ -427,6 +442,292 @@ class AuthLockoutSafeCheck:
                 affected=_login_url(ctx),
                 remediation="Enforce lockout/backoff/MFA after failed attempts.",
                 verification="Confirm failed logins never return success for wrong passwords.",
+            )
+        )
+
+
+@register
+class AuthFailedLoginOnceCheck:
+    check_id = "auth.failed_login_once"
+    title = "Single failed login does not succeed"
+    spec = CheckSpec(
+        check_id="auth.failed_login_once",
+        title="Single failed login does not succeed",
+        permissions=["allow_authenticated"],
+        category="ATHN",
+        safe_policy="Exactly one wrong-password attempt against authorized test username",
+    )
+
+    def run(self, ctx: CheckContext) -> Finding:
+        blocked = ctx.auth_gate_blocked(self.check_id, self.title)
+        if blocked:
+            return _enrich(blocked)
+        user = ctx.credentials.get("username") or ""
+        if not user:
+            return _enrich(
+                Finding(
+                    check_id=self.check_id,
+                    title=self.title,
+                    status=Status.BLOCKED,
+                    severity=Severity.INFO,
+                    detail="Test username required for failed-login scenario",
+                    evidence={"scenario_id": "auth.failed_login_once"},
+                    affected=_login_url(ctx),
+                )
+            )
+        body = json.dumps({"username": user, "password": "security-coach-invalid-once"}).encode()
+        resp = scoped_request(
+            _login_url(ctx),
+            method="POST",
+            headers={"Content-Type": "application/json"},
+            body=body,
+            max_body_bytes=512,
+            allow_methods=("POST",),
+        )
+        if not resp.get("ok"):
+            return _enrich(
+                Finding(
+                    check_id=self.check_id,
+                    title=self.title,
+                    status=Status.ERROR,
+                    severity=Severity.MEDIUM,
+                    detail=str(resp.get("detail") or resp.get("error")),
+                    affected=_login_url(ctx),
+                )
+            )
+        status_code = int(resp.get("status") or 0)
+        set_cookie = resp.get("set_cookie")
+        # Success evidence would be session material on wrong password
+        if status_code < 400 and set_cookie:
+            st, detail, sev = (
+                Status.FAIL,
+                "Wrong-password login returned success with Set-Cookie",
+                Severity.HIGH,
+            )
+        elif status_code == 200 and not set_cookie:
+            # Ambiguous HTML login page 200
+            st, detail, sev = (
+                Status.MANUAL,
+                "Wrong-password response was HTTP 200 without Set-Cookie — confirm no session issued",
+                Severity.MEDIUM,
+            )
+        else:
+            st, detail, sev = (
+                Status.PASS,
+                f"Wrong-password attempt did not establish a session (status={status_code})",
+                Severity.INFO,
+            )
+        return _enrich(
+            Finding(
+                check_id=self.check_id,
+                title=self.title,
+                status=st,
+                severity=sev,
+                detail=detail,
+                evidence={
+                    "scenario_id": "auth.failed_login_once",
+                    "status": status_code,
+                    "set_cookie_present": bool(set_cookie),
+                    "attempts": 1,
+                    "limitation": "Single attempt only — not lockout/MFA/policy completeness",
+                },
+                affected=_login_url(ctx),
+                remediation="Reject invalid credentials without issuing a session.",
+                verification="One wrong-password POST must not return a session cookie/token.",
+            )
+        )
+
+
+@register
+class AuthErrorDisclosureCheck:
+    check_id = "auth.error_disclosure"
+    title = "Auth failure error disclosure"
+    spec = CheckSpec(
+        check_id="auth.error_disclosure",
+        title="Auth failure error disclosure",
+        permissions=["allow_authenticated"],
+        category="ATHN",
+        safe_policy="One invalid login; inspect sanitized markers only",
+    )
+
+    def run(self, ctx: CheckContext) -> Finding:
+        blocked = ctx.auth_gate_blocked(self.check_id, self.title)
+        if blocked:
+            return _enrich(blocked)
+        user = ctx.credentials.get("username") or "security-coach-test-user"
+        body = json.dumps({"username": user, "password": "security-coach-invalid-once"}).encode()
+        resp = scoped_request(
+            _login_url(ctx),
+            method="POST",
+            headers={"Content-Type": "application/json"},
+            body=body,
+            max_body_bytes=512,
+            allow_methods=("POST",),
+        )
+        if not resp.get("ok"):
+            return _enrich(
+                Finding(
+                    check_id=self.check_id,
+                    title=self.title,
+                    status=Status.ERROR,
+                    severity=Severity.LOW,
+                    detail=str(resp.get("detail") or resp.get("error")),
+                    affected=_login_url(ctx),
+                )
+            )
+        text = (resp.get("body_snip") or "").lower()
+        markers = [
+            m
+            for m in (
+                "traceback (most recent call last)",
+                "stack trace",
+                "sqlalchemy",
+                "postgres",
+                "mysql",
+                "/var/www/",
+                "exception",
+                "werkzeug",
+            )
+            if m in text
+        ]
+        if markers:
+            return _enrich(
+                Finding(
+                    check_id=self.check_id,
+                    title=self.title,
+                    status=Status.FAIL,
+                    severity=Severity.MEDIUM,
+                    detail="Authentication failure response contains diagnostic markers",
+                    evidence={
+                        "scenario_id": "auth.error_disclosure",
+                        "status": resp.get("status"),
+                        "markers": markers,
+                    },
+                    affected=_login_url(ctx),
+                    remediation="Return generic authentication errors to clients.",
+                    verification="Failed login bodies must not include stack/SQL/path details.",
+                )
+            )
+        return _enrich(
+            Finding(
+                check_id=self.check_id,
+                title=self.title,
+                status=Status.PASS,
+                severity=Severity.INFO,
+                detail="No stack/SQL/path markers on single failed-login sample",
+                evidence={
+                    "scenario_id": "auth.error_disclosure",
+                    "status": resp.get("status"),
+                    "limitation": "Single sample — not all auth error surfaces",
+                },
+                affected=_login_url(ctx),
+            )
+        )
+
+
+@register
+class SessSessionRotationCheck:
+    check_id = "sess.session_rotation"
+    title = "Session identifier rotation on login"
+    spec = CheckSpec(
+        check_id="sess.session_rotation",
+        title="Session identifier rotation on login",
+        permissions=["allow_authenticated"],
+        category="SESS",
+        safe_policy="Compare cookie fingerprints only; never store raw session IDs",
+    )
+
+    def run(self, ctx: CheckContext) -> Finding:
+        blocked = ctx.auth_gate_blocked(self.check_id, self.title)
+        if blocked:
+            return _enrich(blocked)
+        # Capture anonymous/pre-login cookie if any
+        pre = scoped_request(
+            _login_url(ctx),
+            method="GET",
+            max_body_bytes=256,
+            allow_methods=("GET", "HEAD"),
+        )
+        pre_fp = cookie_name_and_fp(pre.get("set_cookie") if pre.get("ok") else None)
+        ctx.session["pre_login_cookie_fp"] = pre_fp
+        # Force fresh login
+        ctx.session.pop("authenticated", None)
+        result = _ensure_login(ctx)
+        if not result.get("ok"):
+            return _enrich(
+                Finding(
+                    check_id=self.check_id,
+                    title=self.title,
+                    status=Status.ERROR,
+                    severity=Severity.MEDIUM,
+                    detail=str(result.get("detail") or result.get("error")),
+                    affected=_login_url(ctx),
+                )
+            )
+        if not ctx.session.get("authenticated"):
+            return _enrich(
+                Finding(
+                    check_id=self.check_id,
+                    title=self.title,
+                    status=Status.BLOCKED,
+                    severity=Severity.INFO,
+                    detail="Login did not establish a session — cannot evaluate rotation",
+                    evidence={"scenario_id": "sess.session_rotation"},
+                    affected=_login_url(ctx),
+                )
+            )
+        post_fp = ctx.session.get("post_login_cookie_fp") or cookie_name_and_fp(
+            ctx.session.get("cookie") if isinstance(ctx.session.get("cookie"), str) else None
+        )
+        if not pre_fp.get("value_fp") or not post_fp.get("value_fp"):
+            return _enrich(
+                Finding(
+                    check_id=self.check_id,
+                    title=self.title,
+                    status=Status.NA,
+                    severity=Severity.INFO,
+                    detail="Insufficient cookie material to compare pre/post login fingerprints",
+                    evidence={
+                        "scenario_id": "sess.session_rotation",
+                        "pre": {k: pre_fp.get(k) for k in ("name", "value_fp")},
+                        "post": {k: post_fp.get(k) for k in ("name", "value_fp")},
+                        "limitation": "Token-only auth or missing Set-Cookie cannot prove fixation resistance",
+                    },
+                    affected=_login_url(ctx),
+                )
+            )
+        same = (
+            pre_fp.get("name") == post_fp.get("name")
+            and pre_fp.get("value_fp") == post_fp.get("value_fp")
+        )
+        if same:
+            st, detail, sev = (
+                Status.FAIL,
+                "Session cookie fingerprint unchanged across login (fixation risk indicator)",
+                Severity.HIGH,
+            )
+        else:
+            st, detail, sev = (
+                Status.PASS,
+                "Session cookie fingerprint changed after login",
+                Severity.INFO,
+            )
+        return _enrich(
+            Finding(
+                check_id=self.check_id,
+                title=self.title,
+                status=st,
+                severity=sev,
+                detail=detail,
+                evidence={
+                    "scenario_id": "sess.session_rotation",
+                    "pre": {"name": pre_fp.get("name"), "value_fp": pre_fp.get("value_fp")},
+                    "post": {"name": post_fp.get("name"), "value_fp": post_fp.get("value_fp")},
+                    "limitation": "Fingerprint comparison only — not full session-fixation suite",
+                },
+                affected=_login_url(ctx),
+                remediation="Issue a new session identifier upon authentication.",
+                verification="Pre-login and post-login session cookie values must differ.",
             )
         )
 

@@ -224,7 +224,7 @@ def test_migration_v2_idempotent():
 
 
 def test_mcp_phase4_and_phase5_tools():
-    assert len(list_phase4_tool_names()) == 21
+    assert len(list_phase4_tool_names()) == 25
     p5 = list_phase5_tool_names()
     assert len(p5) == 5
     tm = getattr(mcp, "_tool_manager", None)
