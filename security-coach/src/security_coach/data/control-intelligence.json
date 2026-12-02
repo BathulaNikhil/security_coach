@@ -3,8 +3,8 @@
   "total_controls": 206,
   "automation_breakdown": {
     "AUTOMATED": 25,
-    "PARTIAL": 42,
-    "MANUAL": 137,
+    "PARTIAL": 45,
+    "MANUAL": 134,
     "UNSUPPORTED": 2
   },
   "mapping_confidence_breakdown": {

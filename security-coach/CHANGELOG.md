@@ -6,6 +6,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Fixed (Product audit follow-up — pending commit; does not rewrite `v0.8.1-rc1`)
+
+- **AUD-01 / AUD-02:** MCP `probe_url_tool`, `score_http_basics_tool`, and `security_coach_browser_inspect` require `authorization_confirmed`; default `allow_private=false` (browser no longer hardcodes private allow).
+- **AUD-03:** `automation_breakdown()` recomputes from control rows; stale CI header refreshed to **25/45/134/2**.
+- **AUD-04:** Removed duplicate `"browser"` entry in `PROBE_CATEGORIES`.
+- **AUD-05:** `automation-feasibility.json` `package_version` → **0.8.1**.
+- **AUD-06:** `AssessmentService.export_assessment` JSON path applies `_redact_tree`.
+- **AUD-07:** Java `SqlDemo` fixture uses `.execute(...+` so comprehensive profile detects `static.java.sql_injection`.
+- Tests: `tests/unit/test_product_audit_hardening.py`; docs: `PRODUCT_AUDIT_0.8.1.md` / baseline.
+
 ## [0.8.1] — 2026-12-01 (Beta hardening — not PyPI-published by default)
 
 ### Added (Phase 25)

@@ -13,11 +13,13 @@ from typing import Any
 from mcp.server.fastmcp import FastMCP
 from mcp.server.transport_security import TransportSecuritySettings
 
+from ..attestation import attach_attestation, resolve_authorization_confirmed
 from ..catalog import checklist_items, load_adapters, load_checklist, load_wstg, wstg_cases
 from ..catalog_matrix import build_implementation_matrix
 from ..probes.http import probe_url, score_http_basics
 from ..scope import private_targets_allowed
 from ..services.assessment import service
+from ..services.responses import err
 from ..stack import detect_stack
 from ..tools_map import map_checklist_to_wstg, next_practice_item
 
@@ -260,24 +262,47 @@ def security_coach_discover_inputs(
 def security_coach_browser_inspect(
     url: str,
     prefer_playwright: bool = False,
+    authorization_confirmed: bool | None = None,
+    allow_private: bool = False,
 ) -> dict[str, Any]:
-    """Passive client-side discovery + inert marker summary (no credentials; scope-enforced)."""
+    """Passive client-side discovery + inert marker summary (no credentials; scope-enforced).
+
+    Requires authorization_confirmed=true. Omitting does not grant permission
+    (unless SECURITY_COACH_LEGACY_SOFT_ATTESTATION=1). Default allow_private=false.
+    """
     from security_coach.browser import run_browser_passive_assessment
     from security_coach.scope import ScopeError, private_targets_allowed
 
+    confirmed, attestation = resolve_authorization_confirmed(
+        authorization_confirmed, surface="mcp", operation="browser_inspect"
+    )
+    if not confirmed:
+        return attach_attestation(
+            err(
+                "authorization_required",
+                attestation.get("detail")
+                or "Set authorization_confirmed=true to inspect a target you are authorized to test",
+            ),
+            attestation,
+        )
     if not url:
-        return {"ok": False, "error": "url_required"}
+        return attach_attestation({"ok": False, "error": "url_required"}, attestation)
     try:
-        with private_targets_allowed(True):
+        with private_targets_allowed(bool(allow_private)):
             assessment = run_browser_passive_assessment(
                 url, prefer_playwright=prefer_playwright
             )
     except ScopeError as exc:
-        return {"ok": False, "error": "scope_denied", "detail": str(exc)}
+        return attach_attestation(
+            {"ok": False, "error": "scope_denied", "detail": str(exc)}, attestation
+        )
     except Exception as exc:  # noqa: BLE001
-        return {"ok": False, "error": "browser_error", "detail": str(exc)[:200]}
+        return attach_attestation(
+            {"ok": False, "error": "browser_error", "detail": str(exc)[:200]},
+            attestation,
+        )
     surface = assessment.surface or {}
-    return {
+    return attach_attestation({
         "ok": bool(surface.get("ok")),
         "backend": assessment.backend,
         "fingerprint": assessment.fingerprint,
@@ -291,7 +316,7 @@ def security_coach_browser_inspect(
         "flows": ((surface.get("script_analysis") or {}).get("flows") or [])[:10],
         "marker_contexts": ((assessment.marker_probe or {}).get("context") or {}).get("contexts"),
         "limitations": assessment.limitations,
-    }
+    }, attestation)
 
 
 @mcp.tool()
@@ -1157,15 +1182,56 @@ def detect_stack_tool(repo_path: str) -> dict[str, Any]:
 
 
 @mcp.tool()
-def probe_url_tool(base_url: str, path: str = "/", allow_private: bool = True) -> dict[str, Any]:
-    with private_targets_allowed(allow_private):
-        return {"ok": True, "success": True, "probe": probe_url(base_url, path)}
+def probe_url_tool(
+    base_url: str,
+    path: str = "/",
+    allow_private: bool = False,
+    authorization_confirmed: bool | None = None,
+) -> dict[str, Any]:
+    """Low-level HTTP probe. Requires authorization_confirmed=true (MCP deny-by-default)."""
+    confirmed, attestation = resolve_authorization_confirmed(
+        authorization_confirmed, surface="mcp", operation="probe_url"
+    )
+    if not confirmed:
+        return attach_attestation(
+            err(
+                "authorization_required",
+                attestation.get("detail")
+                or "Set authorization_confirmed=true to probe a target you are authorized to test",
+            ),
+            attestation,
+        )
+    with private_targets_allowed(bool(allow_private)):
+        return attach_attestation(
+            {"ok": True, "success": True, "probe": probe_url(base_url, path)},
+            attestation,
+        )
 
 
 @mcp.tool()
-def score_http_basics_tool(base_url: str, allow_private: bool = True) -> dict[str, Any]:
-    with private_targets_allowed(allow_private):
-        return {"ok": True, "success": True, "score": score_http_basics(base_url)}
+def score_http_basics_tool(
+    base_url: str,
+    allow_private: bool = False,
+    authorization_confirmed: bool | None = None,
+) -> dict[str, Any]:
+    """Low-level HTTP scoring probe. Requires authorization_confirmed=true."""
+    confirmed, attestation = resolve_authorization_confirmed(
+        authorization_confirmed, surface="mcp", operation="score_http_basics"
+    )
+    if not confirmed:
+        return attach_attestation(
+            err(
+                "authorization_required",
+                attestation.get("detail")
+                or "Set authorization_confirmed=true to score a target you are authorized to test",
+            ),
+            attestation,
+        )
+    with private_targets_allowed(bool(allow_private)):
+        return attach_attestation(
+            {"ok": True, "success": True, "score": score_http_basics(base_url)},
+            attestation,
+        )
 
 
 @mcp.tool()

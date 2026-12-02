@@ -303,11 +303,47 @@ def build_control_intelligence(*, persist_hint: bool = False) -> dict[str, Any]:
     return payload
 
 
+def _recompute_automation_breakdown(controls: dict[str, Any]) -> dict[str, int]:
+    levels = Counter(
+        str(c.get("automation_level") or "")
+        for c in controls.values()
+        if isinstance(c, dict)
+    )
+    return {
+        "AUTOMATED": int(levels.get("AUTOMATED", 0)),
+        "PARTIAL": int(levels.get("PARTIAL", 0)),
+        "MANUAL": int(levels.get("MANUAL", 0)),
+        "UNSUPPORTED": int(levels.get("UNSUPPORTED", 0)),
+    }
+
+
 def ensure_control_intelligence_file() -> dict[str, Any]:
-    """Load file if present and complete; otherwise build from live data."""
+    """Load file if present and complete; otherwise build from live data.
+
+    Always refresh `automation_breakdown` from control rows so stale headers
+    cannot disagree with honesty counts used by coverage/feasibility.
+    """
     raw = load_control_intelligence_raw()
     controls = raw.get("controls") if isinstance(raw, dict) else None
     if isinstance(controls, dict) and len(controls) == 206:
+        live = _recompute_automation_breakdown(controls)
+        hdr = raw.get("automation_breakdown") if isinstance(raw.get("automation_breakdown"), dict) else {}
+        if {k: int(hdr.get(k) or 0) for k in live} != live:
+            refreshed = dict(raw)
+            refreshed["automation_breakdown"] = live
+            try:
+                from pathlib import Path
+                import json
+
+                path = Path(__file__).resolve().parents[1] / "data" / "control-intelligence.json"
+                path.write_text(
+                    json.dumps(refreshed, indent=2, ensure_ascii=False) + "\n",
+                    encoding="utf-8",
+                )
+                clear_catalog_cache()
+            except OSError:
+                pass
+            return refreshed
         return raw
     built = build_control_intelligence()
     # Best-effort write next to bundled data for reproducibility
@@ -342,7 +378,11 @@ def get_control(control_id: str) -> dict[str, Any] | None:
 
 
 def automation_breakdown() -> dict[str, int]:
+    """Honesty counts from control rows — never trust a stale summary header alone."""
     data = ensure_control_intelligence_file()
+    controls = data.get("controls") or {}
+    if isinstance(controls, dict) and controls:
+        return _recompute_automation_breakdown(controls)
     return dict(data.get("automation_breakdown") or {})
 
 

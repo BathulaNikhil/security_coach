@@ -385,7 +385,11 @@ class AssessmentService:
             return err("not_found", assessment_id)
         fmt = (format or "json").lower()
         if fmt == "json":
-            return ok(assessment_id=a.id, format="json", assessment=a.to_dict())
+            return ok(
+                assessment_id=a.id,
+                format="json",
+                assessment=_redact_tree(a.to_dict()),
+            )
         if fmt == "markdown":
             return ok(assessment_id=a.id, format="markdown", markdown=markdown_report(a))
         return unsupported("export_format", f"format={format}")

@@ -1,0 +1,16 @@
+# Staging list — Product audit fixes follow-up (AUD-01…AUD-07)
+# Parent: f6d4379253eb5a79df908bdc64be069d8a57e29c (v0.8.1-rc1) — DO NOT amend/move tag
+# Count: 12
+
+security-coach/CHANGELOG.md
+security-coach/docs/release/PRODUCT_AUDIT_0.8.1.md
+security-coach/docs/release/PRODUCT_AUDIT_BASELINE_0.8.1.md
+security-coach/docs/release/STAGING_LIST_AUDIT_FIXES.txt
+security-coach/src/security_coach/core/control_intelligence.py
+security-coach/src/security_coach/data/automation-feasibility.json
+security-coach/src/security_coach/data/control-intelligence.json
+security-coach/src/security_coach/dynamic/registry.py
+security-coach/src/security_coach/mcp/server.py
+security-coach/src/security_coach/services/assessment.py
+security-coach/tests/fixtures/static_vuln/SqlDemo.java
+security-coach/tests/unit/test_product_audit_hardening.py

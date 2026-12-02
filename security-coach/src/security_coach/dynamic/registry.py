@@ -27,7 +27,6 @@ PROBE_CATEGORIES = frozenset(
         "configuration",
         "injection",
         "business_logic",
-        "browser",
     }
 )
 
